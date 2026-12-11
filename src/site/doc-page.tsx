@@ -500,7 +500,9 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
             {page.title[locale]}
             {badge && <BadgePill locale={locale} kind={badge} />}
           </h1>
-          <p className="max-w-[60ch] text-lead text-muted-foreground">{page.description[locale]}</p>
+          <p className="max-w-[60ch] text-lead text-muted-foreground">
+            <Inline text={page.description[locale]} />
+          </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <CopyPage page={page} locale={locale} />
             <Button asChild variant="outline" size="xs" className={meta}>

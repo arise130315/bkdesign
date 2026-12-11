@@ -6,6 +6,7 @@ import { ArrowRight02Icon } from '@hugeicons/core-free-icons'
 import { CATALOG, type DocPage } from '@/docs/content'
 import { DEMOS } from '@/docs/demos'
 
+import { Inline } from './chrome'
 import type { Locale } from './i18n'
 import { DocLink } from './links'
 import { UI } from './ui'
@@ -128,7 +129,7 @@ function Tile({
         <span className="flex min-w-0 flex-col gap-1">
           <span className="text-[19px] leading-tight font-semibold tracking-[-0.02em] text-foreground">{page.title[locale]}</span>
           <span className="max-w-[40ch] text-body-sm leading-snug text-muted-foreground">
-            {(page.signature ?? page.description)[locale]}
+            <Inline text={(page.signature ?? page.description)[locale]} />
           </span>
         </span>
         <span
