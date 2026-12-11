@@ -24,6 +24,7 @@ function currentLocale(): BkLocale {
   if (typeof document !== 'undefined') {
     const lang = document.documentElement.lang.toLowerCase();
     if (lang.startsWith('en')) return 'en';
+    if (lang.startsWith('ja')) return 'ja';
   }
   return 'zh';
 }

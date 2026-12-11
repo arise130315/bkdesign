@@ -2,11 +2,11 @@
 @import './blink-color-tokens.css';
 @import './bk-scale-tokens.css';
 @import './tokens.css';
-@import './scrollbar.css';
 @import './card.css';
 @import './menu.css';
 @import './chip.css';
 @import './search.css';
+@import './scrollbar.css';
 @import './skill-approval.css';
 @import './home/entry-feature-banner.css';
 @import './bk-attachment-tile.css';
