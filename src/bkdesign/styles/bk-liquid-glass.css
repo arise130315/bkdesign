@@ -1536,7 +1536,8 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
 /* Pills variant */
 .bk-glass-accordion__pill {
   width: fit-content;
-  border-radius: 28px;
+  border-radius: calc((var(--bk-radius-surface-xl) + var(--bk-space-4)) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
   box-shadow: inset 0 0 0 1px rgba(var(--bk-color-gray-10), 0.08);
 }
 .bk-glass-accordion__pill[data-glass-ready] {
@@ -1715,27 +1716,33 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   padding: 0 24px;
   border: 1px solid rgba(var(--bk-color-gray-10), 0.08);
   border-radius: 0;
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile:first-child {
-  border-top-left-radius: 18px;
-  border-top-right-radius: 18px;
+  border-top-left-radius: var(--bk-round-surface-lg);
+  border-top-right-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile:last-child {
-  border-bottom-left-radius: 18px;
-  border-bottom-right-radius: 18px;
+  border-bottom-left-radius: var(--bk-round-surface-lg);
+  border-bottom-right-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile[data-open] {
   margin-top: 10px;
   margin-bottom: 10px;
-  border-radius: 18px;
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile[data-open] + .bk-glass-accordion__tile {
-  border-top-left-radius: 18px;
-  border-top-right-radius: 18px;
+  border-top-left-radius: var(--bk-round-surface-lg);
+  border-top-right-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile:has(+ .bk-glass-accordion__tile[data-open]) {
-  border-bottom-left-radius: 18px;
-  border-bottom-right-radius: 18px;
+  border-bottom-left-radius: var(--bk-round-surface-lg);
+  border-bottom-right-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
 }
 .bk-glass-accordion__tile[data-closed] + .bk-glass-accordion__tile[data-closed] {
   margin-top: -1px;
@@ -1752,6 +1759,7 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   gap: var(--bk-space-16);
   padding: 14px 0;
   border-radius: var(--bk-round-control-sm);
+  corner-shape: var(--bk-corner-control-sm);
   font-size: 15px;
   line-height: 1.45;
   font-weight: 600;

@@ -1,5 +1,32 @@
 [
   {
+    "version": "1.7.2",
+    "date": "2026-12-11",
+    "blinkCommit": "5fea0487-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (5fea0487-dirty) 同步 2 项组件与令牌更新。",
+      "en": "Synced 2 component and token updates from Blink (5fea0487-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "accordion",
+        "text": {
+          "zh": "同步更新 `BkGlassAccordion.tsx`。",
+          "en": "Synced updates to `BkGlassAccordion.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bk-liquid-glass.css`。",
+          "en": "Synced updates to `bk-liquid-glass.css` from Blink (5fea0487-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.7.1",
     "date": "2026-12-11",
     "blinkCommit": "5fea0487-dirty",

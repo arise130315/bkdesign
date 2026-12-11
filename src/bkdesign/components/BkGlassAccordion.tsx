@@ -81,7 +81,7 @@ const STIFFNESS = 300;
 const DAMPING = { bounce: 20, flat: 35 };
 const TILES_QUICK = { stiffness: 545, bounce: 35, flat: 47 };
 const GAP = 10;
-const CORNER = 18;
+const CORNER = 20;
 
 const TINT = 0.6;
 const BLUR = 10.25;
