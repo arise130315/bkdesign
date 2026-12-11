@@ -5,53 +5,61 @@ export const CORE_PAGES_A: DocPage[] = [
     slug: 'button',
     group: 'components',
     title: bi('按钮', 'Button'),
-    name: 'BkGlassButton',
+    name: 'BkGlassButton / BkIconBtn',
     verb: bi('按压 · Press', 'Press'),
     description: bi(
-      '在指针下微膨并实时折射底纹的清透或染色液态玻璃按钮，同时兼容工作区 `.bk-button` 语义按钮体系。',
-      'A clear or tinted Liquid Glass button that swells under the pointer with rim refraction, paired with `.bk-button` workspace buttons.',
+      '在指针下微膨并实时折射底纹的清透/染色液态玻璃按钮（`BkGlassButton`）、圆形纯图标按钮（`BkIconBtn` + 200+ 内置 `Icon`）与工作区 `.bk-button` 按钮体系。',
+      'Clear and tinted Liquid Glass buttons (`BkGlassButton`), circular icon-only buttons (`BkIconBtn` + 200+ `Icon` glyphs) and `.bk-button` workspace buttons.',
     ),
     signature: bi(
-      '指针悬停时玻璃体微膨并亮起 1.24× 跟随流光，按住拖离后呈橡胶回弹。',
-      'Swells under the pointer with 1.24× cursor-following rim light and rubber-band snapback.',
+      '指针悬停时玻璃体微膨并亮起 1.24× 跟随流光，按住拖离呈橡胶回弹；纯图标钮入组自动消隐内层透镜。',
+      'Swells under the pointer with 1.24× cursor-following rim light and rubber-band snapback; icon buttons suppress nested lenses inside groups.',
     ),
     hero: 'bk-button-clear',
     blocks: componentBlocks({
       item: 'button',
       use: [
-        bi('需要承载真实光学焦点的页面主行动点、悬浮播放钮或画布级操作按钮。', 'Primary focal actions, floating media controls or canvas-level triggers.'),
-        bi('常规工作区表单底栏与次级动作可直接使用同套令牌的 `.bk-button--primary` / `--secondary`。', 'Standard form footers and dense rows via `.bk-button--primary` and `--secondary`.'),
+        bi('需要承载真实光学焦点的主行动点、悬浮播放钮、带前置/后置图标按钮（`BkGlassButton`）。', 'Primary focal actions, floating media controls and leading/trailing icon buttons (`BkGlassButton`).'),
+        bi('纯图标快捷按钮（`BkIconBtn`，内置防裁切悬浮提示，独立为圆形液态玻璃、入组自动去嵌套）及常规工作区 `.bk-button`。', 'Icon-only triggers (`BkIconBtn` with built-in viewport-clamped tooltip) and standard workspace `.bk-button` actions.'),
       ],
       avoid: [
         bi('需要等待异步请求并以内联水滴合并反馈结果时，请改用 `BkGlassActionButton`。', 'Async tasks that need droplet-merge loading and completion states—use `BkGlassActionButton`.'),
         bi('多个紧密关联的工具按钮并排时，请放进 `BkGlassButtonGroup` 共享同一块玻璃体。', 'Adjacent related toolbar actions—group them inside `BkGlassButtonGroup` instead.'),
       ],
-      usage: `import { BkGlassButton } from '@/bkdesign'
+      usage: `import { BkGlassButton, BkIconBtn } from '@/bkdesign'
 
 export function Example() {
   return (
-    <BkGlassButton material="tinted" tone="brand" size="md">
-      保存更改
-    </BkGlassButton>
+    <div className="flex items-center gap-2.5">
+      <BkGlassButton material="tinted" tone="brand" size="lg">
+        保存更改
+      </BkGlassButton>
+      <BkIconBtn size="lg" pill icon="plus" aria-label="新建项目" tooltip="新建项目" />
+    </div>
   )
 }`,
       extraDemos: [
         {
+          id: 'bk-button-props',
+          title: bi('每个属性，并排摆放', 'Every prop, side by side'),
+        },
+        {
           id: 'bk-button-variants',
-          title: bi('材质档位与 .bk-button 工作区体系', 'Materials & .bk-button workspace variants'),
+          title: bi('工作区 .bk-button 语义按钮体系', 'Workspace .bk-button semantic variants'),
         },
       ],
       props: [
-        { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: bi('`clear` 折射背后的页面底纹；`tinted` 融合品牌色或危险色染色玻璃。', '`clear` refracts the backdrop; `tinted` blends brand or danger pigment into the glass.') },
+        { name: 'material', type: "'clear' | 'tinted'", default: "'clear'", description: bi('`clear` 折射背后的页面底纹；`tinted` 融合品牌色、危险色或按钮自身背景色。', '`clear` refracts the backdrop; `tinted` blends brand, danger or custom background pigment into the glass.') },
         { name: 'tone', type: "'default' | 'brand' | 'danger'", default: "'default'", description: bi('染色语义色调，配合 `material="tinted"` 强化主操作或高危警示。', 'Semantic pigment tone when `material="tinted"`.') },
-        { name: 'size', type: "'sm' | 'md' | 'lg' | 'icon'", default: "'md'", description: bi('同名同高尺寸档位：`sm` 28px、`md` 32px、`lg` 40px、`icon` 正圆图标钮。', 'Height tier aligned across BKDesign: `sm` 28px, `md` 32px, `lg` 40px or circular `icon`.') },
-        { name: 'icon', type: 'ReactNode', description: bi('前置或后置图标节点，切换时自动附带 `BkGlassSwap` 柔化过渡。', 'Leading or trailing icon wrapped in `BkGlassSwap` for smooth state transitions.') },
-        { name: 'iconPosition', type: "'start' | 'end'", default: "'start'", description: bi('图标相对于按钮文字的位置。', 'Places `icon` before or after the label.') },
-        { name: 'tint', type: 'number', description: bi('自定义染色不透明度（`0`–`1`）。', 'Custom pigment opacity (`0`–`1`).') },
+        { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: bi('四档尺寸：`sm`、`md`、`lg`、`xl`。', 'Four size tiers: `sm`, `md`, `lg` and `xl`.') },
+        { name: 'tint', type: 'number', description: bi('清透玻璃染色浓度（`0` 完全清澈透底 ～ `1` 完全遮盖底纹）。', 'Clear glass tint opacity from `0` (pure glass) to `1` (opaque).') },
+        { name: 'icon / iconPosition', type: "ReactNode / 'start' | 'end'", default: "undefined / 'end'", description: bi('前置或后置图标节点，切换时自动附带 `BkGlassSwap` 柔化过渡。', 'Leading or trailing icon wrapped in `BkGlassSwap` for smooth state transitions.') },
+        { name: 'pull', type: 'boolean', default: 'true', description: bi('按住拖离时是否跟随指针产生橡胶拉伸回弹；`false` 保持原位不动。', 'Rubber-band pointer pull when held and dragged (`false` keeps the button in place).') },
+        { name: 'icon / tooltip / pill (BkIconBtn)', type: 'IconName / string / boolean', description: bi('纯图标按钮 `BkIconBtn` 必填 `aria-label` 与悬浮提示，支持 200+ 内置 `Icon` 矢量图标与 `pill` 正圆胶囊形态。', 'Icon-only `BkIconBtn` props with 200+ built-in `Icon` glyphs, viewport-clamped tooltip and circular `pill` mode.') },
       ],
       a11y: bi(
-        '底层就是原生 `<button>`：完整保留 Tab 聚焦、空格/回车触发与禁用态语义；开启 `prefers-reduced-motion` 或 `data-bk-glass="off"` 时自动停用微膨弹簧并保持高对比度焦点环。',
-        'Renders a native `<button>` with full keyboard activation and focus-visible ring; springs stand still under `prefers-reduced-motion` or `data-bk-glass="off"`.',
+        '`BkGlassButton` 与 `BkIconBtn` 底层均为原生 `<button>`：`BkIconBtn` 在类型层强制要求 `aria-label` 并自动把提示交给全局防裁切 `BkTooltipLayer`；开启 `prefers-reduced-motion` 或 `data-bk-glass="off"` 时自动停用微膨弹簧。',
+        'Both `BkGlassButton` and `BkIconBtn` render native `<button>` elements (`BkIconBtn` enforces `aria-label` + viewport-clamped tooltip); springs pause automatically under `prefers-reduced-motion` or `data-bk-glass="off"`.',
       ),
     }),
   },
@@ -251,6 +259,9 @@ export function ReleaseHeader() {
 export function DeployTrack() {
   return (
     <BkGlassSlideToConfirm
+      size="xl"
+      fill={false}
+      mirror
       label="滑动发布正式版"
       pendingLabel="正在签名公证…"
       successLabel="已发布"
@@ -260,12 +271,12 @@ export function DeployTrack() {
   )
 }`,
       props: [
-        { name: 'onConfirm', type: '() => unknown | Promise<unknown>', description: bi('滑块拖过确认阈值（或键盘确认）时执行的回调。', 'Executed once the thumb crosses the 86% threshold or via keyboard confirmation.') },
-        { name: 'label', type: 'ReactNode', default: "'滑动确认'", description: bi('轨道中央带微光扫过的引导文案。', 'Track prompt label behind the glass thumb.') },
-        { name: 'pendingLabel', type: 'ReactNode', default: "'处理中…'", description: bi('异步确认执行期间文案。', 'Label displayed while `onConfirm` awaits.') },
-        { name: 'successLabel', type: 'ReactNode', default: "'已确认'", description: bi('确认完成后的文案。', 'Label displayed after confirmation succeeds.') },
+        { name: 'size', type: "'sm' | 'md' | 'lg' | 'xl'", default: "'md'", description: bi('轨道尺寸：`sm` 40px、`md` 48px、`lg` 56px、`xl` 96px（配 88px 正圆液态玻璃球，首页与仪式确认标准档）。', 'Track height tier: `sm` 40px, `md` 48px, `lg` 56px, `xl` 96px (88px Blink Liquid Glass orb).') },
+        { name: 'fill', type: 'boolean', default: 'true', description: bi('拖拽途中是否拉出实色填充带；`false` 保持无描边柔雾胶囊槽并仅折射轨道扫光文字。', 'Draws a colored progress fill behind the thumb (`false` keeps the bare matte capsule track).') },
+        { name: 'mirror', type: 'boolean', default: 'false', description: bi('开启后圆形玻璃滑块边缘会反射周围环境色彩。', 'Allows the circular Liquid Glass thumb rim to mirror surrounding colors.') },
+        { name: 'onConfirm', type: '() => unknown | Promise<unknown>', description: bi('滑块拖过确认阈值（或轻拂/键盘确认）时执行的回调。', 'Executed once the thumb crosses the threshold, flicks past velocity or confirms via keyboard.') },
+        { name: 'label / pendingLabel / successLabel', type: 'ReactNode', description: bi('静止扫光引导文案、异步等待文案与完成确认文案。', 'Shimmering idle prompt, pending copy and completion copy.') },
         { name: 'resetAfter', type: 'number', default: '0', description: bi('完成后自动弹回起点的延迟毫秒数。', 'Auto-reset delay in ms (`0` stays confirmed).') },
-        { name: 'sweep', type: 'boolean | SweepOptions', description: bi('确认后直接衔接 `sweepPage` 波浪转场。', 'Couples confirmation directly to a `sweepPage` wave turn.') },
       ],
       a11y: bi(
         '滑块具备 `role="slider"` 与完整 `aria-valuenow` 进度播报；不方便拖拽的键盘用户可直接聚焦滑块后按 `Enter` 或 `ArrowRight` 完成确认。',
@@ -561,16 +572,19 @@ export function ModelSelect() {
       usage: `import {
   BkGlassButtonGroup,
   BkGlassButtonGroupItem,
-  BkGlassButtonGroupSeparator,
   BkIconBtn,
 } from '@/bkdesign'
 
 export function CanvasToolbar() {
   return (
-    <BkGlassButtonGroup aria-label="文档操作">
-      <BkIconBtn icon="copy-16" aria-label="复制" />
-      <BkGlassButtonGroupSeparator />
-      <BkGlassButtonGroupItem reveal="分享链接">分享</BkGlassButtonGroupItem>
+    <BkGlassButtonGroup aria-label="画布工具组">
+      <BkGlassButtonGroup>
+        <BkIconBtn pill icon="arrow-left" aria-label="返回" tooltip="返回" />
+      </BkGlassButtonGroup>
+      <BkGlassButtonGroup>
+        <BkGlassButtonGroupItem reveal="复制">复制</BkGlassButtonGroupItem>
+        <BkGlassButtonGroupItem reveal="分享">分享</BkGlassButtonGroupItem>
+      </BkGlassButtonGroup>
     </BkGlassButtonGroup>
   )
 }`,

@@ -197,9 +197,6 @@ export function SiteFooter({ locale }: { locale: Locale }) {
           <AppLink to={localizedPath('/changelog', locale)} className={link}>
             {t.changelog.title}
           </AppLink>
-          <AppLink to={localizedPath('/sponsors', locale)} className={link}>
-            {t.sponsors.title}
-          </AppLink>
           <a href={withBase('/llms.txt')} className={link}>
             llms.txt
           </a>

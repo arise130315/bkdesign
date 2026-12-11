@@ -1,18 +1,28 @@
 /* ============================================================
    .bk-switch —— 通用开关(自研 bk-* 通用件;组件 BkSwitch.tsx)
-   轨道 34×20 / 滑块 14,配方与 home-hero__footer-switch 的轨道同源。
-   开启态:默认 public 深底(黑色系,与 bk-button--primary、设置页
-   旧 toggle-switch 同源,2026-08-10 由 brand 紫统一改黑);
-   --danger 危险红(高风险开关)。
+   几何比例与 WebGL2 Liquid Glass Switch (137:60 轨道, 81:51 胶囊滑块)
+   1:1 严格对齐:
+     sm (默认): 46×20, 滑块 26×16, 行程 16px
+     --md:     64×28, 滑块 38×24, 行程 22px
+     --lg:     82×36, 滑块 48×30, 行程 28px
+   无论开启/关闭液态玻璃或切换开关状态,轨道与滑块像素尺寸恒定不变。
    颜色全走 --bk-color-* 令牌,暗色自动翻转;焦点走中性 line-focus。
    ============================================================ */
 
 .bk-switch {
+  --bk-switch-w: 46px;
+  --bk-switch-h: 20px;
+  --bk-switch-pad: 2px;
+  --bk-switch-knob-w: 26px;
+  --bk-switch-knob-h: 16px;
+  --bk-switch-travel: 16px;
   appearance: none;
+  box-sizing: border-box;
   position: relative;
+  display: inline-flex;
   flex: 0 0 auto;
-  width: 34px;
-  height: 20px;
+  width: var(--bk-switch-w);
+  height: var(--bk-switch-h);
   padding: 0;
   border: none;
   border-radius: var(--bk-radius-pill);
@@ -21,25 +31,41 @@
   cursor: pointer;
   transition: background-color 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
+.bk-switch--md {
+  --bk-switch-w: 64px;
+  --bk-switch-h: 28px;
+  --bk-switch-pad: 2px;
+  --bk-switch-knob-w: 38px;
+  --bk-switch-knob-h: 24px;
+  --bk-switch-travel: 22px;
+}
+.bk-switch--lg {
+  --bk-switch-w: 82px;
+  --bk-switch-h: 36px;
+  --bk-switch-pad: 3px;
+  --bk-switch-knob-w: 48px;
+  --bk-switch-knob-h: 30px;
+  --bk-switch-travel: 28px;
+}
 .bk-switch__thumb {
   position: absolute;
-  top: 3px;
-  left: 3px;
-  width: 14px;
-  height: 14px;
+  top: var(--bk-switch-pad);
+  left: var(--bk-switch-pad);
+  width: var(--bk-switch-knob-w);
+  height: var(--bk-switch-knob-h);
   border-radius: var(--bk-radius-pill);
   background: var(--bk-color-background-middle);
   box-shadow: var(--bk-shadow-sm);
-  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .bk-switch.is-on {
-  background: rgb(var(--bk-color-public-normal));
+  background: var(--bk-switch-accent, rgb(var(--bk-color-public-normal)));
 }
 .bk-switch--danger.is-on {
-  background: rgb(var(--bk-color-error-normal));
+  background: var(--bk-switch-accent, rgb(var(--bk-color-error-normal)));
 }
 .bk-switch.is-on .bk-switch__thumb {
-  transform: translateX(14px);
+  transform: translateX(var(--bk-switch-travel));
 }
 .bk-switch:focus-visible {
   outline: 2px solid var(--bk-color-line-focus);
@@ -50,7 +76,7 @@
   cursor: not-allowed;
 }
 
-/* —— WebGL2 液态玻璃态(就绪后让位给共享 WebGL2 画布,关闭玻璃或无 WebGL2 自动退回实心 CSS) —— */
+/* —— WebGL2 液态玻璃态(就绪后让位给共享 WebGL2 画布,关闭玻璃或无 WebGL2 自动退回同尺寸实心 CSS) —— */
 .bk-switch--glass {
   overflow: visible;
   touch-action: none;

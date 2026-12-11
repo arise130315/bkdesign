@@ -1,11 +1,10 @@
-// Site chrome strings (navigation, buttons, landing copy, sponsors, changelog) in Chinese (default) & English.
+// Site chrome strings (navigation, buttons, landing copy, changelog) in Chinese (default) & English.
 export const UI = {
   zh: {
     nav: {
       docs: '文档',
       components: '组件',
       ai: '用于人工智能',
-      sponsors: '赞助商',
       github: 'GitHub',
       stars: '星标',
       skip: '跳至正文',
@@ -130,41 +129,6 @@ export const UI = {
       filters: '筛选更新类型',
       markdown: 'Markdown',
     },
-    sponsors: {
-      title: '赞助商',
-      short: '支持 BKDesign 开源组件库与 Blink 设计系统持续演进的伙伴与展示版位。',
-      description:
-        'BKDesign 采用 MIT 协议完全免费开源，并与 Blink 主客户端设计系统实时同源演进。欢迎团队与个人支持开源研发，不同赞助层级对应下方与文档侧栏的标识展示位置。',
-      cta: '在 GitHub 上支持项目',
-      slot: '虚位以待 · 您的标志',
-      tiers: {
-        platinum: {
-          name: '白金赞助 (Platinum)',
-          perks: [
-            '最大尺寸标志，置顶展示在所有文档页面右侧的赞助商面板首位。',
-            '置顶展示在本页面及 GitHub 仓库 README 顶部。',
-            '优先响应组件需求与问题反馈。',
-          ],
-        },
-        gold: {
-          name: '黄金赞助 (Gold)',
-          perks: [
-            '标志常驻展示在桌面端所有文档页右侧赞助面板。',
-            '大号标志展示在本页及 GitHub README 白银层级上方。',
-          ],
-        },
-        silver: {
-          name: '白银赞助 (Silver)',
-          perks: [
-            '标志展示在每篇文档页面的底部致谢区。',
-            '标志与站点链接展示在本页及 GitHub README。',
-          ],
-        },
-      },
-      backers: '个人赞助商',
-      backersEmpty: '所有支持 BKDesign 开源共建的个人贡献者都会以 GitHub 身份展示在这里。',
-      note: ['BKDesign 由 Blink 团队开源维护并与主产品实时同步。如果它为你节省了时间，欢迎在 GitHub 上 ', '点亮星标或参与共建', '。'],
-    },
     footer: 'MIT 开源许可 · 由',
     footerFrom: '构建维护（致谢 bilalgursen/liquid-glass MIT 架构）',
     stack: 'React · WebGL2 · BKDesign',
@@ -175,7 +139,6 @@ export const UI = {
       docs: 'Docs',
       components: 'Components',
       ai: 'For AI',
-      sponsors: 'Sponsors',
       github: 'GitHub',
       stars: 'stars',
       skip: 'Skip to content',
@@ -299,41 +262,6 @@ export const UI = {
       clear: 'Clear filters',
       filters: 'Filter changes',
       markdown: 'Markdown',
-    },
-    sponsors: {
-      title: 'Sponsors',
-      short: 'Partners and supporters backing BKDesign open-source components, and where their logos appear.',
-      description:
-        'BKDesign is free, MIT licensed, and live-synced from the Blink Personal Agent design system. Sponsors support ongoing component craft and documentation.',
-      cta: 'Star & Support on GitHub',
-      slot: 'Your logo here',
-      tiers: {
-        platinum: {
-          name: 'Platinum',
-          perks: [
-            'The largest logo, first in the sponsor panel beside every docs page.',
-            'First on this page and in the README on GitHub.',
-            'Priority responses on component requests and issues.',
-          ],
-        },
-        gold: {
-          name: 'Gold',
-          perks: [
-            'Your logo in the sponsor panel pinned beside every docs page on desktop.',
-            'A larger logo, above Silver on this page and in the README on GitHub.',
-          ],
-        },
-        silver: {
-          name: 'Silver',
-          perks: [
-            'Your logo at the end of every docs page.',
-            'Your logo on this page and in the README on GitHub, with a link to your site.',
-          ],
-        },
-      },
-      backers: 'Individual sponsors',
-      backersEmpty: 'Everyone who supports BKDesign open source is listed here by their GitHub handle.',
-      note: ['BKDesign is open-sourced and maintained by the Blink team. If it saves you time, ', 'star or contribute on GitHub', '.'],
     },
     footer: 'MIT licensed. Built by',
     footerFrom: '(adapted from bilalgursen/liquid-glass MIT)',

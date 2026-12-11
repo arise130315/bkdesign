@@ -13,8 +13,22 @@ import { SiteHeader } from './site/header'
 import { HomePage } from './site/home'
 import { NotFound } from './site/not-found'
 import { splitLocalePath, useLocation } from './site/router-lite'
-import { SponsorsPage } from './site/sponsors'
 import { UI } from './site/ui'
+
+const LEGACY_SLUG_ALIASES: Record<string, string> = {
+  'icon-button': 'button',
+  'choice-field': 'choice',
+  'chip-kbd': 'chip',
+  'tooltip-pill': 'tooltip',
+  'notice-empty': 'notice',
+  'loading-step': 'loading',
+  'panel-dock': 'panel',
+}
+
+function resolveDocPage(rawSlug: string) {
+  const slug = LEGACY_SLUG_ALIASES[rawSlug] ?? rawSlug
+  return slug !== 'introduction' ? pageBySlug(slug) : undefined
+}
 
 export function App() {
   const loc = useLocation()
@@ -29,12 +43,10 @@ export function App() {
       if (intro) title = `${intro.title[locale]} — BKDesign`
     } else if (routePath.startsWith('/docs/')) {
       const slug = routePath.slice('/docs/'.length)
-      const p = pageBySlug(slug)
+      const p = slug === 'introduction' ? pageBySlug('introduction') : resolveDocPage(slug)
       if (p) title = `${p.title[locale]} — BKDesign`
     } else if (routePath === '/changelog') {
       title = `${UI[locale].changelog.title} — BKDesign`
-    } else if (routePath === '/sponsors') {
-      title = `${UI[locale].sponsors.title} — BKDesign`
     }
     document.title = title
   }, [locale, routePath])
@@ -42,7 +54,7 @@ export function App() {
   let content = <NotFound locale={locale} />
   if (routePath === '/') {
     content = <HomePage locale={locale} />
-  } else if (routePath === '/docs') {
+  } else if (routePath === '/docs' || routePath === '/docs/introduction') {
     const page = pageBySlug('introduction')
     content = page ? (
       <DocsShell locale={locale}>
@@ -53,7 +65,7 @@ export function App() {
     )
   } else if (routePath.startsWith('/docs/')) {
     const slug = routePath.slice('/docs/'.length)
-    const page = slug !== 'introduction' ? pageBySlug(slug) : undefined
+    const page = resolveDocPage(slug)
     content = page ? (
       <DocsShell locale={locale}>
         <DocArticle page={page} locale={locale} />
@@ -65,12 +77,6 @@ export function App() {
     content = (
       <DocsShell locale={locale}>
         <ChangelogPage locale={locale} />
-      </DocsShell>
-    )
-  } else if (routePath === '/sponsors') {
-    content = (
-      <DocsShell locale={locale}>
-        <SponsorsPage locale={locale} />
       </DocsShell>
     )
   }

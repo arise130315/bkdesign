@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-import { BkNotice } from '@/bkdesign/components/BkNotice'
+import { BkNotice, BkNoticeInline } from '@/bkdesign/components/BkNotice'
 
-export default function BkNoticeEmptyBasicDemo() {
+export default function BkNoticeBasicDemo() {
   const [tone, setTone] = useState<'neutral' | 'warning' | 'error'>('warning')
 
   return (
-    <div className="flex w-full max-w-[460px] flex-col gap-5">
+    <div className="flex w-full max-w-[460px] flex-col gap-4">
       <BkNotice
         tone={tone}
         title={
@@ -29,17 +29,7 @@ export default function BkNoticeEmptyBasicDemo() {
           </button>
         }
       />
-
-      <div className="bk-empty bk-empty--sm rounded-2xl border border-border bg-surface">
-        <img
-          className="bk-empty__illustration"
-          style={{ width: 88, height: 88 }}
-          src={`${import.meta.env.BASE_URL}illustrations/empty-state/projects.png`}
-          alt=""
-        />
-        <p className="bk-empty__title">暂无待处理的差异项</p>
-        <p className="bk-empty__desc">Blink 主仓与 BKDesign 开源仓库处于完全对齐状态。</p>
-      </div>
+      <BkNoticeInline tone="success">✓ 已连接 Blink 主仓 pre-push 实时同步管道</BkNoticeInline>
     </div>
   )
 }

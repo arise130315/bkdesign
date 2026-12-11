@@ -1,46 +1,60 @@
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
 import { bkGlassToast } from '@/bkdesign/components/BkGlassToaster'
-import { dropFullStops } from '@/bkdesign/components/Toast'
+import { GridBackdrop } from '@/docs/stage-grid'
 
 export default function BkToastBasicDemo() {
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex flex-wrap items-center justify-center gap-3">
-        <BkGlassButton
-          material="tinted"
-          tone="brand"
-          onClick={() =>
-            bkGlassToast.success(
-              dropFullStops('组件库已同步至 v1.7.0。'),
-              '右上角通知落位时带动页面轻倾与色散涟漪，多条通知可点击展开或横滑关闭',
-            )
-          }
-        >
-          推送成功通知
-        </BkGlassButton>
-        <BkGlassButton
-          material="clear"
-          onClick={() =>
-            bkGlassToast.show({
-              title: '发现 2 项样式令牌更新',
-              description: 'bk-liquid-glass.css 与 bk-icon-btn.css 已写入更新日志',
-              tone: 'info',
-            })
-          }
-        >
-          叠放新通知
-        </BkGlassButton>
-        <BkGlassButton
-          material="tinted"
-          tone="danger"
-          onClick={() => bkGlassToast.error('连接器参数校验未通过', '已拦截未声明的额外字段')}
-        >
-          异常通知
-        </BkGlassButton>
+    <GridBackdrop>
+      <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <BkGlassButton material="clear" onClick={() => bkGlassToast.show('已复制到剪贴板')}>
+            默认提示
+          </BkGlassButton>
+          <BkGlassButton
+            material="tinted"
+            style={{ background: '#16a34a', color: '#ffffff' }}
+            onClick={() => bkGlassToast.success('组件库已同步更新')}
+          >
+            成功提示
+          </BkGlassButton>
+          <BkGlassButton
+            material="tinted"
+            tone="brand"
+            onClick={() => bkGlassToast.info('发现 2 项新增设计令牌')}
+          >
+            信息提示
+          </BkGlassButton>
+          <BkGlassButton
+            material="tinted"
+            style={{ background: '#f59e0b', color: '#0a0a0a' }}
+            onClick={() => bkGlassToast.warning('连接器授权即将到期')}
+          >
+            警告提示
+          </BkGlassButton>
+          <BkGlassButton
+            material="tinted"
+            tone="danger"
+            onClick={() => bkGlassToast.error('同步失败，请稍后重试')}
+          >
+            失败提示
+          </BkGlassButton>
+          <BkGlassButton
+            material="clear"
+            onClick={() =>
+              void bkGlassToast.promise(new Promise((resolve) => setTimeout(resolve, 1100)), {
+                loading: '正在同步组件快照',
+                success: '组件快照同步完成',
+                error: '快照同步失败',
+              })
+            }
+          >
+            加载转完成
+          </BkGlassButton>
+        </div>
+        <p className="text-center text-caption text-muted-foreground">
+          连点多条可叠成右上角液态玻璃通知堆，点击卡片堆展开完整列表，亦支持横滑关闭
+        </p>
       </div>
-      <p className="text-center text-caption text-muted-foreground">
-        连点多次可体验右上角叠放卡片堆，点击卡片堆即可展开完整队列
-      </p>
-    </div>
+    </GridBackdrop>
   )
 }

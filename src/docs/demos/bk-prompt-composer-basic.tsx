@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 
-import { BkAttachmentTile } from '@/bkdesign/components/BkAttachmentTile'
 import { BkIconBtn } from '@/bkdesign/components/BkIconBtn'
 import { BkPromptEditor, type EditorPart } from '@/bkdesign/components/BkPromptEditor'
 
@@ -24,25 +23,10 @@ function parseParts(value: string): EditorPart[] {
 
 export default function BkPromptComposerBasicDemo() {
   const [text, setText] = useState('@bkdesign 帮我按液态玻璃规范生成组件预览面板')
-  const [files, setFiles] = useState(['SPEC.md', 'tokens.json'])
   const parts = useMemo(() => parseParts(text), [text])
 
   return (
     <div className="bk-composer w-full max-w-[480px] p-3">
-      {files.length > 0 ? (
-        <div className="mb-2.5 flex flex-wrap gap-2">
-          {files.map((name) => (
-            <BkAttachmentTile
-              key={name}
-              kind="file"
-              label={name.split('.').pop() ?? 'file'}
-              name={name}
-              path={`~/code/bkdesign/${name}`}
-              onRemove={() => setFiles((prev) => prev.filter((f) => f !== name))}
-            />
-          ))}
-        </div>
-      ) : null}
       <BkPromptEditor
         ariaLabel="Blink 指令输入框"
         value={text}
@@ -52,16 +36,6 @@ export default function BkPromptComposerBasicDemo() {
       />
       <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-1.5">
-          <BkIconBtn
-            size="sm"
-            pill
-            icon="plus"
-            aria-label="添加示例附件"
-            tooltip="添加示例附件"
-            onClick={() =>
-              setFiles((prev) => (prev.includes('preview.png') ? prev : [...prev, 'preview.png']))
-            }
-          />
           <BkIconBtn
             size="sm"
             pill

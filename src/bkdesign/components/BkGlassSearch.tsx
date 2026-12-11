@@ -14,6 +14,7 @@ import {
   PANE_OPTICS,
   PANE_TINT,
 } from '../lib/liquid-glass';
+import { Icon } from './Icon';
 
 export interface BkGlassSearchItem {
   id: string;
@@ -94,11 +95,7 @@ export function BkGlassSearch({
           {
             id: '__clear__',
             label: clearLabel,
-            icon: (
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" aria-hidden>
-                <path d="M7 7l10 10M17 7 7 17" />
-              </svg>
-            ),
+            icon: <Icon name="close" size={14} />,
             onClick: () => {
               setQuery('');
               inputRef.current?.focus();
@@ -181,7 +178,7 @@ export function BkGlassSearch({
             style={{
               width: HEIGHT,
               height: HEIGHT,
-              right: (buds.length - 1 - idx) * (HEIGHT + DROP_GAP),
+              right: (buds.length - 1 - idx) * (HEIGHT + DROP_GAP) - 1,
             }}
             onClick={bud.onClick}
           >

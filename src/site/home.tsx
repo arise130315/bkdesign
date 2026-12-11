@@ -103,11 +103,14 @@ export function HomePage({ locale }: { locale: Locale }) {
             <div ref={slide} className="enter mt-12 flex w-full justify-center" style={at(0.75, '12px')}>
               <div data-sweep-keep="" className="-mx-20 -mt-12 -mb-28 box-content flex w-full max-w-sm justify-center rounded-[80px] px-20 pt-12 pb-28">
                 <BkGlassSlideToConfirm
+                  size="xl"
+                  fill={false}
+                  mirror
                   label={t.hero.slide}
                   pendingLabel={t.hero.opening}
                   successLabel={t.hero.opening}
                   onConfirm={openDocs}
-                  className="w-full max-w-[320px]"
+                  className="w-full max-w-sm"
                 />
               </div>
             </div>

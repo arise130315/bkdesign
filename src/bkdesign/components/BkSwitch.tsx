@@ -222,7 +222,12 @@ export function BkSwitch({
       ]
         .filter(Boolean)
         .join(' ')}
-      style={ready ? { width: w, height: h, ...style } : style}
+      style={{
+        width: w,
+        height: h,
+        ...(color ? ({ '--bk-switch-accent': color } as React.CSSProperties) : {}),
+        ...style,
+      }}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}

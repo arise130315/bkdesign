@@ -12,9 +12,10 @@ export const CURATED_RELEASES: Release[] = [
       {
         kind: 'new',
         page: 'split-action',
+        also: ['split-button'],
         text: bi(
-          '新增 `BkGlassSplitAction` 1 按钮 ↔ 多按钮液态元球拉丝分裂与反向回融容器，支持 GPU 120fps 零重排过渡。',
-          'Added `BkGlassSplitAction` metaball 1-to-many liquid droplet split and coalesce container running at 120fps with zero layout thrashing.',
+          '新增 `BkGlassSplitAction` 1 按钮 ↔ 多按钮液态元球拉丝分裂与反向回融容器，并独立拆分 `BkSplitButton` 双区分裂按钮页。',
+          'Added `BkGlassSplitAction` metaball 1-to-many liquid droplet split and coalesce container alongside standalone `BkSplitButton`.',
         ),
       },
       {
@@ -26,11 +27,11 @@ export const CURATED_RELEASES: Release[] = [
         ),
       },
       {
-        kind: 'new',
-        page: 'icon-button',
+        kind: 'improved',
+        page: 'button',
         text: bi(
-          '`BkIconBtn` 独立单图标按钮升级为 `hairline` 圆形液态玻璃材质，放入 `BkGlassButtonGroup` 时自动抑制嵌套玻璃。',
-          'Upgraded standalone `BkIconBtn` to circular `hairline` Liquid Glass while automatically suppressing nested glass inside `BkGlassButtonGroup`.',
+          '`BkIconBtn` 独立单图标按钮升级为 `hairline` 圆形液态玻璃材质并归并入「按钮」页并排展示，放入 `BkGlassButtonGroup` 时自动抑制嵌套玻璃。',
+          'Merged circular `hairline` Liquid Glass `BkIconBtn` into Button props showcase while automatically suppressing nested glass inside `BkGlassButtonGroup`.',
         ),
       },
       {
@@ -165,6 +166,7 @@ export const CURATED_RELEASES: Release[] = [
       {
         kind: 'new',
         page: 'prompt-composer',
+        also: ['attachment-tile'],
         text: bi(
           '`BkPromptEditor` 支持中文输入法零打断合成、`@` 原子引用标签与 `BkAttachmentTile` 56×56 附件方瓦。',
           '`BkPromptEditor` brings IME-safe contenteditable composition, atomic `@` reference pills and 56×56 `BkAttachmentTile` thumbs.',
@@ -180,11 +182,11 @@ export const CURATED_RELEASES: Release[] = [
       },
       {
         kind: 'new',
-        page: 'loading-step',
-        also: ['tooltip-pill'],
+        page: 'loading',
+        also: ['step-bar', 'tooltip', 'floating-pill', 'bubble'],
         text: bi(
-          '统一 `BkLoading` 双眼眨动加载件、`StepBar` 扫光折叠步骤条与 `.bk-bubble` / `.bk-floating-pill` 对话胶囊。',
-          'Unified `BkLoading` blinking-eyes indicator, `StepBar` shimmer collapsible row, `.bk-bubble` and `.bk-floating-pill`.',
+          '统一 `BkLoading` 双眼眨动加载件、`StepBar` 扫光折叠步骤条、`BkTooltipLayer` 全局提示层与 `.bk-bubble` / `.bk-floating-pill` 对话胶囊。',
+          'Unified `BkLoading` blinking-eyes indicator, `StepBar` shimmer collapsible row, `BkTooltipLayer`, `.bk-bubble` and `.bk-floating-pill`.',
         ),
       },
     ],
@@ -199,8 +201,8 @@ export const CURATED_RELEASES: Release[] = [
     changes: [
       {
         kind: 'new',
-        page: 'choice-field',
-        also: ['code-input'],
+        page: 'choice',
+        also: ['field', 'code-input'],
         text: bi(
           '新增 `.bk-choice` 无描边点选项、`.bk-field` 纵横双态字段组与 `BkCodeInput` 六位验证码输入件。',
           'Added `.bk-choice` borderless radio/multi-select rows, `.bk-field` vertical/row field groups and 6-digit `BkCodeInput`.',
@@ -208,11 +210,11 @@ export const CURATED_RELEASES: Release[] = [
       },
       {
         kind: 'improved',
-        page: 'notice-empty',
-        also: ['panel-dock', 'chip-kbd'],
+        page: 'empty',
+        also: ['notice', 'panel', 'dock', 'feature-banner', 'chip', 'kbd'],
         text: bi(
-          '收敛 52+ 处零散空态为 `.bk-empty` 三档透明插图规范，并发布 `BkNotice`、`.bk-panel`、`.bk-dock` 与 `.bk-kbd` 微雕键帽。',
-          'Unified 52+ ad-hoc empty states into `.bk-empty` alongside `BkNotice`, `.bk-panel`, `.bk-dock` and `.bk-kbd` keycaps.',
+          '收敛 52+ 处零散空态为 `.bk-empty` 三档透明插图规范，并发布 `BkNotice`、`.bk-panel`、`.bk-dock`、`EntryFeatureBanner`、`.bk-chip` 与 `.bk-kbd` 微雕键帽。',
+          'Unified 52+ ad-hoc empty states into `.bk-empty` alongside `BkNotice`, `.bk-panel`, `.bk-dock`, `EntryFeatureBanner`, `.bk-chip` and `.bk-kbd` keycaps.',
         ),
       },
     ],

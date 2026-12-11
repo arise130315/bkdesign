@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   BkGlassButtonGroup,
   BkGlassButtonGroupItem,
-  BkGlassButtonGroupSeparator,
 } from '@/bkdesign/components/BkGlassButtonGroup'
 import { BkGlassDropdownMenu } from '@/bkdesign/components/BkGlassMenu'
 import { Icon } from '@/bkdesign/components/Icon'
@@ -31,7 +30,6 @@ export default function BkDropdownMenuBasicDemo() {
         renderTrigger={({ open, toggle }) => (
           <BkGlassButtonGroup aria-label="组合菜单操作">
             <BkGlassButtonGroupItem>发布预览</BkGlassButtonGroupItem>
-            <BkGlassButtonGroupSeparator />
             <BkGlassButtonGroupItem
               aria-label="更多发布选项"
               aria-expanded={open}

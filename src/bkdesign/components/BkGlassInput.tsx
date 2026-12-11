@@ -16,6 +16,7 @@ import {
   type GlassMaterial,
   type GlassOptics,
 } from '../lib/liquid-glass';
+import { Icon } from './Icon';
 
 export type BkGlassInputSize = 'sm' | 'md' | 'lg';
 
@@ -178,9 +179,7 @@ export const BkGlassInput = forwardRef<HTMLInputElement, BkGlassInputProps>(func
             style={{ width: h, height: h }}
             onClick={handleClear}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" aria-hidden>
-              <path d="M7 7l10 10M17 7 7 17" />
-            </svg>
+            <Icon name="close" size={size === 'sm' ? 12 : 14} />
           </button>
         ) : null}
       </div>

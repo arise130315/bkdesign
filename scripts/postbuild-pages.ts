@@ -77,14 +77,6 @@ for (const locale of LOCALES) {
   )
   count += 1
 
-  writeRoute(
-    localizedPath('/sponsors', locale),
-    `${u.sponsors.title} — ${SITE_NAME}`,
-    u.sponsors.short,
-    locale,
-  )
-  count += 1
-
   for (const page of PAGES) {
     const route =
       page.slug === 'introduction'

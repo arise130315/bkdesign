@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type FocusEvent,
   type HTMLAttributes,
   type PointerEvent,
@@ -26,26 +27,35 @@ import {
   type GlassTempo,
 } from '../lib/liquid-glass';
 
+export type BkGlassButtonGroupSize = 'sm' | 'md' | 'lg';
+
 type GroupCtx = {
   rootRef: React.RefObject<HTMLDivElement | null>;
   orientation: 'horizontal' | 'vertical';
-  size: 'sm' | 'md' | 'lg';
+  size: BkGlassButtonGroupSize;
 };
 
 const GlassGroupContext = createContext<GroupCtx | null>(null);
 const STACKED_OPTICS = { shadowOffset: 0.32, shadowSoftness: 0.95 };
 const TOUCH_HOLD = 1200;
+const REVEAL_PADS: Record<BkGlassButtonGroupSize, number> = { sm: 12, md: 14, lg: 16 };
+const REVEAL_GAPS: Record<BkGlassButtonGroupSize, number> = { sm: 6, md: 8, lg: 8 };
 
 /** 当前子控件是否位于 BkGlassButtonGroup 共享玻璃胶囊内（用于自动抑制嵌套第二层玻璃）。 */
 export function useInGlassButtonGroup(): boolean {
   return useContext(GlassGroupContext) !== null;
 }
 
+/** 读取外层 BkGlassButtonGroup 的尺寸档位，使组内纯图标按钮自动匹配同心正圆几何。 */
+export function useGlassButtonGroupSize(): BkGlassButtonGroupSize | null {
+  return useContext(GlassGroupContext)?.size ?? null;
+}
+
 export interface BkGlassButtonGroupProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** clear: 清透折射玻璃(默认); tinted: 取自身背景色。 */
   material?: GlassMaterial;
-  size?: 'sm' | 'md' | 'lg';
+  size?: BkGlassButtonGroupSize;
   orientation?: 'horizontal' | 'vertical';
   tint?: number;
   disabled?: boolean;
@@ -56,11 +66,12 @@ export interface BkGlassButtonGroupProps extends HTMLAttributes<HTMLDivElement> 
 
 /**
  * BkGlassButtonGroup — 共享玻璃体按钮组(Share 动词)。
- * 100% 复刻 bilalgursen/liquid-glass GlassButtonGroup:
- * - 多个相关操作共享一整块液态玻璃透镜:鼠标指到其中任意一项,整个玻璃体同步微膨;
- * - 嵌套 BkGlassButtonGroup 自动成为有间距的独立玻璃分簇(如 [←] [归档 | 举报] [⋯]);
+ * 100% 复刻 bilalgursen/liquid-glass GlassButtonGroup 与 macOS Liquid Glass 分组规范:
+ * - 多个相关操作共享一整块液态玻璃胶囊(内部无竖分割线):鼠标指到任一项,整块玻璃体同步微膨;
+ * - 单图标按钮分簇保持严格 `width === height` 同心正圆(`sm` 32×32、`md` 40×40、`lg` 48×48);
+ * - 嵌套 BkGlassButtonGroup 自动成为有间距的独立玻璃分簇(如 [←] [复制 分享 导出]);
  * - 放入 BkGlassDropdownMenu / BkGlassMenu 内部时,整组玻璃直接成为弹层锚点,下拉菜单从按钮组本体融合长出;
- * - 子项传 `reveal` 时悬停/键盘聚焦自动从图标平滑展露文字并带动玻璃体跟随伸缩(`followGlass`)。
+ * - 子项传 `reveal` 时常态为正圆图标,悬停/聚焦平滑展露文字并带动玻璃体跟随伸缩(`followGlass`)。
  */
 export function BkGlassButtonGroup({
   children,
@@ -149,7 +160,7 @@ export function BkGlassButtonGroup({
 
 export interface BkGlassButtonGroupItemProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: ReactNode;
-  /** 悬停/聚焦或显式开启时从图标平滑展开出文字(BkGlassReveal)。 */
+  /** 悬停/聚焦或显式开启时从正圆图标平滑展开出文字(BkGlassReveal)。 */
   reveal?: string;
   revealed?: boolean;
   keepIcon?: boolean;
@@ -162,6 +173,7 @@ export function BkGlassButtonGroupItem({
   revealed,
   keepIcon = true,
   className,
+  style,
   type = 'button',
   onPointerEnter,
   onPointerLeave,
@@ -170,6 +182,7 @@ export function BkGlassButtonGroupItem({
   ...rest
 }: BkGlassButtonGroupItemProps) {
   const ctx = useContext(GlassGroupContext);
+  const size = ctx?.size ?? 'md';
   const [open, setOpen] = useState(false);
   const timerRef = useRef(0);
   const shown = revealed ?? open;
@@ -180,7 +193,11 @@ export function BkGlassButtonGroupItem({
     window.clearTimeout(timerRef.current);
     const go = () => {
       setOpen(next);
-      const host = el.closest('[role="toolbar"]') ?? ctx?.rootRef.current ?? el.closest('[data-glass-host]') ?? el;
+      const host =
+        el.closest('[role="toolbar"]') ??
+        ctx?.rootRef.current ??
+        el.closest('[data-glass-host]') ??
+        el;
       followGlass(host);
     };
     if (delay > 0) {
@@ -196,11 +213,30 @@ export function BkGlassButtonGroupItem({
     }
   }, [revealed, reveal, ctx]);
 
+  const hasTextChildren = Children.count(children) > 0;
+  const isPureIcon = reveal === undefined && Boolean(icon) && !hasTextChildren;
+  const revealStyle: CSSProperties | undefined =
+    reveal !== undefined
+      ? ({
+          '--glass-gap': `${REVEAL_GAPS[size]}px`,
+          paddingInline: shown ? `${REVEAL_PADS[size]}px` : '0px',
+          ...style,
+        } as CSSProperties)
+      : style;
+
   return (
     <button
       type={type}
       aria-label={rest['aria-label'] ?? reveal}
-      className={['bk-glass-group__item', reveal ? GLASS_REVEAL : '', className].filter(Boolean).join(' ')}
+      style={revealStyle}
+      className={[
+        'bk-glass-group__item',
+        isPureIcon || (reveal !== undefined && !shown) ? 'bk-glass-group__item--icon' : '',
+        reveal !== undefined ? GLASS_REVEAL : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
       onPointerEnter={(e: PointerEvent<HTMLButtonElement>) => {
         onPointerEnter?.(e);
         if (reveal !== undefined && revealed === undefined) turn(e.currentTarget, true);
@@ -213,7 +249,11 @@ export function BkGlassButtonGroupItem({
       }}
       onFocus={(e: FocusEvent<HTMLButtonElement>) => {
         onFocus?.(e);
-        if (reveal !== undefined && revealed === undefined && e.currentTarget.matches(':focus-visible')) {
+        if (
+          reveal !== undefined &&
+          revealed === undefined &&
+          e.currentTarget.matches(':focus-visible')
+        ) {
           turn(e.currentTarget, true);
         }
       }}
@@ -237,6 +277,7 @@ export function BkGlassButtonGroupItem({
   );
 }
 
+/** 保留向后兼容导出;macOS 液态玻璃按钮组内部不显示竖分割线。 */
 export function BkGlassButtonGroupSeparator({ className }: { className?: string }) {
   const ctx = useContext(GlassGroupContext);
   const vertical = ctx?.orientation === 'vertical';

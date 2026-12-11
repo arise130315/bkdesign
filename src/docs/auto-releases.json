@@ -1,1 +1,101 @@
-[]
+[
+  {
+    "version": "1.7.1",
+    "date": "2026-12-11",
+    "blinkCommit": "5fea0487-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (5fea0487-dirty) 同步 11 项组件与令牌更新。",
+      "en": "Synced 11 component and token updates from Blink (5fea0487-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "new",
+        "page": "toast",
+        "text": {
+          "zh": "新增并同步 `toast-icons/*.svg、BkGlassToaster.tsx`。",
+          "en": "Added and synced `toast-icons/*.svg, BkGlassToaster.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "accordion",
+        "text": {
+          "zh": "同步更新 `BkGlassAccordion.tsx`。",
+          "en": "Synced updates to `BkGlassAccordion.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button-group",
+        "text": {
+          "zh": "同步更新 `BkGlassButtonGroup.tsx`。",
+          "en": "Synced updates to `BkGlassButtonGroup.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "input",
+        "text": {
+          "zh": "同步更新 `BkGlassInput.tsx`。",
+          "en": "Synced updates to `BkGlassInput.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "dropdown-menu",
+        "text": {
+          "zh": "同步更新 `BkGlassMenu.tsx`。",
+          "en": "Synced updates to `BkGlassMenu.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "search",
+        "text": {
+          "zh": "同步更新 `BkGlassSearch.tsx`。",
+          "en": "Synced updates to `BkGlassSearch.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "select",
+        "text": {
+          "zh": "同步更新 `BkGlassSelect.tsx`。",
+          "en": "Synced updates to `BkGlassSelect.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "slide-to-confirm",
+        "text": {
+          "zh": "同步更新 `BkGlassSlideToConfirm.tsx`。",
+          "en": "Synced updates to `BkGlassSlideToConfirm.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button",
+        "text": {
+          "zh": "同步更新 `BkIconBtn.tsx`。",
+          "en": "Synced updates to `BkIconBtn.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "switch",
+        "text": {
+          "zh": "同步更新 `BkSwitch.tsx、bk-switch.css`。",
+          "en": "Synced updates to `BkSwitch.tsx, bk-switch.css` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bk-liquid-glass.css`。",
+          "en": "Synced updates to `bk-liquid-glass.css` from Blink (5fea0487-dirty)."
+        }
+      }
+    ]
+  }
+]

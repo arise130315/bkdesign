@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { Icon, type IconName } from './Icon';
-import { useInGlassButtonGroup } from './BkGlassButtonGroup';
+import { useGlassButtonGroupSize, useInGlassButtonGroup } from './BkGlassButtonGroup';
 import {
   BkGlassLayer,
   BkGlassPopupAnchor,
@@ -58,7 +58,7 @@ const ICON_SIZE: Record<BkIconBtnSize, number> = {
 export const BkIconBtn = forwardRef<HTMLButtonElement, Props>(function BkIconBtn({
   icon,
   children,
-  size = 'sm',
+  size: sizeProp,
   variant,
   pill,
   className,
@@ -71,6 +71,8 @@ export const BkIconBtn = forwardRef<HTMLButtonElement, Props>(function BkIconBtn
   ...rest
 }: Props, ref) {
   const inGlassGroup = useInGlassButtonGroup();
+  const groupSize = useGlassButtonGroupSize();
+  const size: BkIconBtnSize = sizeProp ?? groupSize ?? 'sm';
   const resolvedVariant: BkIconBtnVariant = inGlassGroup
     ? 'ghost'
     : (variant ?? (size === 'xs' ? 'ghost' : 'hairline'));

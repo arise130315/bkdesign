@@ -28,7 +28,6 @@ import { REPO_URL, localizedPath, withBase, type L, type Locale } from './i18n'
 import { DocLink } from './links'
 import { BadgePill, ComponentNews, WhatsNewCard } from './release'
 import { AppLink, splitLocalePath, useLocation } from './router-lite'
-import { DocSponsors, SponsorRail } from './sponsors'
 import { UI } from './ui'
 
 const markdownPath = (page: DocPage, locale: Locale) => withBase(`${localizedPath(`/docs/${page.slug}`, locale)}.md`)
@@ -48,7 +47,6 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
   const loc = useLocation()
   const { routePath } = splitLocalePath(loc.pathname)
   const onChangelog = routePath === '/changelog'
-  const onSponsors = routePath === '/sponsors'
 
   return (
     <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-[248px] shrink-0 flex-col py-8 pr-4 pl-4 lg:flex">
@@ -59,7 +57,6 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
             {PAGES.filter((p) => p.group === g.id).map((p) => {
               const active =
                 !onChangelog &&
-                !onSponsors &&
                 (p.slug === 'introduction' ? routePath === '/docs' : routePath === `/docs/${p.slug}`)
               const badge = badgeOf(p.slug)
               return (
@@ -86,9 +83,6 @@ export function DocsSidebar({ locale }: { locale: Locale }) {
           <p className="pb-2 pl-3 text-caption font-medium text-muted-foreground">{UI[locale].docs.resources}</p>
           <AppLink to={localizedPath('/changelog', locale)} className={row(onChangelog)}>
             {UI[locale].changelog.title}
-          </AppLink>
-          <AppLink to={localizedPath('/sponsors', locale)} className={row(onSponsors)}>
-            {UI[locale].sponsors.title}
           </AppLink>
           <a href={withBase('/llms.txt')} className={row(false)}>
             <span className="font-mono text-caption">llms.txt</span>
@@ -527,7 +521,6 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
         {page.blocks.map((b, k) => (
           <BlockView key={k} block={b} locale={locale} />
         ))}
-        <DocSponsors locale={locale} />
         <nav aria-label={t.pagination} className="mt-7 grid grid-cols-2 gap-3 text-ui">
           {prev ? (
             <DocLink page={prev} locale={locale} className="flex flex-col gap-1 rounded-xl border border-border p-4 transition-colors hover:bg-muted">
@@ -555,7 +548,7 @@ export function DocArticle({ page, locale }: { page: DocPage; locale: Locale }) 
           )}
         </nav>
       </article>
-      <Toc items={toc} locale={locale} after={<SponsorRail locale={locale} />} />
+      <Toc items={toc} locale={locale} />
     </div>
   )
 }

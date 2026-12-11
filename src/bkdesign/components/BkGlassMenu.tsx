@@ -47,6 +47,24 @@ export interface BkGlassMenuProps {
   'aria-label'?: string;
 }
 
+function MenuCheckIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 /**
  * BkGlassMenu — 液态玻璃菜单(Grow & Open 动词)。
  * 100% 复刻 bilalgursen/liquid-glass GlassMenu(`opening="grow"`) 与 GlassDropdownMenu
@@ -175,20 +193,20 @@ export function BkGlassMenu({
                         .filter(Boolean)
                         .join(' ')}
                       style={{ '--glass-i': Math.min(idx, 6) } as CSSProperties}
-                      onClick={() => {
+                      onClick={(e) => {
                         if (item.disabled) return;
                         item.onSelect?.();
                         setOpen(false);
-                        triggerRef.current?.focus();
+                        if (e.detail === 0) triggerRef.current?.focus();
                       }}
                     >
                       <span className="bk-glass-popup-item__lead">
                         {item.checked !== undefined ? (
-                          <span aria-hidden style={{ width: 14, display: 'inline-flex' }}>
-                            {item.checked ? '✓' : ''}
+                          <span aria-hidden className="bk-glass-popup-item__check">
+                            {item.checked ? <MenuCheckIcon /> : null}
                           </span>
                         ) : null}
-                        {item.icon ? <span aria-hidden>{item.icon}</span> : null}
+                        {item.icon ? <span aria-hidden className="bk-glass-popup-item__icon">{item.icon}</span> : null}
                         <span>{item.label}</span>
                       </span>
                       {item.shortcut ? (

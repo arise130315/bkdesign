@@ -124,14 +124,6 @@ function DocsPanel({ locale }: { locale: Locale }) {
             </AppLink>
           </NavigationMenuLink>
         </li>
-        <li>
-          <NavigationMenuLink asChild>
-            <AppLink to={localizedPath('/sponsors', locale)} className={`${item} flex-col gap-1 px-3 py-2.5`}>
-              <span className="text-ui leading-none font-medium text-foreground">{t.sponsors.title}</span>
-              <span className="text-ui leading-snug text-muted-foreground">{t.sponsors.short}</span>
-            </AppLink>
-          </NavigationMenuLink>
-        </li>
       </ul>
       <div className="border-t border-border pt-1">
         <NavigationMenuLink asChild>
@@ -235,17 +227,6 @@ function Dock({ locale, section }: { locale: Locale; section: string | null }) {
             </AppLink>
           </NavigationMenuLink>
         </NavigationMenuItem>
-        <NavigationMenuItem className="max-lg:hidden">
-          <NavigationMenuLink asChild>
-            <AppLink
-              to={localizedPath('/sponsors', locale)}
-              {...follow}
-              className={cn(navigationMenuTriggerStyle(), section === 'sponsors' && 'font-medium text-foreground')}
-            >
-              {t.sponsors}
-            </AppLink>
-          </NavigationMenuLink>
-        </NavigationMenuItem>
       </NavigationMenuList>
     </NavigationMenu>
   )
@@ -330,11 +311,6 @@ function MobileMenu({ locale }: { locale: Locale }) {
                   <span className="font-mono text-micro text-muted-foreground">v{VERSION}</span>
                 </AppLink>,
               )}
-              {close(
-                <AppLink to={localizedPath('/sponsors', locale)} className={row}>
-                  {t.sponsors.title}
-                </AppLink>,
-              )}
             </div>
             <div className="flex flex-col">
               <p className={group}>{t.nav.components}</p>
@@ -373,9 +349,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           ? 'docs'
           : routePath.startsWith('/changelog')
             ? 'changelog'
-            : routePath === '/sponsors'
-              ? 'sponsors'
-              : null
+            : null
 
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {

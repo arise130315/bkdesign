@@ -34,11 +34,28 @@ export interface BkGlassSelectProps {
   className?: string;
 }
 
+function SelectCheckIcon() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
 /**
  * BkGlassSelect — 拉伸黏连下拉选择器(Stretch 动词)。
- * 底层直接驱动 `useBkGlassPopup({ matchWidth: true, opening: 'stretch' })`:
- * 展开时触发器与下拉列表形成液态颈部拉伸再断开回弹,关闭时原路逆向收拢;
- * 完整支持键盘上下选择、Enter 确认与 Escape 关闭。
+ * 与 `BkGlassDropdownMenu` 共享完全一致的触发器胶囊造型、6px 间距、液态颈部拉伸与反向收拢物理、
+ * 以及前置勾选对齐与逐项错峰入场(`--glass-i`);完整支持键盘上下选择、Enter 确认与 Escape 关闭。
  */
 export function BkGlassSelect({
   value,
@@ -60,20 +77,24 @@ export function BkGlassSelect({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const glassEnabled = useBkGlassEnabled();
-  const popup = useBkGlassPopup({ matchWidth: true, opening: 'stretch', tempo });
+  const popup = useBkGlassPopup({ opening: 'stretch', tempo });
   const presence = useBkGlassPopupPresence(open, panelRef);
   const portalPos = useBkGlassPortalPosition({
     open: presence.mounted,
     anchorRef: triggerRef,
     popupRef: panelRef,
     align: 'start',
+    gap: 6,
     matchWidth: true,
   });
 
   const selected = options.find((o) => o.value === current);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setHighlighted(-1);
+      return;
+    }
     const onPointer = (e: MouseEvent) => {
       const target = e.target as Node;
       if (wrapRef.current?.contains(target) || panelRef.current?.contains(target)) return;
@@ -93,12 +114,12 @@ export function BkGlassSelect({
     };
   }, [open]);
 
-  const choose = (opt: BkGlassSelectOption) => {
+  const choose = (opt: BkGlassSelectOption, restoreKeyboardFocus = false) => {
     if (opt.disabled) return;
     if (!isControlled) setInternal(opt.value);
     onChange?.(opt.value);
     setOpen(false);
-    triggerRef.current?.focus();
+    if (restoreKeyboardFocus) triggerRef.current?.focus();
   };
 
   const onTriggerKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -115,7 +136,7 @@ export function BkGlassSelect({
     } else if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       if (open && highlighted >= 0 && options[highlighted]) {
-        choose(options[highlighted]!);
+        choose(options[highlighted]!, true);
       } else {
         setOpen((v) => !v);
       }
@@ -134,15 +155,28 @@ export function BkGlassSelect({
         disabled={disabled}
         data-glass-host={glassEnabled ? '' : undefined}
         data-bk-glass-native={glassEnabled ? '' : undefined}
-        className="bk-glass-trigger"
+        className="bk-glass-trigger bk-glass-trigger--select"
         onClick={() => !disabled && setOpen((v) => !v)}
         onKeyDown={onTriggerKeyDown}
       >
         {glassEnabled ? <BkGlassPopupAnchor popup={popup} /> : null}
-        <span>{selected?.label ?? placeholder}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="m7 10 5 5 5-5" />
-        </svg>
+        <span className="bk-glass-popup-trigger-content bk-glass-trigger__select-content">
+          <span>{selected?.label ?? placeholder}</span>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="bk-glass-trigger__chevron"
+            aria-hidden
+          >
+            <path d="m7 10 5 5 5-5" />
+          </svg>
+        </span>
       </button>
       {presence.mounted ? (() => {
         const panelEl = (
@@ -155,29 +189,37 @@ export function BkGlassSelect({
             onMouseDown={(e) => e.stopPropagation()}
           >
             {glassEnabled ? <BkGlassPopupSurface popup={popup} /> : null}
-            <div role="listbox" className="bk-glass-popup-list">
-              {options.map((opt, idx) => (
-                <button
-                  key={opt.value}
-                  type="button"
-                  role="option"
-                  disabled={opt.disabled}
-                  aria-selected={opt.value === current}
-                  data-highlighted={idx === highlighted ? 'true' : undefined}
-                  data-disabled={opt.disabled ? '' : undefined}
-                  className="bk-glass-popup-item"
-                  style={{ '--glass-i': Math.min(idx, 6) } as CSSProperties}
-                  onMouseEnter={() => setHighlighted(idx)}
-                  onClick={() => choose(opt)}
-                >
-                  <span>{opt.label}</span>
-                  {opt.value === current ? (
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <path d="M5 13l4 4L19 7" />
-                    </svg>
-                  ) : null}
-                </button>
-              ))}
+            <div
+              role="listbox"
+              className="bk-glass-popup-list"
+              data-glass-list=""
+              onMouseLeave={() => setHighlighted(-1)}
+            >
+              {options.map((opt, idx) => {
+                const isSelected = opt.value === current;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    disabled={opt.disabled}
+                    aria-selected={isSelected}
+                    data-highlighted={idx === highlighted ? 'true' : undefined}
+                    data-disabled={opt.disabled ? '' : undefined}
+                    className="bk-glass-popup-item"
+                    style={{ '--glass-i': Math.min(idx, 6) } as CSSProperties}
+                    onMouseEnter={() => setHighlighted(idx)}
+                    onClick={(e) => choose(opt, e.detail === 0)}
+                  >
+                    <span className="bk-glass-popup-item__lead">
+                      <span aria-hidden className="bk-glass-popup-item__check">
+                        {isSelected ? <SelectCheckIcon /> : null}
+                      </span>
+                      <span>{opt.label}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         );

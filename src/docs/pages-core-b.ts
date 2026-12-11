@@ -325,45 +325,65 @@ export function ConfirmReset() {
     name: 'BkGlassAccordion',
     verb: bi('分开 · Part', 'Part'),
     description: bi(
-      '点击展开为折射玻璃卡、并实时驱动相邻项通过 `followGlass` 重新测量避让的折叠手风琴。',
-      'Collapsible glass pills or tiles that expand smoothly while neighboring glass surfaces re-measure and make room in real time.',
+      '在共享 WebGL2 引擎同一帧驱动宽高变形（`pills`）或弹簧推开（`tiles`）的液态玻璃手风琴，展开全程邻项零滞后实时重测。',
+      'Engine-frame-synchronized Liquid Glass pills that grow smoothly into cards (`pills`) or stacked tiles that spring apart (`tiles`).',
     ),
     signature: bi(
-      '提供独立胶囊（`pills`）与紧凑分块（`tiles`）双形态，展开全程相邻玻璃折射位置零滞后同步。',
-      'Offers `pills` and `tiles` variants; `followGlass` keeps every sibling glass lens aligned throughout the height transition.',
+      '`pills` 胶囊宽高在 450ms 贝塞尔曲线内同步舒展并支持上下无闭合步进；`tiles` 以弹簧物理推开 10px 并圆化相邻边角。',
+      '`pills` morph width and height together on the engine frame with Prev/Next stepping; `tiles` part on a `300/20` spring with dynamic neighbor corners.',
     ),
     hero: 'bk-accordion-basic',
+    tempo: true,
     blocks: componentBlocks({
       item: 'accordion',
       use: [
-        bi('常见问题解答（FAQ）、高级光学参数分组折叠、多步骤说明详情展开。', 'FAQs, grouped advanced settings and progressive disclosure sections.'),
+        bi('核心特性渐进式展开卡片（`variant="pills"`，配上下切换与 Esc 归还）或常见问题解答分块（`variant="tiles"`）。', 'Feature disclosure cards (`variant="pills"` with Prev/Next controls) or bouncy FAQ blocks (`variant="tiles"`).'),
       ],
       avoid: [
         bi('智能体对话流里的单行执行过程折叠条，请使用专用的扫光步骤条 `StepBar`。', 'Single-line AI execution process rows in chat streams—use `StepBar` instead.'),
       ],
-      usage: `import { BkGlassAccordion } from '@/bkdesign'
+      usage: `import {
+  BkGlassAccordion,
+  BkGlassAccordionClose,
+  BkGlassAccordionContent,
+  BkGlassAccordionItem,
+  BkGlassAccordionList,
+  BkGlassAccordionNext,
+  BkGlassAccordionPrevious,
+  BkGlassAccordionTrigger,
+} from '@/bkdesign'
 
-export function FaqList() {
+export function FeaturePills() {
   return (
-    <BkGlassAccordion
-      variant="pills"
-      defaultValue={['q1']}
-      items={[
-        { value: 'q1', title: '支持按需复制单组件吗？', content: '每个组件页均提供独立 CLI 安装命令。' },
-        { value: 'q2', title: '无 WebGL2 环境如何展示？', content: '自动无缝退回纯 CSS 语义令牌卡片。' },
-      ]}
-    />
+    <BkGlassAccordion variant="pills">
+      <BkGlassAccordionPrevious />
+      <BkGlassAccordionNext />
+      <BkGlassAccordionList>
+        <BkGlassAccordionItem value="a">
+          <BkGlassAccordionTrigger>边缘径向折射</BkGlassAccordionTrigger>
+          <BkGlassAccordionContent>实时弯曲底层画面并提亮饱和度。</BkGlassAccordionContent>
+        </BkGlassAccordionItem>
+      </BkGlassAccordionList>
+      <BkGlassAccordionClose />
+    </BkGlassAccordion>
   )
 }`,
+      extraDemos: [
+        {
+          id: 'bk-accordion-tiles',
+          title: bi('弹簧分开瓦片 (variant="tiles")', 'Spring-parting tiles (variant="tiles")'),
+        },
+      ],
       props: [
-        { name: 'items', type: 'BkGlassAccordionItem[]', description: bi('折叠项数组 `{ value, title, content, disabled? }`。', 'Array of `{ value, title, content, disabled? }` items.') },
-        { name: 'variant', type: "'pills' | 'tiles'", default: "'tiles'", description: bi('`pills` 每项为独立圆角胶囊并在展开时成卡；`tiles` 为紧凑分块在展开处分开。', '`pills` renders individual capsules; `tiles` renders a cohesive stack that parts on open.') },
-        { name: 'multiple', type: 'boolean', default: 'false', description: bi('是否允许多个折叠项同时保持展开。', 'Allows multiple items to remain open simultaneously.') },
-        { name: 'defaultValue', type: 'string[]', default: '[]', description: bi('初始默认展开的 `value` 标识列表。', 'Initially expanded item values.') },
+        { name: 'variant', type: "'pills' | 'tiles'", default: "'tiles'", description: bi('`pills` 独立胶囊宽高同步变形为 400px 卡片；`tiles` 叠合瓦片以弹簧推开 10px 并圆化相邻 18px 圆角。', '`pills` morphs compact pills into cards; `tiles` parts stacked tiles with a spring and rounds facing corners.') },
+        { name: 'bounce', type: 'boolean', default: 'true', description: bi('`tiles` 模式下高度弹簧是否带微弹过冲（`stiffness 300, damping 20`）；`false` 为临界阻尼平滑落位。', 'Enables subtle 11% spring overshoot on `tiles` (`false` settles critically damped).') },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: bi('动效节奏；打开右上角「疾速」开关可体验 300ms/250ms 紧凑开合。', 'Timing preset (`quick` shortens morph & spring durations to ≤300ms).') },
+        { name: 'items / children', type: 'BkGlassAccordionItem[] / ReactNode', description: bi('既支持传入 `items` 声明式数组（配合 `showControls`），也支持复合子组件自由排布控制按钮位置。', 'Supports declarative `items` (with `showControls`) or compound subcomponents.') },
+        { name: 'multiple / collapsible', type: 'boolean', default: 'false / true', description: bi('是否允许多项同时展开，以及是否允许收起当前唯一展开项。', 'Multi-open support and whether the open item can be collapsed.') },
       ],
       a11y: bi(
-        '每个折叠标题均为原生 `<button aria-expanded>`，完整支持 Tab 巡航与回车/空格开合，收起态隐藏内容不抢夺键盘焦点。',
-        'Each header is a native `<button aria-expanded>` with Tab/Enter/Space toggling and clean collapsed focus exclusion.',
+        '`pills` 展开后自动将焦点移入卡片，按 `Escape` 或关闭钮时焦点精准回到原胶囊；上下步进按钮保持自身焦点以便连续按键巡航。',
+        'Focus follows an opened `pills` card and returns to its trigger on `Escape` or Close, while Prev/Next buttons retain focus for continuous stepping.',
       ),
     }),
   },
@@ -374,50 +394,47 @@ export function FaqList() {
     name: 'BkGlassToaster',
     verb: bi('抵达 · Arrive', 'Arrive'),
     description: bi(
-      '抵达瞬间带动页面向落点轻倾并荡开色散涟漪的右上角磨砂通知堆，支持点击展开列表、横滑消除与句号自动净化。',
-      'Frosted notifications that the page leans toward as they arrive with a chromatic ripple, piling cleanly until expanded or swiped away.',
+      '统一采用单行紧凑布局与精简文案的全局轻提示，严格对齐 Blink 语义色系液态玻璃（默认清透液态玻璃、成功绿色系、信息/加载蓝色系、警告橙色系、错误红色系）。',
+      'Single-line concise notifications rendered in Blink semantic-tinted Liquid Glass (clear default, green success, blue info/loading, amber warning, rose error).',
     ),
     signature: bi(
-      '新通知落位时触发 `gatherPage` 局部汇聚涟漪；多条通知自动叠成景深卡堆，点一下展开「收起 / 清空」队列。',
-      'Triggers a `gatherPage` ripple on arrival, stacks multiple toasts in depth, and expands into a list with Show less / Clear controls.',
+      '36px 单行横条自适应文案宽度，抵达时带动页面局部汇聚涟漪，多条通知自动叠放并支持展开「收起 / 清空」与横滑关闭。',
+      'Compact 36px content-hugging single-line bars with `gatherPage` arrival ripple, depth stacking, expandable queue and swipe dismissal.',
     ),
     hero: 'bk-toast-basic',
     blocks: componentBlocks({
       item: 'toast',
       use: [
-        bi('复制成功、后台同步完成、连接器参数拦截提醒、带单步「撤销/重试」入口的非阻断反馈。', 'Copy confirmations, background sync completions, non-blocking warnings and single-action Undo/Retry toasts.'),
+        bi('复制完成、组件同步成功、授权即将到期、同步失败等单行短促状态反馈（文案精简不换行，句尾句号自动净化）。', 'Single-line concise feedback for copy, sync success, expiring auth or errors with automatic trailing full-stop cleanup.'),
       ],
       avoid: [
-        bi('不要自行添加「已接收，等待处理」这类无实质信息的排队小字提示（遵循克制过程提示原则）。', 'Noisy “Received, waiting in queue” chatter—keep transient notifications concise and meaningful.'),
+        bi('不要塞入多行大段说明或「已接收，等待处理」等无实质信息的排队提示；复杂块级异常请用 `BkNotice`。', 'Multi-line paragraphs or noisy “queued” chatter—keep toast copy single-line and use `BkNotice` for block callouts.'),
       ],
       usage: `import { bkGlassToast } from '@/bkdesign'
 
 export function SaveAction() {
   return (
-    <button
-      onClick={() =>
-        bkGlassToast.success('已保存更改', '所有组件令牌已写入工作区')
-      }
-    >
-      保存
-    </button>
+    <div className="flex gap-2">
+      <button onClick={() => bkGlassToast.show('已复制到剪贴板')}>默认</button>
+      <button onClick={() => bkGlassToast.success('发布成功')}>成功</button>
+    </div>
   )
 }`,
       notes: [
         bi(
-          '**句末全角句号自动净化：** 兼容组件 `<Toast />` 与 `dropFullStops()` 会自动去掉提示语末尾多余的中文句号并将句中句号转为逗号，保持通知短促干净。',
-          '**Automatic full-stop cleanup:** `<Toast />` and `dropFullStops()` strip trailing Chinese full stops automatically so toast copy stays crisp.',
+          '**语义色系液态玻璃与单行净化：** 所有提示条统一为单行 36px 液态玻璃横条（`default` 清透玻璃、`success` 绿色系液态玻璃、`info`/`loading` 蓝色系液态玻璃、`warning` 橙色系液态玻璃、`error` 红色系液态玻璃），且自动去除末尾中文句号。',
+          '**Semantic Liquid Glass & single-line copy:** Every toast bar renders as a 36px single-line semantic Liquid Glass capsule and strips trailing full stops automatically.',
         ),
       ],
       props: [
-        { name: 'bkGlassToast.show', type: '(input: BkGlassToastInput | string) => string', description: bi('命令式推送通知并返回唯一 `id`，支持 `title`、`description`、`tone`、`action` 与 `durationMs`。', 'Pushes a toast imperatively and returns its `id`.') },
-        { name: 'bkGlassToast.promise', type: '(task: Promise<T>, messages) => Promise<T>', description: bi('自动跟踪 Promise 从 `loading` 无缝原位更新到 `success` 或 `error`。', 'Tracks a Promise in-place from `loading` to `success` or `error`.') },
-        { name: 'position (BkGlassToaster)', type: "'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", default: "'top-right'", description: bi('全局挂载宿主在视口四角的位置。', 'Viewport corner where `<BkGlassToaster />` mounts.') },
+        { name: 'bkGlassToast.show / success / info / warning / error / loading', type: '(title: string) => string', description: bi('按语义色系弹出单行液态玻璃轻提示并返回唯一 `id`。', 'Pushes a single-line semantic Liquid Glass toast and returns its `id`.') },
+        { name: 'bkGlassToast.promise', type: '(task: Promise<T>, messages) => Promise<T>', description: bi('自动跟踪 Promise 从蓝色系 `loading` 原位平滑过渡至绿色系 `success` 或红色系 `error`。', 'Transitions a toast in-place from `loading` to `success` or `error`.') },
+        { name: 'position (BkGlassToaster)', type: "'top-right' | 'top-center' | 'bottom-right' | 'bottom-center'", default: "'top-right'", description: bi('全局挂载宿主在视口的停靠方位。', 'Viewport anchor position for `<BkGlassToaster />`.') },
         { name: 'gather (BkGlassToaster)', type: 'boolean', default: 'true', description: bi('新通知抵达时是否触发 `gatherPage` 页面轻倾与色散波纹。', 'Plays the `gatherPage` page lean and ripple when a toast lands.') },
       ],
       a11y: bi(
-        '错误通知采用 `role="alert"` 立即播报，常规通知采用 `role="status"` 礼貌播报；鼠标悬停或键盘焦点进入通知堆时自动暂停倒计时消失。',
-        'Uses `role="alert"` for errors and `role="status"` for routine updates, pausing auto-dismiss timers while hovered or focused.',
+        '错误通知采用 `role="alert"` 立即播报，其余采用 `role="status"` 礼貌播报；支持左右滑动或悬停点击左上角关闭钮移除。',
+        'Uses `role="alert"` for errors and `role="status"` for routine updates, supporting swipe dismissal and keyboard-focusable close controls.',
       ),
     }),
   },

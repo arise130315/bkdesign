@@ -15,7 +15,6 @@ import { localizedPath, withBase, type Locale } from './i18n'
 import { DocLink } from './links'
 import { KindPill, formatDate } from './release'
 import { navigateTo, useLocation } from './router-lite'
-import { SponsorRail } from './sponsors'
 import { UI } from './ui'
 
 export type ChangelogSearch = { kind?: ChangeKind; c?: string }
@@ -333,7 +332,7 @@ export function ChangelogPage({ locale }: { locale: Locale }) {
           </ol>
         )}
       </article>
-      <Toc items={toc} locale={locale} after={<SponsorRail locale={locale} />} />
+      <Toc items={toc} locale={locale} />
     </div>
   )
 }
