@@ -1,0 +1,218 @@
+/* ============================================================
+   .bk-segmentedcontrol —— 通用分段控制器(自研 bk-* 通用件)
+   规格来源:用户 2026-06-15 设计令牌。颜色全部走 --bk-color-* 令牌,
+   暗色自动翻转;禁硬编码色值、禁 !important。
+
+   结构:track(容器, role=group)+ 绝对定位 thumb(选中态滑块)+ 若干 option。
+   选中态靠 thumb 平滑滑动(200ms ease-out);hover / pressed 为 option 上的
+   状态叠色。三种内容模式:纯图标 / 纯文字 / 图标+文字(由各 option 是否传
+   icon / label 决定)。响应式:容器不够宽时,纯文字省略号、图标+文字收起文字
+   只留图标(data-compact,由组件 JS 量取后切换)。
+   高度固定 32(track),option 26(3px 内边距内缩);宽度自适应,有文本 min 72、
+   仅图标 min 40,内边距 8px。
+   ============================================================ */
+
+.bk-segmentedcontrol {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 32px;
+  padding: 3px;
+  background: var(--bk-color-background-base);
+  border-radius: var(--bk-radius-pill);
+}
+
+/* 选中滑块:left/width 由组件量取写入 inline style;过渡仅在首帧定位后开启,
+   避免初次渲染从 0 滑入 */
+.bk-segmentedcontrol__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  width: 0;
+  border-radius: var(--bk-radius-pill); /* 全圆角胶囊:32 高轨(R16) − 内距 3 = 26 高滑块(R13) 同心正圆端盖 */
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-xs);
+  opacity: 0;
+  pointer-events: none;
+}
+.bk-segmentedcontrol[data-ready="true"] .bk-segmentedcontrol__thumb {
+  transition:
+    transform 200ms ease-out,
+    width 200ms ease-out;
+}
+
+.bk-segmentedcontrol__option {
+  position: relative;
+  z-index: 1;
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 72px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--bk-radius-pill); /* 统一圆角胶囊(2026-12-11 本人拍板),端盖与外轨同心 */
+  background: transparent;
+  color: var(--bk-color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+/* —— 变体:全圆角药丸(track / 滑块 / 段统一 999),用于首页等需要药丸外观处 —— */
+.bk-segmentedcontrol--pill,
+.bk-segmentedcontrol--pill .bk-segmentedcontrol__thumb,
+.bk-segmentedcontrol--pill .bk-segmentedcontrol__option {
+  border-radius: var(--bk-radius-pill);
+}
+
+/* —— 尺寸档:--sm 28(编辑面板字段行,Figma 340:5633)——
+   轨 28 / 内距 2 / 全圆角胶囊(同心:外 R14 − 内距 2 = 内 R12);段高 24 / 等分拉伸。 */
+.bk-segmentedcontrol--sm {
+  display: flex;
+  height: 28px;
+  padding: 2px;
+}
+.bk-segmentedcontrol--sm .bk-segmentedcontrol__thumb {
+  top: 2px;
+  bottom: 2px;
+}
+.bk-segmentedcontrol--sm .bk-segmentedcontrol__option,
+.bk-segmentedcontrol--sm .bk-segmentedcontrol__option--icon-only {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+}
+
+/* 仅图标:更窄的宽度下限 */
+.bk-segmentedcontrol__option--icon-only {
+  min-width: 40px;
+}
+.bk-segmentedcontrol__option svg {
+  flex: 0 0 auto;
+}
+/* 文字:容器收紧时随 option 收缩为省略号 */
+.bk-segmentedcontrol__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* hover / pressed —— 仅未选中、可用项:文字转主色(不叠背景色) */
+.bk-segmentedcontrol__option:not([data-bk-seg-active="true"]):not([aria-disabled="true"]):not(:disabled):hover,
+.bk-segmentedcontrol__option:not([data-bk-seg-active="true"]):not([aria-disabled="true"]):not(:disabled):active {
+  color: var(--bk-color-text-primary);
+}
+/* 选中段 / 禁用段:hover、pressed 都不叠状态色——保持原底(选中=白色滑块,
+   禁用=透明)。显式写出以压过全局 primitives.css 的 `button:hover` 兜底。 */
+.bk-segmentedcontrol__option[data-bk-seg-active="true"]:hover,
+.bk-segmentedcontrol__option[data-bk-seg-active="true"]:active,
+.bk-segmentedcontrol__option[aria-disabled="true"]:hover,
+.bk-segmentedcontrol__option[aria-disabled="true"]:active {
+  background: transparent;
+}
+
+/* 选中:文字主色 + 加粗(背景由 thumb 提供) */
+.bk-segmentedcontrol__option[data-bk-seg-active="true"] {
+  color: var(--bk-color-text-primary);
+  font-weight: 600;
+}
+
+/* 单项禁用:置灰、无响应光标(点击在组件里拦截并可抖动提示) */
+.bk-segmentedcontrol__option[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-segmentedcontrol__option:disabled {
+  cursor: not-allowed;
+}
+/* 整条禁用 */
+.bk-segmentedcontrol[data-disabled="true"] {
+  opacity: 0.4;
+}
+
+/* 焦点可见 */
+.bk-segmentedcontrol__option:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bk-color-line-focus);
+}
+
+/* 响应式收起:图标+文字 → 仅图标 */
+.bk-segmentedcontrol[data-compact="true"]
+  .bk-segmentedcontrol__option--has-icon
+  .bk-segmentedcontrol__label {
+  display: none;
+}
+.bk-segmentedcontrol[data-compact="true"] .bk-segmentedcontrol__option--has-icon {
+  min-width: 40px;
+}
+/* 响应式收起:纯文字 → 放开下限,收缩到省略号 */
+.bk-segmentedcontrol[data-compact="true"]
+  .bk-segmentedcontrol__option:not(.bk-segmentedcontrol__option--has-icon) {
+  min-width: 0;
+}
+
+/* 禁用项点击的抖动提示(可选) */
+@keyframes bk-segmentedcontrol-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+.bk-segmentedcontrol__option--shake {
+  animation: bk-segmentedcontrol-shake 0.32s ease;
+}
+
+/* 减少动效偏好:关掉滑动与抖动 */
+@media (prefers-reduced-motion: reduce) {
+  .bk-segmentedcontrol[data-ready="true"] .bk-segmentedcontrol__thumb {
+    transition: none;
+  }
+  .bk-segmentedcontrol__option--shake {
+    animation: none;
+  }
+}
+
+/* —— WebGL2 液态玻璃滑行透镜(Travel):静止态高亮由 highlight 承担,滑行中由 GlassLens 接管 —— */
+.bk-segmentedcontrol.bk-segmentedcontrol--glass {
+  isolation: isolate;
+  overflow: visible;
+}
+.bk-segmentedcontrol__highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-xs);
+  pointer-events: none;
+}
+.bk-segmentedcontrol[data-glass-moving] .bk-segmentedcontrol__highlight {
+  opacity: 0;
+}
+.bk-segmentedcontrol__content {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}

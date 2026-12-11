@@ -1,0 +1,42 @@
+/* ============================================================
+   Blink 通用滚动条 (.bk-scrollbar)
+   ------------------------------------------------------------
+   细滚动条规格:6px 宽、轨道透明、滑块 = --bk-color-line-regular
+   (12% 半透明,暗色自动翻转)全圆角,带 2px 透明描边让视觉更细。
+   适用于任何 overflow:auto/scroll 容器,纵向横向通用。
+
+   用法:容器元素追加 className="bk-scrollbar"。
+   遗留挂载点:.chat-log / .viewer-body 仍以选择器并组(出现在
+   ChatPane/FileViewer 共 7 处渲染点),后续组件改造时换成类名。
+   ============================================================ */
+
+.bk-scrollbar,
+.chat-log,
+.viewer-body {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bk-color-line-regular, rgba(13, 13, 13, 0.12)) transparent;
+}
+.bk-scrollbar::-webkit-scrollbar,
+.chat-log::-webkit-scrollbar,
+.viewer-body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px; /* 横向滚动场景同规格 */
+}
+.bk-scrollbar::-webkit-scrollbar-track,
+.chat-log::-webkit-scrollbar-track,
+.viewer-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+.bk-scrollbar::-webkit-scrollbar-thumb,
+.chat-log::-webkit-scrollbar-thumb,
+.viewer-body::-webkit-scrollbar-thumb {
+  background: var(--bk-color-line-regular, rgba(13, 13, 13, 0.12));
+  border: 2px solid transparent;
+  border-radius: var(--bk-radius-pill);
+  background-clip: padding-box;
+}
+.bk-scrollbar::-webkit-scrollbar-corner,
+.chat-log::-webkit-scrollbar-corner,
+.viewer-body::-webkit-scrollbar-corner {
+  background: transparent;
+}

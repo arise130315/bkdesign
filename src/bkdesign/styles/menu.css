@@ -1,0 +1,337 @@
+/* ============================================================
+   Blink 通用下拉 / 弹出菜单样式 (.bk-menu)
+   ------------------------------------------------------------
+   标准来源:首页「添加附件」二级菜单 (Figma 77:7005)。
+   全项目的下拉菜单统一收敛到这套观感。
+
+   分工:
+   - .bk-menu        面板容器:白底 / 边框 / 圆角 / 阴影 / 内距 / 纵向排列
+   - .bk-menu__item  列表项:高度 / 内距 / 圆角 + normal/hover/pressed 三态
+   - .bk-menu__icon  列表项前置图标
+   - .bk-menu__label 列表项文字(单行省略)
+
+   定位与宽度(绝对定位、弹出方向、固定宽度)属于各场景的布局,
+   由各自的容器类负责,本文件只统一视觉与交互态。
+   ============================================================ */
+
+.bk-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 0.6px solid transparent; /* 2026-09-25 去边框感:浮层靠投影分层;--dark 深色地面档仍保留白色半透明描边 */
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-md);
+  /* 白底面:里面的次级按钮 / 搜索 / 输入框走浅灰填充(旋钮见 bk-button.css --secondary) */
+  --bk-control-fill: var(--bk-color-background-plate);
+
+  /* 进入动画的水平位移;默认 0,用 transform 居中的弹层(如 .zoom-menu-popover)各自覆盖 */
+  --bk-menu-shift: 0px;
+  transform-origin: top center;
+  animation: bk-menu-in 160ms ease-out;
+}
+
+/* --dark —— 深色面上的菜单(流程画布的深色地面档,与 .bk-dock--dark 同一套固定深色值)。 */
+.bk-menu--dark {
+  border-color: rgba(var(--bk-color-white), 0.12);
+  background: var(--bk-color-background-chrome-dark);
+}
+.bk-menu--dark .bk-menu__item {
+  color: rgba(var(--bk-color-white), 0.92);
+}
+/* 前置图标默认钉在 icon-primary(近黑),深色面上跟文字一起反白,否则压在深底上看不见(用户 2026-09-13 报) */
+.bk-menu--dark .bk-menu__icon {
+  color: inherit;
+}
+.bk-menu--dark .bk-menu__item:hover:not(:disabled) {
+  background: rgba(var(--bk-color-white), 0.08);
+}
+.bk-menu--dark .bk-menu__section,
+.bk-menu--dark .bk-menu__meta {
+  color: rgba(var(--bk-color-white), 0.6);
+}
+
+/* 需要在裁切容器内自适应高度的菜单:最大高度由
+   useAdaptiveMenuLayout 按 8px 安全区动态下发,内容统一走 bk 滚动条。
+   横向(纠偏平移 / 放不下时压宽)是运行期几何,由同一个 hook 走行内样式下发 ——
+   必须压过各场景自己写的 min-width,走令牌会被样式表按源序赢回去。 */
+.bk-menu--adaptive {
+  box-sizing: border-box;
+  max-height: var(--bk-adaptive-menu-max-height, none);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 卡片/列表右键菜单：由业务层按鼠标坐标写入 top/left，统一脱离裁切容器。 */
+.bk-menu.bk-menu--context {
+  position: fixed;
+  right: auto;
+  bottom: auto;
+  z-index: 200; /* 菜单浮层带 200–300(DESIGN.md §8;2026-08-26 从 120 归位) */
+}
+
+/* 展开:从触发器位置向下平滑滑出(轻微下移 + 顶部锚定纵向展开 + 淡入) */
+@keyframes bk-menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--bk-menu-shift)) translateY(-6px) scaleY(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(var(--bk-menu-shift)) translateY(0) scaleY(1);
+  }
+}
+
+/* 向上弹出:锚定底部、自下而上展开(默认向下展开的镜像)。
+   只覆盖 animation-name 与 transform-origin,时长/缓动沿用 .bk-menu。
+   位置必须排在下面的 reduced-motion 之前——这样减弱动画时
+   .bk-menu { animation: none } 仍能后来居上把动画收口。 */
+.bk-menu--up {
+  transform-origin: bottom center;
+  animation-name: bk-menu-in-up;
+}
+
+@keyframes bk-menu-in-up {
+  from {
+    opacity: 0;
+    transform: translateX(var(--bk-menu-shift)) translateY(6px) scaleY(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(var(--bk-menu-shift)) translateY(0) scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-menu {
+    animation: none;
+  }
+}
+
+.bk-menu__item {
+  appearance: none;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--bk-round-control-md); /* 同心:菜单 20 − 内距 8 = 12(设计值),32 高按控件档平滑 */
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-state-normal);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+/* 带 :not(:disabled) 将特异度提到 (0,3,0),稳压 primitives.css 全局 button:hover:not(:disabled)(0,2,1),
+   保证关闭毛玻璃与普通悬停都稳定呈现 state-hover 而非退化为不透明 background-base。 */
+.bk-menu__item:hover:not(:disabled),
+.bk-menu__item:focus-visible {
+  outline: none;
+  background: var(--bk-color-state-hover);
+}
+
+[dir='rtl'] .bk-menu__item {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.bk-menu__item:active:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+}
+
+.bk-menu__item:disabled,
+.bk-menu__item[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* 禁用的 <button> 仍会匹配 :hover,不压住的话置灰项划过去还会亮底。 */
+.bk-menu__item:disabled:hover,
+.bk-menu__item[aria-disabled='true']:hover:not(:disabled) {
+  background: var(--bk-color-state-normal);
+}
+
+.bk-menu__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bk-color-icon-primary);
+}
+
+/* 列表项文字:占满剩余宽度并单行省略。也兼容直接放裸 <span> 的写法。 */
+.bk-menu__label,
+.bk-menu__item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 选中态(收编自模型选择器):图标 + 文字转 brand 蓝,右侧打勾。 */
+.bk-menu__item.is-selected {
+  color: var(--bk-color-brand-normal);
+}
+/* 前置图标默认被钉成 text-primary,选中态下让它跟随文字变 brand 蓝。 */
+.bk-menu__item.is-selected .bk-menu__icon {
+  color: inherit;
+}
+.bk-menu__check {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  overflow: visible;
+  color: var(--bk-color-brand-normal);
+}
+
+/* 分割线 + 分组标题(收编自 share-menu-divider / share-menu-section-label) */
+.bk-menu__divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--bk-color-line-regular);
+}
+
+.bk-menu__section {
+  padding: 8px 10px 4px;
+  color: var(--bk-color-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 正文档小标题：与输入条下方位置、权限入口的文字一致。 */
+.bk-menu__section--regular {
+  font-size: var(--bk-type-body-size);
+  font-weight: 400;
+  line-height: var(--bk-type-body-line);
+}
+
+/* 副文本结构:列表项内主文本 + 第二行小字描述(收编自 share-menu-text) */
+.bk-menu__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* 菜单/选择器内的空态一行字(「没有结果」「输入以搜索」)。与 __item 同内距,
+   不可交互;2026-08-26 空态归并批收编 12 个各写各的菜单空态类。 */
+.bk-menu__empty {
+  margin: 0;
+  padding: 6px 8px;
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  color: var(--bk-color-text-tertiary);
+}
+
+.bk-menu__text small {
+  color: var(--bk-color-text-secondary);
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+/* ------------------------------------------------------------
+   行档(批7 收编):基类行是 13/400 单行;下面两档收编自现有实现,
+   参数照抄原样,只换承载,不改观感。
+   ------------------------------------------------------------ */
+
+/* --rich 双行结果行:图标 + 主文(13/650)/副文(11)两行 + 右侧 meta。
+   收编自提及浮层两家(对话输入条 .mention-item / 首页 .home-hero__plugin-option)。
+   2026-08-29 起两家的 JSX 也合并到 components/MentionPicker.tsx,行结构只此一份。 */
+.bk-menu__item--rich {
+  gap: 12px;
+  padding: 9px 10px;
+}
+
+.bk-menu__item--rich > svg,
+.bk-menu__item--rich > .bk-menu__icon {
+  flex: 0 0 auto;
+  /* 2026-08-29:提及浮层两家的行首图标统一提到 icon-primary(原 secondary 太淡)。 */
+  color: var(--bk-color-icon-primary);
+}
+
+.bk-menu__item--rich .bk-menu__text {
+  flex: 1 1 auto;
+}
+
+.bk-menu__item--rich .bk-menu__text > :first-child {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --lg 大行:28px 图标 + 主文(14/650)/副文(12/500)两行 + 右侧勾。
+   收编自模型选择菜单 .home-hero__model-menu-item。 */
+.bk-menu__item--lg {
+  min-height: 58px;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: calc((var(--bk-radius-surface-lg) - 8px) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+}
+
+.bk-menu__item--lg .bk-menu__text {
+  flex: 1 1 auto;
+  gap: 3px;
+}
+
+.bk-menu__item--lg .bk-menu__text > :first-child {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk-menu__item--lg .bk-menu__text small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 行尾 meta(大小/数量/来源等次要信息),推到最右、不参与压缩。 */
+.bk-menu__meta {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--bk-color-text-tertiary);
+  font-size: 11px;
+}
+
+/* 键盘高亮:上下键选中的那一行(与鼠标 hover 同底)。 */
+.bk-menu__item.is-active {
+  background: var(--bk-color-state-hover);
+}
+
+/* 面板区域标题(「模版」「技能」这类说明本面板在选什么)。比 __section 分组标题重一档:
+   14/500 主色。收编自提及浮层两家(批7)。 */
+.bk-menu__heading {
+  padding: 5px 4px 2px 6px;
+  color: var(--bk-color-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  /* 两家原样带 uppercase(英文界面读作 TEMPLATES / SKILLS),照抄不改观感 */
+  text-transform: uppercase;
+}
+
+/* 面板内的分类页签条(BkTabWidget)夹层:与列表项内距对齐,下留一点间距。 */
+.bk-menu__tabs {
+  margin: 0 4px 4px;
+}

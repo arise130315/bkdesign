@@ -1,0 +1,559 @@
+import { bi, componentBlocks, type DocPage } from './types'
+
+export const CORE_PAGES_B: DocPage[] = [
+  {
+    slug: 'dropdown-menu',
+    group: 'components',
+    title: bi('下拉菜单', 'Dropdown Menu'),
+    name: 'BkGlassDropdownMenu',
+    verb: bi('开启 · Open', 'Open'),
+    description: bi(
+      '从触发按钮或整组 `BkGlassButtonGroup` 液态拉伸展开的命令菜单，支持分组标题、勾选态、快捷键与危险项。',
+      'An action menu that stretches out of its trigger—or out of an entire `BkGlassButtonGroup`—with sections, checkboxes, shortcuts and danger items.',
+    ),
+    signature: bi(
+      '菜单在 6px 间距下实时采样背景并经液态颈部拉伸展开，收起时沿原轨迹逆向融回触发器。',
+      'Stretches from its anchor across a 6px live-sampled gap and reverses cleanly back into the trigger on close.',
+    ),
+    hero: 'bk-dropdown-menu-basic',
+    tempo: true,
+    blocks: componentBlocks({
+      item: 'dropdown-menu',
+      use: [
+        bi('收纳次级动作、视图开关（`checked`）、带快捷键提示的操作列表或分裂动作组菜单。', 'Secondary actions, checkable view toggles, shortcut menus and split button dropdowns.'),
+      ],
+      avoid: [
+        bi('表单字段取值选择请用 `BkGlassSelect`；内嵌输入框或说明段落的自由面板请用 `BkGlassPopover`。', 'Form value selection (`BkGlassSelect`) or arbitrary interactive content (`BkGlassPopover`).'),
+      ],
+      usage: `import { BkGlassDropdownMenu } from '@/bkdesign'
+
+export function MoreActions() {
+  return (
+    <BkGlassDropdownMenu
+      trigger="更多操作"
+      items={[
+        { id: 'copy', label: '复制组件源码', shortcut: '⌘C' },
+        { id: 'sep', separator: true },
+        { id: 'del', label: '移除快照', danger: true },
+      ]}
+    />
+  )
+}`,
+      props: [
+        { name: 'trigger', type: 'ReactNode', description: bi('默认液态玻璃触发按钮文案或图标。', 'Label or node inside the default glass trigger button.') },
+        { name: 'renderTrigger', type: '(ctx: { open: boolean; toggle: () => void }) => ReactNode', description: bi('自定义触发器（如包裹 `BkGlassButtonGroup` 使菜单从整组玻璃长出）。', 'Custom trigger renderer (e.g. wrapping a `BkGlassButtonGroup`).') },
+        { name: 'items', type: 'BkGlassMenuItemDef[]', description: bi('菜单项数组：支持 `label`、`icon`、`shortcut`、`checked`、`danger`、`separator` 与 `sectionLabel`。', 'Menu items supporting `label`, `icon`, `shortcut`, `checked`, `danger`, `separator` and `sectionLabel`.') },
+        { name: 'align / side', type: "'start' | 'end' / 'bottom' | 'top'", default: "'start' / 'bottom'", description: bi('水平对齐边与首选展开方向（视口空间不足时自动翻转）。', 'Alignment and preferred side with automatic viewport collision flip.') },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: bi('开合弹簧时序档位。', 'Spring timing preset.') },
+      ],
+      a11y: bi(
+        '具备 `aria-haspopup="menu"`、`aria-expanded`、`role="menu"` 与 `menuitem` / `menuitemcheckbox` 语义；按 `Escape` 或点击外部立即收起并将焦点归还触发钮。',
+        'Implements `aria-haspopup="menu"`, `menuitem` / `menuitemcheckbox` roles, outside-click dismissal and Escape focus return.',
+      ),
+    }),
+  },
+  {
+    slug: 'popover',
+    group: 'components',
+    title: bi('弹出框', 'Popover'),
+    name: 'BkGlassPopover',
+    verb: bi('展开 · Unfold', 'Unfold'),
+    description: bi(
+      '触发按钮自身原地变形舒展为磨砂玻璃卡片的气泡浮层，收起时按钮标题逐字浮现归位。',
+      'A compact frosted surface that its trigger button unfolds directly into, spelling its label back into place as it closes.',
+    ),
+    signature: bi(
+      '不额外弹出第二块分离气泡——按钮自身即面板，经 `opening="morph"` 原位舒展与收拢。',
+      'Rather than spawning a separate box, the button itself morphs into the frosted panel and folds back on close.',
+    ),
+    hero: 'bk-popover-basic',
+    tempo: true,
+    blocks: componentBlocks({
+      item: 'popover',
+      use: [
+        bi('轻量参数微调面板、光学/令牌解释卡片、行内快捷分享框或两步轻量确认。', 'Compact inspector panels, contextual explanations, quick share cards or lightweight inline forms.'),
+      ],
+      avoid: [
+        bi('纯命令列表请用 `BkGlassDropdownMenu` 或 `BkGlassMenu`；必须阻断页面背景的强确认请用 `BkGlassDialog`。', 'Command lists (`BkGlassMenu`) or blocking modal confirmations (`BkGlassDialog`).'),
+      ],
+      usage: `import { BkGlassPopover } from '@/bkdesign'
+
+export function InfoPopover() {
+  return (
+    <BkGlassPopover trigger="查看折射参数">
+      {(close) => (
+        <div className="w-60 p-3 text-sm">
+          <p>边缘折射率 1.52，磨砂半径 10.25px。</p>
+          <button onClick={close} className="mt-2 underline">关闭</button>
+        </div>
+      )}
+    </BkGlassPopover>
+  )
+}`,
+      props: [
+        { name: 'trigger', type: 'ReactNode', description: bi('触发按钮内容；变形收起时自动应用 `spellLabel` 逐字归位动效。', 'Trigger label animated with `spellLabel` on fold-back.') },
+        { name: 'children', type: 'ReactNode | ((close: () => void) => ReactNode)', description: bi('气泡面板内容，可接收 `close` 回调主动收起。', 'Panel content or render function receiving `close()`.') },
+        { name: 'open / onOpenChange', type: 'boolean / (open: boolean) => void', description: bi('可选受控展开态。', 'Optional controlled open state.') },
+        { name: 'side / align', type: "'bottom' | 'top' / 'start' | 'end'", default: "'bottom' / 'start'", description: bi('展开方位与边缘对齐。', 'Preferred side and edge alignment.') },
+        { name: 'tempo', type: "'default' | 'quick'", default: "'default'", description: bi('展开与折叠速度档位。', 'Morph spring speed preset.') },
+      ],
+      a11y: bi(
+        '触发器绑定 `aria-haspopup="dialog"` 与 `aria-expanded`，支持 `Escape` 键一键收起并恢复触发按钮焦点。',
+        'Binds `aria-haspopup="dialog"` and `aria-expanded`, closing cleanly on `Escape` while restoring trigger focus.',
+      ),
+    }),
+  },
+  {
+    slug: 'menu',
+    group: 'components',
+    title: bi('菜单', 'Menu'),
+    name: 'BkGlassMenu',
+    verb: bi('生长 · Grow', 'Grow'),
+    description: bi(
+      '玻璃体沿指定方向原地流向生长的上下文动作菜单，同时涵盖工作区 `.bk-menu` 双行图文富菜单规范。',
+      'A directional menu whose glass body grows seamlessly from its trigger, paired with `.bk-menu` rich two-line workspace menus.',
+    ),
+    signature: bi(
+      '`opening="grow"` 让菜单沿起点平滑流淌生长，列表项随玻璃前沿依序渐次浮现。',
+      'With `opening="grow"`, the menu flows outward from its origin while items stagger into view behind the glass front.',
+    ),
+    hero: 'bk-menu-basic',
+    tempo: true,
+    blocks: componentBlocks({
+      item: 'menu',
+      use: [
+        bi('新建入口（`+` 号菜单）、切换工作区上下文、支持 `over="center" | "edge"` 覆于按钮之上的原位菜单。', 'Creation (`+`) menus, context menus and `over="center" | "edge"` overlay menus.'),
+      ],
+      avoid: [
+        bi('单选枚举表单控件请用 `BkGlassSelect`。', 'Single-value form inputs—use `BkGlassSelect`.'),
+      ],
+      usage: `import { BkGlassMenu } from '@/bkdesign'
+
+export function CreateMenu() {
+  return (
+    <BkGlassMenu
+      opening="grow"
+      trigger="新建"
+      items={[
+        { id: 'proto', label: '网页原型', shortcut: '⌘N' },
+        { id: 'slide', label: '汇报幻灯片', shortcut: '⌘⇧P' },
+      ]}
+    />
+  )
+}`,
+      props: [
+        { name: 'opening', type: "'grow' | 'stretch' | 'morph'", default: "'grow'", description: bi('三种液态开合动力学：流向生长（`grow`）、颈部拉伸（`stretch`）或自身变形（`morph`）。', 'Liquid opening physics: `grow`, `stretch` or `morph`.') },
+        { name: 'over', type: "'center' | 'edge'", description: bi('使展开后的菜单直接覆于触发按钮正中或对齐边缘。', 'Positions the opened menu directly over the trigger center or edge.') },
+        { name: 'from', type: "'top' | 'bottom' | 'left' | 'right'", default: "'top'", description: bi('玻璃生长起始方向。', 'Origin direction of the glass growth.') },
+        { name: 'items', type: 'BkGlassMenuItemDef[]', description: bi('菜单项、分隔线与分组标题定义。', 'Menu items, separators and section labels.') },
+      ],
+      a11y: bi(
+        '与 `BkGlassDropdownMenu` 共用完整无障碍键盘与焦点管理内核，`prefers-reduced-motion` 下自动切换为瞬时淡入淡出。',
+        'Shares full keyboard, ARIA role and focus-restoration semantics with instant fade fallback under `prefers-reduced-motion`.',
+      ),
+    }),
+  },
+  {
+    slug: 'search',
+    group: 'components',
+    title: bi('搜索', 'Search'),
+    name: 'BkGlassSearch',
+    verb: bi('寻觅 · Find', 'Find'),
+    description: bi(
+      '聚焦或键入时从末端链式萌发出独立水滴操作钮（BUD）并向下展开磨砂结果面板的液态玻璃搜索框。',
+      'A frosted search bar that buds auxiliary droplet buttons off its trailing end on focus and expands into a keyboard-navigable results pane.',
+    ),
+    signature: bi(
+      '激活瞬间右侧依次分裂出清除与筛选水滴钮，失焦清空后水滴重新融回搜索框主体。',
+      'Trailing clear and action buttons pinch off as separate glass droplets when active and melt back in at rest.',
+    ),
+    hero: 'bk-search-basic',
+    blocks: componentBlocks({
+      item: 'search',
+      use: [
+        bi('命令面板、组件/技能检索、带实时候选建议与附加筛选水滴钮的全局搜索入口。', 'Command palettes, component/skill finders and global search bars with live suggestions.'),
+      ],
+      avoid: [
+        bi('无需下拉建议面板的普通表单文本录入，请改用 `BkGlassInput` 或 `BkTextField`。', 'Plain text fields without a live suggestion list—use `BkGlassInput` or `BkTextField`.'),
+      ],
+      usage: `import { useState } from 'react'
+import { BkGlassSearch } from '@/bkdesign'
+
+export function ComponentFinder() {
+  const [q, setQ] = useState('')
+  return (
+    <BkGlassSearch
+      value={q}
+      onValueChange={setQ}
+      placeholder="搜索组件…"
+      items={[
+        { id: 'button', label: 'BkGlassButton', meta: 'Press' },
+        { id: 'slider', label: 'BkSlider', meta: 'Slide' },
+      ]}
+    />
+  )
+}`,
+      props: [
+        { name: 'value / defaultValue', type: 'string', description: bi('受控或非受控搜索词。', 'Controlled or uncontrolled query string.') },
+        { name: 'onValueChange', type: '(value: string) => void', description: bi('输入或点击清除水滴时触发。', 'Called whenever the query changes or is cleared.') },
+        { name: 'items', type: 'BkGlassSearchItem[]', default: '[]', description: bi('候选结果列表 `{ id, label, meta? }`。', 'Result items `{ id, label, meta? }` shown in the frosted dropdown pane.') },
+        { name: 'onSelect', type: '(item: BkGlassSearchItem) => void', description: bi('回车或点击某条结果时回调。', 'Called on Enter or click selection of a result item.') },
+        { name: 'actions', type: 'BkGlassSearchAction[]', default: '[]', description: bi('搜索激活时从末端萌发出的附加玻璃水滴操作钮。', 'Extra droplet action buttons budding off the trailing edge when focused.') },
+      ],
+      a11y: bi(
+        '输入框关联 `role="combobox"` 与结果列表 `aria-activedescendant`，完整支持上下方向键巡航、`Enter` 选定与 `Escape` 收起。',
+        'Implements combobox keyboard ergonomics with Up/Down highlight navigation, Enter selection and Escape dismissal.',
+      ),
+    }),
+  },
+  {
+    slug: 'input',
+    group: 'components',
+    title: bi('输入框', 'Input'),
+    name: 'BkGlassInput',
+    verb: bi('键入 · Type', 'Type'),
+    description: bi(
+      '有内容时末端裂出独立清除水滴、校验失败时触发 Lué 曲线轻抖与胶囊错误条的磨砂输入框，搭配工作区 `BkTextField`。',
+      'A frosted text input whose clear button pinches off as a droplet while non-empty and shakes on validation error, paired with `BkTextField`.',
+    ),
+    signature: bi(
+      '输入首字瞬间清除钮从框体末端捏合分离成水滴；`invalid` 态触发 200ms 水平轻抖并浮出错误胶囊。',
+      'Pinches off a clear droplet while text is present; `invalid` triggers a 200ms Lué horizontal shake and a rising error pill.',
+    ),
+    hero: 'bk-input-basic',
+    blocks: componentBlocks({
+      item: 'input',
+      use: [
+        bi('登录、命名、链接粘贴、带即时格式校验反馈的独立焦点输入（`BkGlassInput`）。', 'Focused inputs with live validation feedback (`BkGlassInput`).'),
+        bi('高密度设置页、弹窗表单与对话顶栏行内重命名（使用 `BkTextField` 的 `md` / `lg` / `display` 三档）。', 'Dense settings forms and inline title editing via `BkTextField` (`md`, `lg`, `display`).'),
+      ],
+      avoid: [
+        bi('支持 `@` 原子引用标签与粘贴图片的多行富文本指令框，请用 `BkPromptEditor`。', 'Multi-line rich prompt editing with `@` atomic references—use `BkPromptEditor`.'),
+        bi('固定位数的数字验证码，请用 `BkCodeInput`。', 'Fixed-digit verification codes—use `BkCodeInput`.'),
+      ],
+      usage: `import { useState } from 'react'
+import { BkGlassInput } from '@/bkdesign'
+
+export function SlugInput() {
+  const [val, setVal] = useState('bkdesign')
+  const invalid = val.includes(' ')
+  return (
+    <BkGlassInput
+      value={val}
+      onValueChange={setVal}
+      invalid={invalid}
+      errorMessage={invalid ? '标识不能包含空格' : undefined}
+    />
+  )
+}`,
+      props: [
+        { name: 'size', type: "'sm' | 'md' | 'lg'", default: "'md'", description: bi('输入框高度：`sm` 32px、`md` 40px、`lg` 48px。', 'Height tier: `sm` 32px, `md` 40px, `lg` 48px.') },
+        { name: 'clearable', type: 'boolean', default: 'true', description: bi('非空时是否从右侧分离出清除水滴按钮。', 'Pinches off a trailing clear droplet button when non-empty.') },
+        { name: 'invalid', type: 'boolean', default: 'false', description: bi('校验未通过时触发水平弹性轻抖并标记 `aria-invalid="true"`。', 'Triggers horizontal shake and sets `aria-invalid="true"`.') },
+        { name: 'errorMessage', type: 'ReactNode', description: bi('输入框下方浮现的磨砂胶囊错误提示（`BkGlassInputError`）。', 'Error pill message rendered below the input.') },
+        { name: 'start / end', type: 'ReactNode', description: bi('框内前缀图标或后缀装饰节点。', 'Leading or trailing inline slot inside the field.') },
+        { name: 'size (BkTextField)', type: "'md' | 'lg' | 'display'", default: "'md'", description: bi('工作区标准单行框尺码，`display` 用于 20px 字号行内标题编辑。', 'Workspace single-line input size (`display` for 20px inline title editing).') },
+      ],
+      a11y: bi(
+        '错误消息自动通过 `aria-describedby` 与 `role="alert"` 绑定到输入框；开启系统减弱动态时自动跳过水平抖动，仅保留清晰的语义错误提示。',
+        'Links `errorMessage` via `role="alert"` and `aria-invalid`, automatically skipping the shake animation when `prefers-reduced-motion` is active.',
+      ),
+    }),
+  },
+  {
+    slug: 'dialog',
+    group: 'components',
+    title: bi('对话框', 'Dialog'),
+    name: 'BkGlassDialog',
+    verb: bi('浮升 · Rise', 'Rise'),
+    description: bi(
+      '背景柔化压暗、采用 10.25px 浮层磨砂与径向折射边缘浮升而起的模态对话框与强制表态警示框。',
+      'A modal pane of 10.25px frosted glass that rises over a dimmed backdrop as a standard dialog or explicit `alert` confirmation.',
+    ),
+    signature: bi(
+      '遵循 Apple HIG 弹窗比例与 `DIALOG_OPTICS`（60% 染色 + 10.25px 磨砂 + 发丝高光），支持 `⌘.` 与 `Esc` 快捷取消。',
+      'Calibrated to `DIALOG_OPTICS` (60% tint + 10.25px blur + hairline rim), supporting both `Escape` and `⌘.` cancellation.',
+    ),
+    hero: 'bk-dialog-basic',
+    blocks: componentBlocks({
+      item: 'dialog',
+      use: [
+        bi('需要用户暂停当前上下文做出明确决定的确认框、授权审批或关键配置弹窗。', 'Focused confirmations, permission approvals or critical settings requiring explicit user attention.'),
+        bi('破坏性操作传 `alert` 开启窄幅警示模式（点击背景遮罩不误关）。', 'Destructive confirmations with `alert={true}` so backdrop clicks cannot dismiss accidentally.'),
+      ],
+      avoid: [
+        bi('无需打断用户心流的操作成功反馈，请改用右上角轻提示 `bkGlassToast`。', 'Non-blocking status feedback—use `bkGlassToast` instead.'),
+      ],
+      usage: `import { useState } from 'react'
+import { BkGlassButton, BkGlassDialog } from '@/bkdesign'
+
+export function ConfirmReset() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <BkGlassButton onClick={() => setOpen(true)}>重置工作区</BkGlassButton>
+      <BkGlassDialog
+        alert
+        open={open}
+        onOpenChange={setOpen}
+        title="确认重置当前布局？"
+        description="所有未保存的面板拖拽位置将恢复默认。"
+        actions={[
+          { label: '取消', variant: 'quiet', onClick: () => setOpen(false) },
+          { label: '确认重置', variant: 'destructive', onClick: () => setOpen(false) },
+        ]}
+      />
+    </>
+  )
+}`,
+      props: [
+        { name: 'open / onOpenChange', type: 'boolean / (open: boolean) => void', description: bi('受控开关状态与关闭回调。', 'Controlled visibility state and change handler.') },
+        { name: 'title / description', type: 'ReactNode', description: bi('弹窗主标题与辅助说明段落，自动关联 `aria-labelledby` 与 `aria-describedby`。', 'Dialog title and description wired to `aria-labelledby` and `aria-describedby`.') },
+        { name: 'actions', type: 'BkGlassDialogAction[]', description: bi('底部操作按钮列表，支持 `quiet`、`solid` 与 `destructive` 三种语义样式。', 'Footer action buttons (`quiet`, `solid`, `destructive`).') },
+        { name: 'alert', type: 'boolean', default: 'false', description: bi('设为 `true` 时切换为 `role="alertdialog"` 窄版警示框，禁用遮罩点击关闭。', 'Switches to `role="alertdialog"` and disables backdrop-click dismissal.') },
+      ],
+      a11y: bi(
+        '打开时自动将焦点移入首个可交互控件，按 `Escape` 或 macOS 习惯快捷键 `⌘.` 关闭并将焦点精准归还给打开弹窗前的触发元素。',
+        'Moves focus inside on mount, supports `Escape` and macOS `⌘.` shortcuts, and restores focus to the opener on unmount.',
+      ),
+    }),
+  },
+  {
+    slug: 'accordion',
+    group: 'components',
+    title: bi('手风琴', 'Accordion'),
+    name: 'BkGlassAccordion',
+    verb: bi('分开 · Part', 'Part'),
+    description: bi(
+      '点击展开为折射玻璃卡、并实时驱动相邻项通过 `followGlass` 重新测量避让的折叠手风琴。',
+      'Collapsible glass pills or tiles that expand smoothly while neighboring glass surfaces re-measure and make room in real time.',
+    ),
+    signature: bi(
+      '提供独立胶囊（`pills`）与紧凑分块（`tiles`）双形态，展开全程相邻玻璃折射位置零滞后同步。',
+      'Offers `pills` and `tiles` variants; `followGlass` keeps every sibling glass lens aligned throughout the height transition.',
+    ),
+    hero: 'bk-accordion-basic',
+    blocks: componentBlocks({
+      item: 'accordion',
+      use: [
+        bi('常见问题解答（FAQ）、高级光学参数分组折叠、多步骤说明详情展开。', 'FAQs, grouped advanced settings and progressive disclosure sections.'),
+      ],
+      avoid: [
+        bi('智能体对话流里的单行执行过程折叠条，请使用专用的扫光步骤条 `StepBar`。', 'Single-line AI execution process rows in chat streams—use `StepBar` instead.'),
+      ],
+      usage: `import { BkGlassAccordion } from '@/bkdesign'
+
+export function FaqList() {
+  return (
+    <BkGlassAccordion
+      variant="pills"
+      defaultValue={['q1']}
+      items={[
+        { value: 'q1', title: '支持按需复制单组件吗？', content: '每个组件页均提供独立 CLI 安装命令。' },
+        { value: 'q2', title: '无 WebGL2 环境如何展示？', content: '自动无缝退回纯 CSS 语义令牌卡片。' },
+      ]}
+    />
+  )
+}`,
+      props: [
+        { name: 'items', type: 'BkGlassAccordionItem[]', description: bi('折叠项数组 `{ value, title, content, disabled? }`。', 'Array of `{ value, title, content, disabled? }` items.') },
+        { name: 'variant', type: "'pills' | 'tiles'", default: "'tiles'", description: bi('`pills` 每项为独立圆角胶囊并在展开时成卡；`tiles` 为紧凑分块在展开处分开。', '`pills` renders individual capsules; `tiles` renders a cohesive stack that parts on open.') },
+        { name: 'multiple', type: 'boolean', default: 'false', description: bi('是否允许多个折叠项同时保持展开。', 'Allows multiple items to remain open simultaneously.') },
+        { name: 'defaultValue', type: 'string[]', default: '[]', description: bi('初始默认展开的 `value` 标识列表。', 'Initially expanded item values.') },
+      ],
+      a11y: bi(
+        '每个折叠标题均为原生 `<button aria-expanded>`，完整支持 Tab 巡航与回车/空格开合，收起态隐藏内容不抢夺键盘焦点。',
+        'Each header is a native `<button aria-expanded>` with Tab/Enter/Space toggling and clean collapsed focus exclusion.',
+      ),
+    }),
+  },
+  {
+    slug: 'toast',
+    group: 'components',
+    title: bi('轻提示', 'Toast'),
+    name: 'BkGlassToaster',
+    verb: bi('抵达 · Arrive', 'Arrive'),
+    description: bi(
+      '抵达瞬间带动页面向落点轻倾并荡开色散涟漪的右上角磨砂通知堆，支持点击展开列表、横滑消除与句号自动净化。',
+      'Frosted notifications that the page leans toward as they arrive with a chromatic ripple, piling cleanly until expanded or swiped away.',
+    ),
+    signature: bi(
+      '新通知落位时触发 `gatherPage` 局部汇聚涟漪；多条通知自动叠成景深卡堆，点一下展开「收起 / 清空」队列。',
+      'Triggers a `gatherPage` ripple on arrival, stacks multiple toasts in depth, and expands into a list with Show less / Clear controls.',
+    ),
+    hero: 'bk-toast-basic',
+    blocks: componentBlocks({
+      item: 'toast',
+      use: [
+        bi('复制成功、后台同步完成、连接器参数拦截提醒、带单步「撤销/重试」入口的非阻断反馈。', 'Copy confirmations, background sync completions, non-blocking warnings and single-action Undo/Retry toasts.'),
+      ],
+      avoid: [
+        bi('不要自行添加「已接收，等待处理」这类无实质信息的排队小字提示（遵循克制过程提示原则）。', 'Noisy “Received, waiting in queue” chatter—keep transient notifications concise and meaningful.'),
+      ],
+      usage: `import { bkGlassToast } from '@/bkdesign'
+
+export function SaveAction() {
+  return (
+    <button
+      onClick={() =>
+        bkGlassToast.success('已保存更改', '所有组件令牌已写入工作区')
+      }
+    >
+      保存
+    </button>
+  )
+}`,
+      notes: [
+        bi(
+          '**句末全角句号自动净化：** 兼容组件 `<Toast />` 与 `dropFullStops()` 会自动去掉提示语末尾多余的中文句号并将句中句号转为逗号，保持通知短促干净。',
+          '**Automatic full-stop cleanup:** `<Toast />` and `dropFullStops()` strip trailing Chinese full stops automatically so toast copy stays crisp.',
+        ),
+      ],
+      props: [
+        { name: 'bkGlassToast.show', type: '(input: BkGlassToastInput | string) => string', description: bi('命令式推送通知并返回唯一 `id`，支持 `title`、`description`、`tone`、`action` 与 `durationMs`。', 'Pushes a toast imperatively and returns its `id`.') },
+        { name: 'bkGlassToast.promise', type: '(task: Promise<T>, messages) => Promise<T>', description: bi('自动跟踪 Promise 从 `loading` 无缝原位更新到 `success` 或 `error`。', 'Tracks a Promise in-place from `loading` to `success` or `error`.') },
+        { name: 'position (BkGlassToaster)', type: "'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'", default: "'top-right'", description: bi('全局挂载宿主在视口四角的位置。', 'Viewport corner where `<BkGlassToaster />` mounts.') },
+        { name: 'gather (BkGlassToaster)', type: 'boolean', default: 'true', description: bi('新通知抵达时是否触发 `gatherPage` 页面轻倾与色散波纹。', 'Plays the `gatherPage` page lean and ripple when a toast lands.') },
+      ],
+      a11y: bi(
+        '错误通知采用 `role="alert"` 立即播报，常规通知采用 `role="status"` 礼貌播报；鼠标悬停或键盘焦点进入通知堆时自动暂停倒计时消失。',
+        'Uses `role="alert"` for errors and `role="status"` for routine updates, pausing auto-dismiss timers while hovered or focused.',
+      ),
+    }),
+  },
+  {
+    slug: 'date-reel',
+    group: 'components',
+    title: bi('日期滚轮', 'Date Reel'),
+    name: 'BkGlassDateReel',
+    verb: bi('旋转 · Spin', 'Spin'),
+    description: bi(
+      '年、月、日三列独立惯性拖拽与滚轮步进的日期选择器，中央横贯清透放大液态玻璃选定条。',
+      'A 3-column year, month and day wheel picker with rubber-band drag physics and a central magnifying Liquid Glass selection band.',
+    ),
+    signature: bi(
+      '上下拖拽超出边界时具备 0.28× 阻尼橡皮筋手感，松手自动吸附最近刻度并联动修正闰年与大小月天数。',
+      'Features 0.28× rubber-band overscroll damping, snap-to-row settling and automatic days-in-month clamping.',
+    ),
+    hero: 'bk-date-reel-basic',
+    blocks: componentBlocks({
+      item: 'date-reel',
+      use: [
+        bi('定时自动化任务日期设定、里程碑复盘回溯、移动端与桌面端一致的紧凑滚轮选日。', 'Scheduled automation dates, milestone pickers and touch-friendly date selection.'),
+      ],
+      avoid: [
+        bi('跨度几十年的出生年月日快速录入，提供可直接敲数字的 `BkGlassInput` 往往更快。', 'Birthdate entry spanning many decades where typing digits directly into `BkGlassInput` is faster.'),
+      ],
+      usage: `import { useState } from 'react'
+import { BkGlassDateReel } from '@/bkdesign'
+
+export function ScheduleDate() {
+  const [date, setDate] = useState({ year: 2026, month: 12, day: 11 })
+  return <BkGlassDateReel value={date} onChange={setDate} />
+}`,
+      props: [
+        { name: 'value / defaultValue', type: '{ year: number; month: number; day: number }', description: bi('受控或非受控年月日对象（`month` 为 `1`–`12`）。', 'Controlled or uncontrolled `{ year, month, day }` value (`month` is `1`–`12`).') },
+        { name: 'onChange', type: '(value: BkGlassDateValue) => void', description: bi('任一滚轮吸附新刻度后触发。', 'Called whenever any wheel column settles on a new value.') },
+        { name: 'minYear / maxYear', type: 'number', default: '1970 / 2036', description: bi('年份滚轮起止范围。', 'Minimum and maximum selectable year.') },
+      ],
+      a11y: bi(
+        '年、月、日三列均具备独立 `role="spinbutton"`、`aria-valuenow` 与中文读屏值，支持键盘上下方向键逐行步进与鼠标滚轮调节。',
+        'Each wheel exposes `role="spinbutton"` with `aria-valuenow` and `aria-valuetext`, supporting Up/Down arrow keys, mouse wheel and pointer drag.',
+      ),
+    }),
+  },
+  {
+    slug: 'sweep',
+    group: 'components',
+    title: bi('色浪转场', 'Page Sweep'),
+    name: 'sweepPage',
+    verb: bi('翻页 · Turn', 'Turn'),
+    description: bi(
+      '以一道折射弯曲并柔化旧画面的绚丽色浪横扫整屏完成重大转场，同源提供 `gatherPage` 局部汇聚涟漪。',
+      'Turns the entire screen behind a chromatic distortion wave that bends and blurs the outgoing view, paired with `gatherPage` ripples.',
+    ),
+    signature: bi(
+      '等待期间页面向波浪来处蓄力轻倾，就绪瞬间色散波峰横跨全屏，波浪身后直接揭开新页面。',
+      'Leans the viewport toward the origin while `work` runs, then sweeps a Gaussian distortion wave across the screen to reveal the new state.',
+    ),
+    hero: 'bk-sweep-basic',
+    blocks: componentBlocks({
+      item: 'sweep',
+      use: [
+        bi('整站只有一两处的标志性仪式时刻：首次引导完成进入工作区、首页滑动开启文档站、重大版本切换。', 'One or two signature moments in an app: onboarding completion, hero entry or major workspace switch.'),
+      ],
+      avoid: [
+        bi('常规菜单路由切换或普通按钮点击——它是高光时刻，不是每次导航都要播放的习惯动作。', 'Routine sidebar links or everyday clicks—reserve it for rare ceremonial transitions.'),
+      ],
+      usage: `import { sweepFrom, sweepPage } from '@/bkdesign'
+
+export function enterWorkspace(buttonEl: HTMLElement, navigate: () => void) {
+  const work = new Promise((r) => setTimeout(r, 420))
+  const started = sweepPage({
+    ...sweepFrom(buttonEl),
+    colors: ['#5b3dff', '#6c5afb', '#3291ff', '#7ce7ff'],
+    work,
+    change: navigate,
+  })
+  if (!started) navigate()
+}`,
+      props: [
+        { name: 'work', type: 'Promise<unknown>', description: bi('新视图准备数据或路由加载的异步任务；等待期间页面保持蓄力轻倾。', 'Promise awaited while the page leans in toward the wave origin.') },
+        { name: 'change', type: '() => void', description: bi('波峰遮蔽旧画面时同步执行的视图切换回调（由 View Transitions API 衔接新旧快照）。', 'State update or route navigation executed behind the passing crest.') },
+        { name: 'colors', type: 'readonly [string, string, string, string] | null', description: bi('自定义四阶波浪色板（从尾迹深色到波峰亮色）。', 'Custom 4-stop wave palette from deep wake to bright crest.') },
+        { name: 'from', type: "'top' | 'bottom' | 'left' | 'right' | { x: number; y: number }", description: bi('波浪发起边缘或由 `sweepFrom(element)` 计算出的触发器屏幕坐标。', 'Screen edge or `{ x, y }` point returned by `sweepFrom(element)`.') },
+        { name: 'gatherPage({ x, y })', type: '(point: { x: number; y: number }) => (() => void) | undefined', description: bi('不翻页的局部汇聚涟漪（轻提示抵达同款光学波纹）。', 'Standalone non-navigating chromatic gather-and-ripple around a viewport point.') },
+      ],
+      a11y: bi(
+        '转场进行中用户只要按下任意按键、点击或滚动滚轮，转场会立即干净结束并把交互透传给新页面；开启 `prefers-reduced-motion` 时 `sweepPage` 直接返回 `false` 跳过动画。',
+        'Any keypress, click or scroll aborts the transition immediately so the user is never blocked; returns `false` cleanly under `prefers-reduced-motion`.',
+      ),
+    }),
+  },
+  {
+    slug: 'carousel',
+    group: 'components',
+    title: bi('轮播', 'Carousel'),
+    name: 'BkGlassCarousel',
+    verb: bi('浏览 · Browse', 'Browse'),
+    description: bi(
+      '将多张径向折射 `BkGlassCard` 组合成支持触控滑动吸附、圆点进度跳转与圆形清透玻璃导航钮的焦点轮播。',
+      'A horizontal snap carousel of refractive `BkGlassCard` slides stepped with circular Liquid Glass buttons and pill indicators.',
+    ),
+    signature: bi(
+      '滑动途中每张玻璃卡片的边缘实时折射下方渐变底纹，搭配 `BkIconBtn` 清透圆钮精准步进。',
+      'Each slide refracts its backdrop as it glides across the track, paired with circular `BkIconBtn` steppers.',
+    ),
+    hero: 'bk-carousel-basic',
+    blocks: componentBlocks({
+      item: 'carousel',
+      use: [
+        bi('新功能亮点导览、设计风格母版画廊预览、3–6 张并列焦点卡片的紧凑横向浏览。', 'Feature tours, design template showcases and 3–6 focal cards in bounded vertical space.'),
+      ],
+      avoid: [
+        bi('用户需要同时一眼对比全部参数的表格或核心操作入口，平铺网格优于隐藏在后续轮播页中。', 'Critical actions or comparison specs that users need to scan all at once.'),
+      ],
+      usage: `import { BkGlassCarousel } from '@/components/BkGlassCarousel'
+
+export function Highlights() {
+  return (
+    <BkGlassCarousel
+      slides={[
+        { id: '1', title: '真实边缘折射', description: '实时采样底层 DOM 像素。' },
+        { id: '2', title: '81 色语义令牌', description: '明暗主题零硬编码自动切换。' },
+      ]}
+    />
+  )
+}`,
+      props: [
+        { name: 'slides', type: 'BkGlassCarouselSlide[]', description: bi('轮播页数据：`{ id, eyebrow?, title, description?, accent? }`。', 'Slide items `{ id, eyebrow?, title, description?, accent? }`.') },
+        { name: 'defaultIndex', type: 'number', default: '0', description: bi('初始停靠的幻灯片索引。', 'Initial active slide index.') },
+        { name: 'onIndexChange', type: '(index: number) => void', description: bi('切换至新幻灯片时触发。', 'Callback fired when the active slide index changes.') },
+      ],
+      a11y: bi(
+        '外层声明 `role="region"` 与 `aria-roledescription="carousel"`，上下张圆形图标按钮与底部圆点均具备明确无障碍名称与 `aria-current` 状态。',
+        'Declares `role="region"` with `aria-roledescription="carousel"`, labeled previous/next `BkIconBtn` controls and `aria-current` pagination dots.',
+      ),
+    }),
+  },
+]

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+public/r/
+public/docs/
+public/en/
+public/llms.txt
+public/llms-full.txt
+public/changelog.md
+public/docs.md

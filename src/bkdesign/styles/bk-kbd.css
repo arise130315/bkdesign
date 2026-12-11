@@ -1,0 +1,38 @@
+/* ============================================================
+   .bk-kbd —— 键盘快捷键键帽(自研 bk-* 通用件,纯 CSS)
+   ------------------------------------------------------------
+   展示菜单、命令面板、弹窗底部提示里的键盘按键(如 ⌘K / ↑ / ↓ / ↵ / esc)。
+   高 20px(紧凑档 --sm 高 18px),等宽字体 + 细边微雕键帽;
+   并组收录命令面板既有的 .qs-footer kbd,确保历史标注无需改 DOM
+   即可获得一致的键帽几何与玻璃高光。
+   ============================================================ */
+
+.bk-kbd,
+.qs-footer kbd {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 var(--bk-space-4);
+  border: 0.5px solid var(--bk-color-line-regular);
+  border-radius: calc(var(--bk-radius-4) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-base);
+  color: var(--bk-color-text-secondary);
+  font-family: var(--mono);
+  font-size: var(--bk-type-caption-size);
+  font-weight: 500;
+  line-height: var(--bk-type-caption-line);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.bk-kbd--sm,
+.qs-footer kbd {
+  min-width: 18px;
+  height: 18px;
+  font-size: var(--bk-type-micro-size);
+  line-height: var(--bk-type-micro-line);
+}

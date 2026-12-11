@@ -1,0 +1,274 @@
+/*
+ * Blink 颜色 Token —— 来源 color-token.md
+ *
+ * 命名统一为 --bk-color-* :
+ *   色阶/公共色/白黑 存 RGB 通道(如 13, 13, 13),配合 rgb(var(--x)) / rgba(var(--x), a)
+ *   语义色(文字/背景/线条/品牌 normal 等)引用色阶通道构建
+ *
+ * 暗色: [data-theme="dark"] 或 .dark
+ */
+
+:root {
+  /* ---------- 色阶:品牌 ---------- */
+  --bk-color-brand-1: 244, 243, 253; /* #F4F3FD */
+  --bk-color-brand-2: 229, 227, 250; /* #E5E3FA */
+  --bk-color-brand-3: 197, 191, 243; /* #C5BFF3 */
+  --bk-color-brand-4: 165, 156, 236; /* #A59CEC */
+  --bk-color-brand-5: 137, 124, 235; /* #897CEB */
+  --bk-color-brand-6: 108, 90, 251; /* #6C5AFB */
+  --bk-color-brand-7: 86, 69, 236; /* #5645EC */
+  --bk-color-brand-8: 72, 52, 214; /* #4834D6 */
+  --bk-color-brand-9: 60, 47, 166; /* #3C2FA6 */
+  --bk-color-brand-10: 49, 40, 119; /* #312877 */
+
+  /* ---------- 色阶:灰色 ---------- */
+  --bk-color-gray-1: 245, 245, 245; /* #F5F5F5 */
+  --bk-color-gray-2: 240, 240, 240; /* #F0F0F0 */
+  --bk-color-gray-3: 230, 230, 230; /* #E6E6E6 */
+  --bk-color-gray-4: 219, 219, 219; /* #DBDBDB */
+  --bk-color-gray-5: 194, 194, 194; /* #C2C2C2 */
+  --bk-color-gray-6: 145, 145, 145; /* #919191 */
+  --bk-color-gray-7: 102, 102, 102; /* #666666 */
+  --bk-color-gray-8: 87, 87, 87; /* #575757 */
+  --bk-color-gray-9: 51, 51, 51; /* #333333 */
+  --bk-color-gray-10: 13, 13, 13; /* #0D0D0D */
+
+  /* ---------- 公共色(通道) ---------- */
+  --bk-color-public-normal: 29, 30, 31; /* #1D1E1F */
+  --bk-color-public-hover: 49, 51, 51; /* #313333 */
+  --bk-color-public-pressed: 17, 18, 18; /* #111212 */
+  --bk-color-public-light: 237, 242, 242; /* #EDF2F2 */
+
+  /* ---------- 公共色:危险/错误(通道,配合 rgb()/rgba()) ---------- */
+  --bk-color-error-normal: 221, 51, 50; /* #DD3332 */
+  --bk-color-error-hover: 241, 92, 91; /* #F15C5B */
+  --bk-color-error-pressed: 187, 39, 38; /* #BB2726 */
+  --bk-color-error-light: 254, 241, 241; /* #FEF1F1 */
+
+  /* ---------- 公共色:警告(通道,配合 rgb()/rgba()) ---------- */
+  --bk-color-warning-normal: 226, 101, 26; /* #E2651A */
+  --bk-color-warning-hover: 251, 126, 51; /* #FB7E33 */
+  --bk-color-warning-pressed: 194, 80, 16; /* #C25010 */
+  --bk-color-warning-light: 254, 241, 234; /* #FEF1EA */
+
+  /* ---------- 公共色:成功(通道,配合 rgb()/rgba()) ---------- */
+  --bk-color-success-normal: 65, 143, 31; /* #418F1F */
+  --bk-color-success-hover: 101, 171, 72; /* #65AB48 */
+  --bk-color-success-pressed: 52, 115, 23; /* #347317 */
+  --bk-color-success-light: 233, 246, 227; /* #E9F6E3 */
+
+  /* ---------- 公共色:信息(通道,配合 rgb()/rgba()) ---------- */
+  --bk-color-info-normal: 31, 105, 224; /* #1F69E0 */
+  --bk-color-info-hover: 69, 139, 250; /* #458BFA */
+  --bk-color-info-pressed: 30, 95, 199; /* #1E5FC7 */
+  --bk-color-info-light: 237, 244, 255; /* #EDF4FF */
+
+  /* ---------- 常量(通道,供 rgba 使用) ---------- */
+  --bk-color-white: 255, 255, 255;
+  --bk-color-black: 0, 0, 0;
+
+  /* ---------- 语义:品牌 ---------- */
+  --bk-color-brand-normal: rgb(var(--bk-color-brand-6));
+  --bk-color-brand-hover: rgb(var(--bk-color-brand-5));
+  --bk-color-brand-pressed: rgb(var(--bk-color-brand-7));
+  --bk-color-brand-light: rgb(var(--bk-color-brand-1));
+  --bk-color-state-pressed-brand: rgba(var(--bk-color-brand-6), 0.1);
+  --bk-color-text-brand: rgb(var(--bk-color-brand-7));
+  --bk-color-icon-brand: rgb(var(--bk-color-brand-7));
+
+  /* ---------- 语义:文字 ---------- */
+  --bk-color-text-primary: rgba(var(--bk-color-gray-10), 1);
+  --bk-color-text-secondary: rgba(var(--bk-color-gray-7), 1);
+  --bk-color-text-tertiary: rgba(var(--bk-color-gray-6), 1);
+  --bk-color-text-white: rgba(var(--bk-color-white), 1);
+
+  /* ---------- 语义:图标 ---------- */
+  --bk-color-icon-primary: rgba(var(--bk-color-gray-10), 1);
+  --bk-color-icon-secondary: rgba(var(--bk-color-gray-7), 1);
+  --bk-color-icon-tertiary: rgba(var(--bk-color-gray-6), 1);
+  --bk-color-icon-white: rgba(var(--bk-color-white), 1);
+
+  /* ---------- 语义:交互状态 ---------- */
+  --bk-color-state-normal: rgba(var(--bk-color-gray-10), 0);
+  --bk-color-state-hover: rgba(var(--bk-color-gray-10), 0.06);
+  --bk-color-state-pressed: rgba(var(--bk-color-gray-10), 0.1);
+  /* 按住说话：浅蓝扩散 + 深蓝触点，亮暗同色，配白色文字/声纹。 */
+  --bk-color-state-recording: rgb(var(--bk-color-info-hover));
+  --bk-color-state-recording-touch: rgb(var(--bk-color-info-pressed));
+
+  /* ---------- 语义:背景 ---------- */
+  --bk-color-background-middle: rgba(var(--bk-color-white), 1);
+  --bk-color-background-plate: rgb(245, 247, 249); /* #F5F7F9 = hsl(210 25% 97%),2026-09-25 用户定色;写字面 rgb 与本文件同款(首页点阵单测按 rgb 取通道) */
+  --bk-color-background-base: rgb(237, 238, 240); /* #EDEEF0 */
+  --bk-color-background-group: rgb(247, 248, 248); /* #F7F8F8 */
+  /* 流程画布地面专用档(2026-09-12 用户定色):浅灰 #DDE0E6 / 纯白(走 white 三元组) /
+     中灰 #666666 / 深黑 #0D0D0D。**全部固定值、亮暗主题同值** —— 选了哪档就是哪档,
+     不跟主题翻;chrome-dark 是深色地面(深黑 / 点阵 / 网格)上悬浮件的底,比地面浅一档。 */
+  --bk-color-background-paper: rgb(255, 255, 255); /* #FFFFFF */
+  --bk-color-background-mist: rgb(221, 224, 230); /* #DDE0E6 */
+  --bk-color-background-mid: rgb(102, 102, 102); /* #666666 */
+  --bk-color-background-ink: rgb(13, 13, 13); /* #0D0D0D */
+  --bk-color-background-chrome-dark: rgb(28, 28, 28); /* #1C1C1C */
+  /* 深色地面上的交互线(连线 / 箭头):也是固定值。连线从画板里的入口出发,一条线同时压在
+     深地面与画板里那张浅色页面截图上 —— 取两边都读得出的中灰,反白反黑都会在其中一边消失。 */
+  --bk-color-line-ground: rgb(181, 181, 181); /* #B5B5B5 */
+
+  /* ---------- 语义:线条 ---------- */
+  --bk-color-line-medium: rgba(var(--bk-color-gray-10), 0.3);
+  --bk-color-line-regular: rgba(var(--bk-color-gray-10), 0.16);
+  --bk-color-line-light: rgba(var(--bk-color-gray-10), 0.06);
+  --bk-color-line-public: rgb(var(--bk-color-public-normal));
+  --bk-color-line-brand: rgb(var(--bk-color-brand-7));
+  /* 聚焦只表达当前位置，不承载品牌/信息语义。引用现有中性色令牌，
+     因而浅色、暗色与雅致模式都会自动跟随主题翻转。 */
+  --bk-color-line-focus: var(--bk-color-text-primary);
+  --bk-color-state-focus: var(--bk-color-state-hover);
+
+  /* ---------- 语义:遮罩 ---------- */
+  --bk-color-mask-heavy: rgba(var(--bk-color-gray-10), 0.8);
+  --bk-color-mask-regular: rgba(var(--bk-color-gray-10), 0.5);
+}
+
+[data-theme="dark"],
+.dark {
+  --bk-color-gray-1: 26, 26, 26;
+  --bk-color-gray-2: 38, 38, 38;
+  --bk-color-gray-3: 51, 51, 51;
+  --bk-color-gray-4: 71, 71, 71;
+  --bk-color-gray-5: 102, 102, 102;
+  --bk-color-gray-6: 145, 145, 145;
+  --bk-color-gray-7: 184, 184, 184;
+  --bk-color-gray-8: 209, 209, 209;
+  --bk-color-gray-9: 230, 230, 230;
+  --bk-color-gray-10: 245, 245, 245;
+
+  --bk-color-public-normal: 237, 242, 242;
+  --bk-color-public-hover: 255, 255, 255;
+  --bk-color-public-pressed: 209, 214, 214;
+  --bk-color-public-light: 38, 40, 41;
+
+  --bk-color-brand-normal: rgb(var(--bk-color-brand-5));
+  --bk-color-brand-hover: rgb(var(--bk-color-brand-4));
+  --bk-color-brand-pressed: rgb(var(--bk-color-brand-6));
+  --bk-color-brand-light: rgba(var(--bk-color-brand-9), 0.35);
+  --bk-color-state-pressed-brand: rgba(var(--bk-color-brand-5), 0.18);
+  --bk-color-text-brand: rgb(var(--bk-color-brand-4));
+  --bk-color-icon-brand: rgb(var(--bk-color-brand-4));
+  --bk-color-line-brand: rgb(var(--bk-color-brand-4));
+
+  --bk-color-background-middle: rgb(13, 13, 13);
+  --bk-color-background-plate: rgb(26, 28, 30); /* ≈ hsl(210 7% 11%):跟浅色 plate 同一冷调色相,明度与原 26 灰持平 */
+  --bk-color-background-base: rgb(38, 38, 38);
+  --bk-color-background-group: rgb(26, 26, 26);
+  /* 流程画布地面专用档(2026-09-12 用户定色):浅灰 #DDE0E6 / 纯白(走 white 三元组) /
+     中灰 #666666 / 深黑 #0D0D0D。**全部固定值、亮暗主题同值** —— 选了哪档就是哪档,
+     不跟主题翻;chrome-dark 是深色地面(深黑 / 点阵 / 网格)上悬浮件的底,比地面浅一档。 */
+  --bk-color-background-paper: rgb(255, 255, 255); /* #FFFFFF */
+  --bk-color-background-mist: rgb(221, 224, 230); /* #DDE0E6 */
+  --bk-color-background-mid: rgb(102, 102, 102); /* #666666 */
+  --bk-color-background-ink: rgb(13, 13, 13); /* #0D0D0D */
+  --bk-color-background-chrome-dark: rgb(28, 28, 28); /* #1C1C1C */
+  /* 深色地面上的交互线(连线 / 箭头):也是固定值。连线从画板里的入口出发,一条线同时压在
+     深地面与画板里那张浅色页面截图上 —— 取两边都读得出的中灰,反白反黑都会在其中一边消失。 */
+  --bk-color-line-ground: rgb(181, 181, 181); /* #B5B5B5 */
+  /* 状态色浅底暗色变体:-light 原只在 :root 有值(近白),暗色作背景会出近白亮块 /
+     近白字压近白底。补深色微染面(状态色约 20% 混深底,可微调)。仍是裸三元组,配合 rgb()。 */
+  --bk-color-success-light: 34, 49, 27;
+  --bk-color-error-light: 65, 31, 31;
+  --bk-color-warning-light: 66, 41, 26;
+  --bk-color-info-light: 27, 42, 66;
+
+  --bk-color-mask-heavy: rgba(var(--bk-color-black), 0.72);
+  --bk-color-mask-regular: rgba(var(--bk-color-black), 0.48);
+}
+
+/* 跟随系统:无显式 data-theme 时跟随操作系统偏好(与上方暗色值保持一致)。 */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --bk-color-gray-1: 26, 26, 26;
+    --bk-color-gray-2: 38, 38, 38;
+    --bk-color-gray-3: 51, 51, 51;
+    --bk-color-gray-4: 71, 71, 71;
+    --bk-color-gray-5: 102, 102, 102;
+    --bk-color-gray-6: 145, 145, 145;
+    --bk-color-gray-7: 184, 184, 184;
+    --bk-color-gray-8: 209, 209, 209;
+    --bk-color-gray-9: 230, 230, 230;
+    --bk-color-gray-10: 245, 245, 245;
+
+    --bk-color-public-normal: 237, 242, 242;
+    --bk-color-public-hover: 255, 255, 255;
+    --bk-color-public-pressed: 209, 214, 214;
+    --bk-color-public-light: 38, 40, 41;
+
+    --bk-color-brand-normal: rgb(var(--bk-color-brand-5));
+    --bk-color-brand-hover: rgb(var(--bk-color-brand-4));
+    --bk-color-brand-pressed: rgb(var(--bk-color-brand-6));
+    --bk-color-brand-light: rgba(var(--bk-color-brand-9), 0.35);
+    --bk-color-state-pressed-brand: rgba(var(--bk-color-brand-5), 0.18);
+    --bk-color-text-brand: rgb(var(--bk-color-brand-4));
+    --bk-color-icon-brand: rgb(var(--bk-color-brand-4));
+    --bk-color-line-brand: rgb(var(--bk-color-brand-4));
+
+    --bk-color-background-middle: rgb(13, 13, 13);
+    --bk-color-background-plate: rgb(26, 28, 30); /* 同 [data-theme="dark"] 段 */
+    --bk-color-background-base: rgb(38, 38, 38);
+    --bk-color-background-group: rgb(26, 26, 26);
+    /* 流程画布地面专用档(2026-09-12 用户定色):浅灰 #DDE0E6 / 纯白(走 white 三元组) /
+       中灰 #666666 / 深黑 #0D0D0D。**全部固定值、亮暗主题同值** —— 选了哪档就是哪档,
+       不跟主题翻;chrome-dark 是深色地面(深黑 / 点阵 / 网格)上悬浮件的底,比地面浅一档。 */
+    --bk-color-background-paper: rgb(255, 255, 255); /* #FFFFFF */
+    --bk-color-background-mist: rgb(221, 224, 230); /* #DDE0E6 */
+    --bk-color-background-mid: rgb(102, 102, 102); /* #666666 */
+    --bk-color-background-ink: rgb(13, 13, 13); /* #0D0D0D */
+    --bk-color-background-chrome-dark: rgb(28, 28, 28); /* #1C1C1C */
+    /* 深色地面上的交互线(连线 / 箭头):也是固定值。连线从画板里的入口出发,一条线同时压在
+       深地面与画板里那张浅色页面截图上 —— 取两边都读得出的中灰,反白反黑都会在其中一边消失。 */
+    --bk-color-line-ground: rgb(181, 181, 181); /* #B5B5B5 */
+    /* 状态色浅底暗色变体,理由同 [data-theme="dark"] 段 */
+    --bk-color-success-light: 34, 49, 27;
+    --bk-color-error-light: 65, 31, 31;
+    --bk-color-warning-light: 66, 41, 26;
+    --bk-color-info-light: 27, 42, 66;
+
+    --bk-color-mask-heavy: rgba(var(--bk-color-black), 0.72);
+    --bk-color-mask-regular: rgba(var(--bk-color-black), 0.48);
+  }
+}
+
+/* ============================================================
+   雅致模式(elegant)—— 暖白纸感色板
+   实现为浅色系变体:applyAppearanceToDocument 给 <html> 设
+   data-theme="light" + data-appearance="elegant",因此所有深色惯用法
+   与 JS 主题探测都把它当浅色;这里仅在 data-appearance 标记上把中性色
+   向暖调(R≥G≥B)偏移,明度/对比度参照浅色模式。文字/图标/线条/状态/
+   遮罩全部从灰阶自动派生,品牌紫与语义色(危险/警告/成功/信息)不覆写。
+   字体覆写见 tokens.css。选择器用 html[...] 以稳压 :root。
+   ============================================================ */
+html[data-appearance="elegant"] {
+  color-scheme: light;
+
+  /* 中性灰阶 → 暖调 */
+  --bk-color-gray-1: 246, 244, 239;
+  --bk-color-gray-2: 241, 238, 231;
+  --bk-color-gray-3: 232, 227, 217;
+  --bk-color-gray-4: 221, 214, 201;
+  --bk-color-gray-5: 196, 187, 170;
+  --bk-color-gray-6: 148, 139, 122;
+  --bk-color-gray-7: 104, 96, 80;
+  --bk-color-gray-8: 89, 81, 66;
+  --bk-color-gray-9: 53, 47, 37;
+  --bk-color-gray-10: 26, 22, 16;
+
+  /* 公共深/浅色 → 暖调 */
+  --bk-color-public-normal: 38, 33, 25;
+  --bk-color-public-hover: 54, 47, 37;
+  --bk-color-public-pressed: 26, 22, 16;
+  --bk-color-public-light: 240, 235, 225;
+
+  /* 背景 → 暖白纸感(明度序 middle>plate>group>base 与浅色一致) */
+  --bk-color-background-middle: rgb(252, 250, 245);
+  --bk-color-background-plate: rgb(247, 243, 235); /* 2026-09-25 随浅色 plate 同步压暗约 1.2 个明度点,色相不变 */
+  --bk-color-background-group: rgb(246, 242, 234);
+  --bk-color-background-base: rgb(240, 235, 225);
+}

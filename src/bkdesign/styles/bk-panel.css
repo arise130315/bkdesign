@@ -1,0 +1,77 @@
+/* ============================================================
+   .bk-panel —— 轻量结构化面板(自研 bk-* 通用件,纯 CSS)
+   ------------------------------------------------------------
+   收编页面里反复出现的非卡片容器(设置分组卡、命令 / 代码块、
+   步骤进度面板、欢迎页表单面板、命令面板壳等):只提供干净的圆角、
+   层级反衬底色与可选的头 / 体 / 尾插槽,不内置业务交互。
+   玻璃质感开启时由 bk-glass.css 统一赋面(薄片玻璃,无模糊开销);
+   关闭玻璃时保持清晰的原生平面底色,绝不透明漏底。
+   ============================================================ */
+
+.bk-panel {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 0.5px solid transparent;
+  border-radius: var(--bk-round-surface-md);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+}
+
+.bk-panel > * {
+  --bk-control-fill: var(--bk-color-background-plate);
+}
+
+/* 大容器档:与卡片同圆角(20px),适合分组表单卡或独立面板 */
+.bk-panel--lg {
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+}
+
+/* 嵌套内嵌档:叠在白卡 / 弹窗里的次级信息区 */
+.bk-panel--inset {
+  border-radius: var(--bk-round-surface-sm);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-group);
+}
+
+/* 代码 / 命令块档:单列等宽容器,底色随所在面反衬 */
+.bk-panel--code {
+  padding: var(--bk-space-8) var(--bk-space-16);
+  font-family: var(--mono);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}
+
+.bk-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-8);
+  padding: var(--bk-space-10) var(--bk-space-16);
+  border-bottom: 1px solid var(--bk-color-line-light);
+}
+
+.bk-panel__title {
+  margin: 0;
+  color: var(--bk-color-text-primary);
+  font-size: var(--bk-type-title-size);
+  font-weight: 600;
+  line-height: var(--bk-type-title-line);
+}
+
+.bk-panel__body {
+  padding: var(--bk-space-12) var(--bk-space-16);
+  min-width: 0;
+}
+
+.bk-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bk-space-8);
+  padding: var(--bk-space-8) var(--bk-space-16);
+  border-top: 1px solid var(--bk-color-line-light);
+}

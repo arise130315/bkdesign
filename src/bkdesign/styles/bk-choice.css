@@ -1,0 +1,102 @@
+/* bk-choice — 聊天里的点选选项(2026-11-07,对标 Muse 聊天内提问;组件见 QuestionForm.tsx)。
+   一行一个选项,竖排:
+     .bk-choice            选项组(竖排,8 间距)
+     .bk-choice__item      选项行:lg 档 40 高 / 圆角 10 / 内距同 BkTextField lg(7 11 + 1 透明描边,
+                           与填空题的输入框左缘、高度对齐);常规与悬停无外描边、控件填充底(去边框感,2026-09-25);
+                           选中 aria-checked="true" → line-public 深色描边 + 行尾对勾圆
+     .bk-choice__text / __label / __desc   正文 title 档 14/22,说明 compact 档次级色
+     .bk-choice__check     对勾圆 18:public 深底 + background-middle 对比勾(同 BkCheckbox 选中配色)
+     .bk-choice__bar       决策栏(多选 / 多题 / 填空时):左提示右按钮,按钮走 .bk-button
+   锁定(已回答 / 已过时)= 按钮 disabled:选中那行保持原样,其余转三级文字色。暗色随令牌翻转。 */
+.bk-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-8);
+  width: 100%;
+  min-width: 0;
+}
+.bk-choice__item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+  width: 100%;
+  min-height: 40px;
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-title-size);
+  font-weight: 400;
+  line-height: var(--bk-type-title-line);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--bk-motion-fast) ease, border-color var(--bk-motion-fast) ease, color var(--bk-motion-fast) ease;
+}
+.bk-choice__item:hover:not(:disabled) {
+  background: var(--bk-color-state-hover);
+}
+.bk-choice__item:active:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+}
+.bk-choice__item:focus-visible {
+  outline: none;
+  border-color: var(--bk-color-line-focus);
+}
+.bk-choice__item[aria-checked='true'] {
+  border-color: var(--bk-color-line-public);
+}
+/* 锁定态自己管观感:压过全局 button:disabled 的半透明,选中那行保持清楚,其余只转三级文字。 */
+.bk-choice__item:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.bk-choice__item:disabled:not([aria-checked='true']) {
+  color: var(--bk-color-text-tertiary);
+}
+.bk-choice__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+  min-width: 0;
+}
+.bk-choice__label {
+  overflow-wrap: anywhere;
+}
+.bk-choice__desc {
+  color: var(--bk-color-text-secondary);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}
+.bk-choice__item:disabled:not([aria-checked='true']) .bk-choice__desc {
+  color: var(--bk-color-text-tertiary);
+}
+.bk-choice__check {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(var(--bk-color-public-normal));
+  color: var(--bk-color-background-middle);
+}
+.bk-choice__bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bk-space-8);
+  padding-top: var(--bk-space-4);
+}
+.bk-choice__hint {
+  margin-right: auto;
+  color: var(--bk-color-text-tertiary);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}

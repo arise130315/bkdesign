@@ -1,0 +1,104 @@
+/* ============================================================
+   bk-attachment-tile —— 通用附件瓦片(自研 bk-* 通用件)
+   56×56 方瓦,统一首页 / 项目内对话框两个指令输入框的附件外观
+   (Figma node 274:7512)。文件居中显示扩展名标签,图片显示缩略图。
+   4 状态(描边色阶):
+     normal  线 6%  · 无关闭按钮
+     hover   线 12% · 浮出关闭按钮(整瓦 .bk-tooltip 显示本地路径)
+     pressed 线 24%
+     选中    brand 描边
+   颜色全部走 --bk-color-* 令牌,暗色自动翻转。
+   ============================================================ */
+
+.bk-attachment-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bk-attachment-tile {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: var(--bk-round-surface-sm);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-base);
+  border: 1px solid var(--bk-color-line-light);
+  transition: border-color 120ms ease;
+}
+.bk-attachment-tile:hover {
+  border-color: color-mix(in srgb, rgb(var(--bk-color-gray-10)) 12%, transparent);
+}
+.bk-attachment-tile:active {
+  border-color: color-mix(in srgb, rgb(var(--bk-color-gray-10)) 24%, transparent);
+}
+.bk-attachment-tile:focus-within {
+  border-color: var(--bk-color-line-focus);
+}
+
+.bk-attachment-tile__body {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bk-round-surface-sm);
+  corner-shape: var(--bk-corner);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+}
+button.bk-attachment-tile__body {
+  cursor: pointer;
+}
+
+.bk-attachment-tile__ext {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--bk-color-text-secondary);
+  letter-spacing: 0.01em;
+  user-select: none;
+}
+
+.bk-attachment-tile__thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: var(--bk-round-surface-sm);
+  corner-shape: var(--bk-corner);
+}
+
+.bk-attachment-tile__remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--bk-color-line-regular);
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-text-primary);
+  cursor: pointer;
+  box-shadow: var(--bk-shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.12));
+}
+.bk-attachment-tile:hover .bk-attachment-tile__remove,
+.bk-attachment-tile:focus-within .bk-attachment-tile__remove {
+  display: inline-flex;
+}
+.bk-attachment-tile__remove:hover {
+  border-color: color-mix(in srgb, rgb(var(--bk-color-gray-10)) 24%, transparent);
+}

@@ -1,0 +1,47 @@
+{
+  "name": "bkdesign",
+  "version": "1.7.0",
+  "private": false,
+  "type": "module",
+  "description": "BKDesign — Blink Design System & WebGL2 Liquid Glass React Components.",
+  "license": "MIT",
+  "homepage": "https://arise130315.github.io/bkdesign/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arise130315/bkdesign.git"
+  },
+  "scripts": {
+    "dev": "tsx scripts/ai-files.ts && vite dev",
+    "build": "tsx scripts/ai-files.ts && vite build && tsx scripts/postbuild-pages.ts",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hugeicons/core-free-icons": "4.4.0",
+    "@hugeicons/react": "1.1.10",
+    "@number-flow/react": "0.6.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "radix-ui": "1.4.3",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "tailwind-merge": "3.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.11",
+    "@types/node": "22.15.30",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "@vitejs/plugin-react": "4.6.0",
+    "tailwindcss": "4.1.11",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3",
+    "vite": "6.3.5"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@tailwindcss/oxide",
+      "esbuild"
+    ]
+  }
+}

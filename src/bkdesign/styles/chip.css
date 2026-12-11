@@ -1,0 +1,147 @@
+/* ============================================================
+   .bk-chip — 通用标签/徽章/药丸(分类标签 / 筛选 / 计数)
+   前缀 bk-chip,两类用途各一个修饰:
+     ① .bk-chip--action   可交互标签   高 32 · 13px ·(= template-library__pill)
+     ② .bk-chip--static   展示标签     高 24 · 12px · background-base / text-secondary
+   语义状态(错误/成功/警告/中性提醒)不在这里 —— 走 .bk-status(见
+   styles/bk-status.css)。原 --success/danger/warning/accent/neutral 五档
+   状态 tone 已于 2026-08-12 整组下线,职责与 .bk-status 重叠。
+   可选子件:.bk-chip__count(计数)
+   ============================================================ */
+
+/* 基类:所有 chip 共享的骨架(不含尺寸 / 配色 / 交互) */
+.bk-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bk-radius-pill);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* ① 可交互标签 —— 以 template-library__pill 为准,高度统一到 32 */
+.bk-chip--action {
+  min-height: 32px;
+  padding: 0 var(--bk-space-16); /* 2026-08-26 拍板就近归档:14 → 16 */
+  font-size: 13px;
+  /* 2026-09-25 去边框感:常规 / 悬停无外描边,底色走控件填充(页面上白、白卡/弹窗里浅灰,
+     旋钮 --bk-control-fill 见 bk-button.css --secondary);悬停换 state 底,键盘聚焦才出描边 */
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.bk-chip--action:hover:not(:disabled) {
+  background: var(--bk-color-state-hover);
+  border-color: transparent;
+}
+.bk-chip--action:focus-visible {
+  outline: none;
+  border-color: var(--text-strong);
+}
+.bk-chip--action[aria-selected='true'],
+.bk-chip--action.is-active,
+.bk-chip--action.active {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-panel);
+}
+/* 选中态 hover:维持反色(浅底深字)。primitives.css 有全局
+   `button:hover:not(:disabled){background:background-base}`(特异性 0,2,1),会盖过
+   .is-active(0,2,0)的背景 → 背景变深的 background-base,而文字仍是深色 --bg-panel,
+   暗色下深字落深底就读不出(用户反馈的「hover 字看不见」)。这里加 :hover:not(:disabled)
+   把特异性提到 0,4,0(高于全局 0,2,1)把反色压回。 */
+.bk-chip--action.is-active:hover:not(:disabled),
+.bk-chip--action[aria-selected='true']:hover:not(:disabled),
+.bk-chip--action.active:hover:not(:disabled) {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg-panel);
+}
+.bk-chip--action:disabled,
+.bk-chip--action[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* ② 展示标签(不可交互):高 24 · 12px,background-base 填充 + text-secondary 文字,无描边 */
+.bk-chip--static {
+  min-height: 24px;
+  padding: 0 10px;
+  font-size: 12px;
+  background: var(--bk-color-background-base);
+  color: var(--bk-color-text-secondary);
+}
+
+/* Figma KDTag S:紧凑档。与 --static 叠加使用,只收尺寸与形状;
+   无描边由设计稿 Border=false 决定。 */
+.bk-chip--compact {
+  min-height: 20px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--bk-round-control-xs);
+  corner-shape: var(--bk-corner-control-xs);
+  font-size: 12px;
+}
+
+/* 可选子件:计数 */
+.bk-chip__count {
+  font-size: 11px;
+  color: var(--bk-color-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.bk-chip--action.is-active .bk-chip__count,
+.bk-chip--action[aria-selected='true'] .bk-chip__count,
+.bk-chip--action.active .bk-chip__count {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* ③ 可移除引用 chip(2026-08-27 批4 立):输入区/浮层里挂着的上下文/附件/
+   成员/目录引用。结构:[可选图标] + __label 名称省略 + __remove 移除钮。
+   业务侧可按 data-kind 再补「颜色」修饰(只许改色,不许改几何)。 */
+.bk-chip--removable {
+  min-height: 24px;
+  max-width: 240px;
+  padding: 0 var(--bk-space-4) 0 var(--bk-space-8);
+  gap: var(--bk-space-4);
+  font-size: var(--bk-type-compact-size);
+  background: var(--bk-color-background-base); /* 2026-09-25 去边框感:去掉 line-light 外描边,base 底自成一块 */
+  color: var(--bk-color-text-secondary);
+}
+.bk-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bk-chip__remove {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--bk-color-icon-tertiary);
+  cursor: pointer;
+  transition: background var(--bk-motion-fast) ease, color var(--bk-motion-fast) ease;
+}
+.bk-chip__remove:hover,
+.bk-chip__remove:focus-visible {
+  outline: none;
+  background: var(--bk-color-state-hover);
+  color: var(--bk-color-icon-primary);
+}

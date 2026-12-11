@@ -1,0 +1,57 @@
+/* ============================================================
+   .bk-field —— 表单字段组(2026-08-27 批3 立)
+   ------------------------------------------------------------
+   「小标签 + 控件 + 提示/错误」的字段编组,统一散落在五个表单域的
+   自造摆法。控件本体走官方件(BkTextField / StgSelect / BkSwitch /
+   原生 select 叠 bk-textfield 类),本类族只管编组与文字。
+
+   形态两档:
+     .bk-field         纵排(标签在上、控件在下)—— 表单默认
+     .bk-field--row    行式(左标签组撑开、右控件)—— 开关行 / 行内控件
+   ============================================================ */
+
+.bk-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-6);
+  min-width: 0;
+}
+
+.bk-field--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-12);
+}
+.bk-field--row > .bk-field__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+  min-width: 0;
+  flex: 1;
+}
+
+.bk-field__label {
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  font-weight: 500;
+  color: var(--bk-color-text-secondary);
+}
+.bk-field__label--required::after {
+  content: ' *';
+  color: rgb(var(--bk-color-error-normal));
+}
+
+.bk-field__hint {
+  font-size: var(--bk-type-caption-size);
+  line-height: var(--bk-type-caption-line);
+  color: var(--bk-color-text-tertiary);
+}
+
+/* 字段错误行:与弹窗错误行同配方(红一行,role=alert) */
+.bk-field__error {
+  margin: 0;
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  color: rgb(var(--bk-color-error-normal));
+}

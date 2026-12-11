@@ -1,0 +1,90 @@
+/* ============================================================
+   .bk-notice —— 异常与提醒通用卡片
+   规格来源:Figma 503:6752「异常弹窗」。中性底与描边适配提示、异常、
+   运行中断等场景；业务按钮继续组合 .bk-button，不在这里复制按钮样式。
+   ============================================================ */
+
+.bk-notice {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  /* 2026-09-25 去边框感:无外描边,底色随所在面反衬 —— 页面 plate 底上是白卡,
+     白色对话栏 / 弹窗里取浅灰(沿用控件填充旋钮);卡内按钮再翻回白底,免得与卡面同色 */
+  border: 0.6px solid transparent;
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+}
+.bk-notice > * {
+  --bk-control-fill: var(--bk-color-background-middle);
+}
+
+.bk-notice__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 16px 8px;
+  word-break: break-word;
+}
+
+.bk-notice--no-actions .bk-notice__copy {
+  padding-bottom: 16px;
+}
+
+.bk-notice__title {
+  color: var(--bk-color-text-primary);
+  font: 600 14px/22px var(--sans);
+  letter-spacing: 0;
+}
+
+.bk-notice__description {
+  color: var(--bk-color-text-secondary);
+  font: 400 12px/20px var(--sans);
+  letter-spacing: 0;
+}
+
+.bk-notice__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 16px 16px;
+}
+
+/* ── 轻量行内变体 ────────────────────────────────────────────
+   一句话状态反馈,贴在操作行里跟着按钮走:去卡壳、去内距,只留语义色
+   与会换行的正文。一个词的短标签请走 .bk-status,别用这个。
+   状态色令牌是裸 RGB 三元组,必须包 rgb()。 */
+.bk-notice-inline {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--bk-color-text-secondary);
+  font: 400 14px/22px var(--sans);
+  word-break: break-word;
+}
+.bk-notice-inline--success {
+  color: rgb(var(--bk-color-success-pressed));
+}
+.bk-notice-inline--warning {
+  color: rgb(var(--bk-color-warning-pressed));
+}
+.bk-notice-inline--error {
+  color: rgb(var(--bk-color-error-pressed));
+}
+
+/* 色调档(2026-08-27 批5 立):块级错误/警告卡 —— 收编各页自造的红底错误条
+   与橙线警示卡。中性仍是默认;色调只动底色(2026-09-25 起不再带色描边),文字仍走 text 令牌。 */
+.bk-notice--error {
+  background: rgb(var(--bk-color-error-light));
+}
+.bk-notice--warning {
+  background: rgb(var(--bk-color-warning-light));
+}

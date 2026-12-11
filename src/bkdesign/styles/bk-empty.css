@@ -1,0 +1,90 @@
+/* ============================================================
+   .bk-empty —— 通用空态(自研 bk-* 通用件;纯视觉无行为,按双轨判据不做 React 组件)
+   结构(全部可选,组合使用):
+     __illustration 透明手绘插图;整页128/侧栏96/紧凑64,两端同源
+     __title   标题  title 档 14/22 · 500 · text-primary;容器叠 --heading 时升到 16/24
+     __desc    说明  body 档 13/20 · 400 · text-secondary
+     __action  操作区(内放 .bk-button)
+   容器裸文本 = 说明文案(与 __desc 同款排版),一行式空态/加载文案可只换类不改结构。
+   规格锚定自旧 .tab-empty / .connectors-empty(2026-08-26 空态归并批:52+ 个
+   各写各的空态类收敛于此)。尺寸档 --sm:嵌在卡片/侧栏/行内的紧凑空态。
+   加载:仅一行灰字时沿用本壳;带动画的加载走 BkLoading。
+   ============================================================ */
+.bk-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bk-space-8);
+  padding: 48px var(--bk-space-16); /* 页面级留白取 8 的倍数(DESIGN.md §4) */
+  text-align: center;
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  color: var(--bk-color-text-secondary);
+}
+.bk-empty__icon {
+  display: inline-flex;
+  color: var(--bk-color-icon-tertiary);
+}
+.bk-empty__title {
+  margin: 0;
+  max-width: 480px;
+  font-size: var(--bk-type-title-size);
+  line-height: var(--bk-type-title-line);
+  font-weight: 500;
+  color: var(--bk-color-text-primary);
+  word-break: break-word;
+}
+.bk-empty--heading .bk-empty__title {
+  font-size: var(--bk-type-heading-size);
+  line-height: var(--bk-type-heading-line);
+}
+.bk-empty__desc {
+  margin: 0;
+  max-width: 480px;
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  color: var(--bk-color-text-secondary);
+}
+.bk-empty__action {
+  margin-top: var(--bk-space-8);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+}
+
+/* —— 紧凑档(--sm):分组卡内 / 侧栏 / 行内 —— */
+.bk-empty--sm {
+  gap: var(--bk-space-4);
+  padding: var(--bk-space-12) var(--bk-space-16);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}
+.bk-empty--sm .bk-empty__desc {
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}
+.bk-empty--sm .bk-empty__action {
+  margin-top: var(--bk-space-4);
+}
+
+/* 空状态只保留透明主体；页面/侧栏/紧凑区域统一三档（2026-10-15）。 */
+.bk-empty__illustration {
+  display: block;
+  width: 128px;
+  height: 128px;
+  max-width: 100%;
+  object-fit: contain;
+  flex: none;
+  margin-bottom: var(--bk-space-8);
+}
+.bk-empty__illustration--sidebar {
+  width: 96px;
+  height: 96px;
+}
+.bk-empty--sm .bk-empty__illustration,
+.bk-empty__illustration--sm {
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--bk-space-4);
+}

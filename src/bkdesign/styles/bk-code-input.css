@@ -1,0 +1,44 @@
+/* bk-code-input — 一次性验证码输入件(组件 BkCodeInput.tsx)。
+   一排等宽方格,每格一位数字:40×40(lg 高度档)/ 圆角 10(lg 档配 10)/ 格距 8;
+   数字走 heading 档字号(16)、600、等宽数字。常规态无外描边、底色走控件填充
+   (旋钮 --bk-control-fill),聚焦出中性描边;校验未通过时描边换错误色。
+   首次用于邮箱登录(2026-10-05,参考 Muse 登录验证码屏的六格排法)。 */
+.bk-code-input {
+  display: inline-flex;
+  gap: var(--bk-space-8);
+}
+.bk-code-input__cell {
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+  font-family: inherit;
+  font-size: var(--bk-type-heading-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  caret-color: var(--bk-color-text-primary);
+  transition: border-color var(--bk-motion-fast) ease;
+}
+.bk-code-input__cell:focus {
+  outline: none;
+  border-color: var(--bk-color-line-focus);
+  box-shadow: none;
+}
+.bk-code-input--invalid .bk-code-input__cell {
+  border-color: rgb(var(--bk-color-error-normal));
+}
+.bk-code-input__cell:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-code-input__cell {
+    transition: none;
+  }
+}

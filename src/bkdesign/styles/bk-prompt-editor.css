@@ -1,0 +1,36 @@
+/* ============================================================
+   bk-prompt-editor —— 通用富文本指令编辑器(组件 BkPromptEditor.tsx)
+   contenteditable 容器:换行、占位符、聚焦无描边。字号/行高/高度/内边距由各
+   输入框(首页 / 对话框)各自的类提供,这里只放与编辑器行为相关的结构样式。
+   ============================================================ */
+
+.bk-prompt-editor {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  outline: none;
+  cursor: text;
+}
+.bk-prompt-editor:focus {
+  outline: none;
+}
+.bk-prompt-editor[aria-disabled='true'] {
+  color: var(--bk-color-text-tertiary);
+  cursor: not-allowed;
+}
+.bk-prompt-editor__link {
+  color: rgb(var(--bk-color-info-normal));
+  text-decoration: none;
+  cursor: pointer;
+}
+.bk-prompt-editor__link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* 仅在「空 且 未聚焦」时显示占位文案:置入光标(聚焦)即隐藏,避免光标落在 ::before
+   占位文字后面(contenteditable 里 ::before 是行内内容,空内容光标会显示在它之后)。 */
+.bk-prompt-editor.is-empty:not(:focus)::before {
+  content: attr(data-placeholder);
+  color: var(--bk-color-text-tertiary);
+  pointer-events: none;
+}

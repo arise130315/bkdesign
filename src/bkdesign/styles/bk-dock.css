@@ -1,0 +1,68 @@
+/* ============================================================
+   .bk-dock —— 底部浮动工具条外壳(自研 bk-* 通用件,2026-09-09)
+   编辑模式底部工具条(.manual-edit-toolbar)与流程画布底部工具条(.flow-canvas__zoom)
+   两套合一:6 内距 / 6 间距 / 12 圆角(2026-09-12 用户从 16 改) / 0.6 描边 line-regular / background-middle /
+   md 投影 / 毛玻璃 10。钮走 BkIconBtn --md(32 / 图标 16),图标本色 icon-primary
+   (工具条是主操作面,比 ghost 默认的 icon-secondary 深一档)。
+   **只管外壳与钮的配色**,定位(居中 / 底距 / 层级)留各场景。
+   子件:__divider 竖分隔线(1 × 20)。
+   修饰:--dark 深色面上的工具条(流程画布选了深色地面时),见文末。
+   ============================================================ */
+.bk-dock {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-space-6);
+  padding: var(--bk-space-4); /* 同心:工具条 16 = 内距 4 + 按钮 12 */
+  border: 0.6px solid transparent; /* 2026-09-25 去边框感:靠投影分层;--dark 深色地面档仍保留白色半透明描边 */
+  /* 工具条固定 40 高(4 + 按钮 32 + 4):设计 16 放不下 1.6 倍,封顶半高 20、曲线减到 1.38(demo 公式),开关见文件末 */
+  border-radius: calc(var(--bk-radius-surface-md) * var(--bk-smooth-dock, 1));
+  corner-shape: var(--bk-corner-dock, round);
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-md);
+  backdrop-filter: blur(10px);
+}
+.bk-dock .bk-icon-btn {
+  color: var(--bk-color-icon-primary);
+}
+/* 钮开着菜单(aria-expanded)时保持按下底,表达「这颗钮开着」;深色档在文末同一个语义(2026-09-13 补浅色档) */
+.bk-dock .bk-icon-btn[aria-expanded="true"] {
+  background: var(--bk-color-state-pressed);
+}
+.bk-dock__divider {
+  width: 1px;
+  height: 20px;
+  margin: 0 var(--bk-space-2);
+  background: var(--bk-color-line-regular);
+}
+
+/* --dark —— 深色面上的工具条(流程画布把地面选成深黑 / 点阵 / 网格时)。
+   那几档地面是固定深色、不跟主题走,所以这里的底与描边也用固定值:比地面浅一档的实心深面
+   + 极轻描边,钮的三态换成白色半透明。 */
+.bk-dock--dark {
+  border-color: rgba(var(--bk-color-white), 0.12);
+  background: var(--bk-color-background-chrome-dark);
+}
+.bk-dock--dark .bk-icon-btn,
+.bk-dock--dark .bk-button {
+  color: rgba(var(--bk-color-white), 0.92);
+}
+.bk-dock--dark .bk-icon-btn:hover,
+.bk-dock--dark .bk-button:hover {
+  background: rgba(var(--bk-color-white), 0.08);
+}
+.bk-dock--dark .bk-icon-btn:active,
+.bk-dock--dark .bk-button:active,
+.bk-dock--dark .bk-icon-btn[aria-pressed="true"],
+.bk-dock--dark .bk-icon-btn[aria-expanded="true"] {
+  background: rgba(var(--bk-color-white), 0.16);
+}
+.bk-dock--dark .bk-dock__divider {
+  background: rgba(var(--bk-color-white), 0.12);
+}
+
+@supports (corner-shape: superellipse(2)) {
+  .bk-dock {
+    --bk-smooth-dock: 1.25;
+    --bk-corner-dock: superellipse(1.38);
+  }
+}

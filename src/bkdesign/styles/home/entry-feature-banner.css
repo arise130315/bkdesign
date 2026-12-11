@@ -1,0 +1,112 @@
+/* 技能 / 连接器 / 自动化共用的页头介绍横幅。
+   纯视觉左文右图骨架,不承载按钮或状态;插图走「技能插图封面」语言。
+   表面是带色相的毛玻璃(2026-11-19 本人要求,.bk-glass 小档 + --hue):底色 / 内高光
+   / 外描边由材质出(11-23 本人恢复外描边:没有那道 0.5 细边,边缘比普通玻璃卡发虚),这里只按插图主色给 --bk-glass-hue(技能浅红橙、连接器浅蓝、任务规划品牌紫)。 */
+.entry-feature-banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(144px, 32%);
+  align-items: center;
+  min-height: 144px;
+  padding: var(--bk-space-24) 32px;
+  overflow: hidden;
+  border-radius: calc(var(--bk-radius-16) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+  --bk-glass-hue: var(--bk-color-brand-normal);
+}
+
+.entry-feature-banner--skills {
+  --bk-glass-hue: rgb(var(--bk-color-warning-normal));
+}
+
+.entry-feature-banner--connectors {
+  --bk-glass-hue: rgb(var(--bk-color-info-normal));
+}
+
+.entry-feature-banner::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: url('/page-banners/paper-grain.webp') repeat;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.entry-feature-banner__copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-4);
+  max-width: 560px;
+}
+
+.entry-feature-banner__title {
+  margin: 0;
+  font-size: var(--bk-type-heading-size);
+  line-height: var(--bk-type-heading-line);
+  font-weight: 600;
+  color: var(--bk-color-text-primary);
+}
+
+.entry-feature-banner__description {
+  margin: 0;
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  color: var(--bk-color-text-secondary);
+}
+
+.entry-feature-banner__illustration {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: var(--bk-space-24);
+  top: 50%;
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  transform: translateY(-50%);
+  pointer-events: none;
+  user-select: none;
+}
+
+.entry-sticky-head:has(> .entry-feature-banner) {
+  gap: var(--bk-space-16);
+}
+
+@media (max-width: 760px) {
+  .entry-feature-banner {
+    grid-template-columns: minmax(0, 1fr) 120px;
+    min-height: 128px;
+    padding: var(--bk-space-16) var(--bk-space-24);
+  }
+
+  .entry-feature-banner__copy {
+    max-width: 72%;
+  }
+
+  .entry-feature-banner__illustration {
+    inset-inline-end: calc(-1 * var(--bk-space-4));
+    width: 136px;
+    height: 136px;
+  }
+}
+
+@media (max-width: 520px) {
+  .entry-feature-banner {
+    grid-template-columns: minmax(0, 1fr) 88px;
+    padding-inline: var(--bk-space-16);
+  }
+
+  .entry-feature-banner__copy {
+    max-width: calc(100% - 72px);
+  }
+
+  .entry-feature-banner__illustration {
+    inset-inline-end: -16px;
+    width: 112px;
+    height: 112px;
+  }
+}

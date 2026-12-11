@@ -1,0 +1,117 @@
+/* 通用选项卡 bk-tabwidget:底部细线 + 文字标签的下划线式筛选条,可选计数徽标。
+   组件 BkTabWidget.tsx。hover 仅变色,不加灰底。 */
+
+/* 默认单行、不折行,超出横向滚动(隐藏滚动条,走 trackpad/shift-滚轮)。 */
+.bk-tabwidget {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: var(--bk-space-4) var(--bk-space-16); /* 2026-08-26 拍板就近归档:base 列距 18 → 16 */
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--bk-color-line-light);
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 横向可滚动会让它在纵向 flex 列里的最小高度变成 0:外层内容一长(需要滚动),页签条就被压扁看不见
+     (2026-11-12 数字员工大卡:知识 7 项的同学页签消失)。高度按内容兜住;不影响横排时的宽度收缩与横滑。 */
+  min-height: max-content;
+}
+.bk-tabwidget::-webkit-scrollbar {
+  display: none;
+}
+/* 溢出滚动提示:对应能滑动的一侧淡出(mask 作用在可视框、不随内容滚动)。
+   data-fade 由组件按滚动位置设;露出端不淡(避免误以为内容被裁切)。32px 渐变区。 */
+.bk-tabwidget[data-fade='right'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.bk-tabwidget[data-fade='left'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px);
+  mask-image: linear-gradient(to right, transparent, #000 32px);
+}
+.bk-tabwidget[data-fade='both'] {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 32px,
+    #000 calc(100% - 32px),
+    transparent
+  );
+}
+
+.bk-tabwidget__tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 1px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--bk-color-text-secondary);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  transition: color 140ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* hover 仅变色不加灰底::not(:disabled) 提特异性以压过全局 primitives.css 的
+   `button:hover:not(:disabled){background}` 兜底(否则下划线标签 hover 会冒灰底)。 */
+.bk-tabwidget__tab:hover:not(:disabled) {
+  background: transparent;
+  color: var(--bk-color-text-primary);
+}
+
+.bk-tabwidget__tab.is-active {
+  color: var(--bk-color-text-primary);
+  font-weight: 500;
+}
+
+/* 尺寸 L 档:字号 14px(base 13px)、列间距 24px(base 18px)、无下分割线(base 有)。 */
+.bk-tabwidget--lg {
+  gap: 4px 24px;
+  border-bottom: 0;
+}
+.bk-tabwidget--lg .bk-tabwidget__tab {
+  font-size: 14px;
+}
+
+/* 形状修饰 --flush:去掉上下留白,标签条紧贴容器上缘(间距交给容器内距)。
+   与尺寸档正交,base / --lg 都能叠。 */
+.bk-tabwidget--flush {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.bk-tabwidget__label {
+  white-space: nowrap;
+}
+
+.bk-tabwidget__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-base) 90%, transparent);
+  color: var(--bk-color-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bk-tabwidget__tab.is-active .bk-tabwidget__count {
+  background: color-mix(in srgb, var(--bk-color-brand-normal) 18%, var(--bk-color-background-base));
+  color: color-mix(in srgb, var(--bk-color-brand-normal) 70%, rgb(var(--bk-color-gray-10)));
+}

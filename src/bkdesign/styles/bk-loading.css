@@ -1,0 +1,82 @@
+/* BkLoading：Blink 通用“双眼动画 + 文案”加载组件。
+   尺寸只由下面四个变量决定，尺寸档（--sm）改变量即可，不重写图形本身。 */
+.bk-loading {
+  --bk-loading-eye: 34px;
+  --bk-loading-pupil: 10px;
+  --bk-loading-eye-gap: 10px;
+  /* 眼白 / 瞳孔:默认档(浅灰底)白眼白黑瞳孔是既定图形,亮暗主题一致;颜色档只改这两个变量 */
+  --bk-loading-sclera: #fff;
+  --bk-loading-ink: #000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  color: var(--bk-color-text-primary);
+  font: 400 14px/24px var(--sans);
+}
+
+/* 小档：内容区里的局部加载（文件预览等），整页尺寸会压过内容本身。
+   瞳孔与眼距按眼径等比缩，保持图形比例不变。 */
+.bk-loading--sm {
+  --bk-loading-eye: 24px;
+  --bk-loading-pupil: 7px;
+  --bk-loading-eye-gap: 8px;
+  gap: 16px;
+  font: 400 13px/20px var(--sans);
+}
+
+/* 颜色档(Figma 675:22580,按加载件所在的底色选):
+   白底 —— 白眼白贴在白色卡片 / 弹窗 / 菜单上只剩两颗黑点:眼白换比底色深一档的浅灰、瞳孔换深灰。
+     设计稿 #EDEFF2 / #333333 映射到最近的语义令牌 background-base / text-primary。
+     暗色主题里这些底都是深的,默认档的白眼白黑瞳孔本来就读得出(跟着翻成深眼白浅瞳孔反而发虚),
+     所以暗色主题退回默认档的配色(用户 2026-09-14 定)。
+     这里必须写主题特判(CRAFT T4 的例外):暗色值不是令牌翻转,而是有意退回默认档。
+     不能用 light-dark()(CRAFT T7):Next 的 CSS 管线(lightningcss)把自定义属性里的 light-dark()
+     改写成 var(--lightningcss-light,A)var(--lightningcss-dark,B),跟随系统的浅色(color-scheme 为 normal)
+     两段兜底同时生效、值作废,眼睛丢色(2026-09-25 试打包实测)。写法同 blink-color-tokens.css。
+   深色底 —— 眼睛不变,文案反白。 */
+.bk-loading--white {
+  --bk-loading-sclera: var(--bk-color-background-base);
+  --bk-loading-ink: var(--bk-color-text-primary);
+}
+[data-theme="dark"] .bk-loading--white {
+  --bk-loading-sclera: rgb(var(--bk-color-white));
+  --bk-loading-ink: rgb(var(--bk-color-black));
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) .bk-loading--white {
+    --bk-loading-sclera: rgb(var(--bk-color-white));
+    --bk-loading-ink: rgb(var(--bk-color-black));
+  }
+}
+.bk-loading--dark {
+  color: var(--bk-color-text-white);
+}
+
+.bk-loading__eyes {
+  display: inline-flex;
+  gap: var(--bk-loading-eye-gap);
+}
+
+.bk-loading__eyes::before,
+.bk-loading__eyes::after {
+  content: "";
+  height: var(--bk-loading-eye);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(farthest-side, var(--bk-loading-ink) 95%, #0000) 35% 35% /
+    var(--bk-loading-pupil) var(--bk-loading-pupil) no-repeat var(--bk-loading-sclera);
+  transform: scaleX(var(--s, 1)) rotate(0deg);
+  animation: bk-loading-eyes-spin 1s infinite linear;
+}
+
+.bk-loading__eyes::after {
+  --s: -1;
+  animation-delay: -0.1s;
+}
+
+@keyframes bk-loading-eyes-spin {
+  100% {
+    transform: scaleX(var(--s, 1)) rotate(360deg);
+  }
+}

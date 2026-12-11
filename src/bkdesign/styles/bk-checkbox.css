@@ -1,0 +1,96 @@
+/* bk-checkbox — 通用复选框(组件 BkCheckbox.tsx),16×16 Figma 规格。
+   原生 input 透明覆盖保证点击/键盘/可达性;两态视觉走 SVG + bk 令牌:
+   未选 plate 底 + line-medium 描边,选中 public 深底(hover/pressed 加深)+ background-middle 对比勾;
+   暗色自动翻转。注:Figma 未选描边为 gray-10 @0.48,这里用最强命名令牌
+   line-medium(0.3)服从「只走语义令牌」硬规则,需精确 0.48 时另加 line-strong。 */
+.bk-checkbox {
+  position: relative;
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.bk-checkbox__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.bk-checkbox__input:disabled {
+  cursor: not-allowed;
+}
+.bk-checkbox__svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+.bk-checkbox__fill-off {
+  fill: var(--bk-color-background-plate);
+}
+.bk-checkbox__stroke-off {
+  fill: none;
+  stroke: var(--bk-color-line-medium);
+  stroke-width: 1;
+}
+.bk-checkbox__fill-on {
+  fill: rgb(var(--bk-color-public-normal));
+}
+/* 选中态跟随 public 深色三档:hover / pressed 加深。 */
+.bk-checkbox__input:checked:hover ~ .bk-checkbox__svg .bk-checkbox__fill-on {
+  fill: rgb(var(--bk-color-public-hover));
+}
+.bk-checkbox__input:checked:active ~ .bk-checkbox__svg .bk-checkbox__fill-on {
+  fill: rgb(var(--bk-color-public-pressed));
+}
+.bk-checkbox__tick {
+  fill: var(--bk-color-background-middle);
+}
+/* 默认未选:藏起选中两层 */
+.bk-checkbox__fill-on,
+.bk-checkbox__tick {
+  display: none;
+}
+/* 选中:显紫底 + 勾,藏未选底/描边 */
+.bk-checkbox__input:checked ~ .bk-checkbox__svg .bk-checkbox__fill-on,
+.bk-checkbox__input:checked ~ .bk-checkbox__svg .bk-checkbox__tick {
+  display: inline;
+}
+.bk-checkbox__input:checked ~ .bk-checkbox__svg .bk-checkbox__fill-off,
+.bk-checkbox__input:checked ~ .bk-checkbox__svg .bk-checkbox__stroke-off {
+  display: none;
+}
+/* 键盘焦点:框上加中性色环(鼠标点击不出现) */
+.bk-checkbox__input:focus-visible ~ .bk-checkbox__svg {
+  border-radius: calc(var(--bk-radius-4) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+  box-shadow: 0 0 0 2px var(--bk-color-line-focus);
+}
+/* 置灰 */
+.bk-checkbox__input:disabled ~ .bk-checkbox__svg {
+  opacity: 0.4;
+}
+
+/* —— WebGL2 液态玻璃态(外探 1.2× 玻璃盖;就绪后藏起回退 SVG,关闭玻璃自动还原) —— */
+.bk-checkbox--glass {
+  overflow: visible;
+}
+.bk-checkbox--glass .bk-checkbox__svg {
+  opacity: 0;
+}
+.bk-checkbox--glass .bk-checkbox__input:disabled ~ .bk-checkbox__canvas {
+  opacity: 0.4;
+}
+.bk-checkbox--glass:has(.bk-checkbox__input:focus-visible) {
+  border-radius: calc(var(--bk-radius-4) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-checkbox__canvas {
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+}

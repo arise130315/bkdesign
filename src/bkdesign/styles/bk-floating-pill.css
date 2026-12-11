@@ -1,0 +1,58 @@
+/* ============================================================
+   .bk-floating-pill —— 浮动状态 / 操作胶囊(自研 bk-* 通用件,纯 CSS)
+   ------------------------------------------------------------
+   用于浮在内容或页面边缘之上的全圆角小浮层:主聊顶栏任务状态条、
+   底部构建提示胶囊、卡片悬停操作浮片、引导页码胶囊等。
+   · 默认不带交互指针;可点击胶囊叠 .bk-floating-pill--interactive
+   · 语义色只变文字与描边(.bk-floating-pill--warn / --error)
+   · 玻璃质感开启时由 bk-glass.css 切为浮层磨砂玻璃;关闭时为实体白/深胶囊
+   ============================================================ */
+
+.bk-floating-pill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--bk-space-6);
+  padding: var(--bk-space-6) var(--bk-space-12);
+  border: 0.5px solid var(--bk-color-line-light);
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-md);
+  color: var(--bk-color-text-primary);
+  font-size: var(--bk-type-compact-size);
+  font-weight: 500;
+  line-height: var(--bk-type-compact-line);
+  white-space: nowrap;
+}
+
+.bk-floating-pill--sm {
+  padding: var(--bk-space-4) var(--bk-space-10);
+  font-size: var(--bk-type-caption-size);
+  line-height: var(--bk-type-caption-line);
+}
+
+.bk-floating-pill--interactive {
+  appearance: none;
+  cursor: pointer;
+  transition: background-color var(--bk-motion-fast) var(--bk-ease),
+    box-shadow var(--bk-motion-fast) var(--bk-ease),
+    color var(--bk-motion-fast) var(--bk-ease);
+}
+
+.bk-floating-pill--interactive:hover:not(:disabled) {
+  background: var(--bk-color-background-group);
+}
+
+.bk-floating-pill--interactive:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+
+.bk-floating-pill--warn {
+  color: rgb(var(--bk-color-warning-pressed));
+}
+
+.bk-floating-pill--error {
+  color: rgb(var(--bk-color-error-pressed));
+}

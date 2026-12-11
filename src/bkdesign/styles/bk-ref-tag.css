@@ -1,0 +1,94 @@
+/* ============================================================
+   bk-ref-tag —— 正文内联引用标签(设计模版 / 技能)
+   富文本输入框(BkPromptEditor)里把引用渲染成 contenteditable=false 的原子标签:
+   浅蓝底 + brand 图标/文字 + 圆角 8(Figma node 274:6855)。因为是真实内联元素
+   (非 textarea overlay),带图标+内边距也不会和光标错位。
+   底色:info-light(#EDF4FF)无暗色令牌 → 用 info-normal 8% 混 background-middle,
+   光下≈#EDF4FF、暗色自动变深蓝;文字/图标走 --bk-color-icon-brand。
+   文字最长 14 字符,超出在 JS 端以 … 截断(见 components/refTag.ts)。
+   ============================================================ */
+
+/* 外层 = 行内布局壳:盒高锁成编辑器行高(24)、line-height:1、vertical-align:top 填满
+   行盒,内容垂直居中 —— 保证与中文上下居中(不偏上)。本身透明、不可见。 */
+.bk-ref-tag {
+  display: inline-flex;
+  align-items: center;
+  height: var(--home-hero-prompt-line-height, 1.6em);
+  box-sizing: border-box;
+  margin: 0 1px;
+  padding: 0;
+  font: inherit;
+  font-size: inherit;
+  line-height: 1;
+  vertical-align: top;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.bk-ref-tag[data-interactive='true'] {
+  cursor: pointer;
+}
+
+/* 内层 = 可见胶囊:比行盒略矮(20),在外层里垂直居中 → 多行时行间留出 ~4px 间距;
+   单行时仍随外层居中,与中文对齐。 */
+.bk-ref-tag__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border-radius: var(--bk-round-control-xs);
+  corner-shape: var(--bk-corner-control-xs);
+  background: color-mix(in srgb, rgb(var(--bk-color-info-normal)) 12%, var(--bk-color-background-middle));
+  color: var(--bk-color-icon-brand);
+  line-height: 1;
+}
+/* 划选命中标签时(BkPromptEditor 用 JS 判断选区、给外层加 .is-selected):底色加深一档,
+   让 contenteditable=false 原子也能看出被选中(::selection 改不了原子背景盒)。 */
+.bk-ref-tag.is-selected .bk-ref-tag__chip {
+  background: color-mix(in srgb, rgb(var(--bk-color-info-normal)) 32%, var(--bk-color-background-middle));
+}
+/* 文字层 ::selection 兜底上色(标签内的 label 文字) */
+.bk-ref-tag ::selection {
+  background: color-mix(in srgb, rgb(var(--bk-color-info-normal)) 30%, transparent);
+  color: var(--bk-color-icon-brand);
+}
+.bk-ref-tag ::-moz-selection {
+  background: color-mix(in srgb, rgb(var(--bk-color-info-normal)) 30%, transparent);
+  color: var(--bk-color-icon-brand);
+}
+
+.bk-ref-tag__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--bk-color-icon-brand);
+}
+.bk-ref-tag__icon svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.bk-ref-tag__label {
+  white-space: nowrap;
+}
+
+/* 消息气泡(.user-bubble)里复用同一标签:不需要编辑器那套「外层填满行盒、内层略矮」的
+   多行行距技巧(气泡没有 --home-hero-prompt-line-height,外层会回退到 1.6em ≈ 21.6px,
+   反而比 chip 24 矮、导致 chip 溢出)。气泡里只要标签与正文垂直居中:外层按内容高、贴文字中线。 */
+.user-bubble .bk-ref-tag {
+  height: auto;
+  vertical-align: middle;
+}
+/* vertical-align:middle 按字体 x-height 对齐标签,中文正文的视觉中心会比标签文字高约 1px。
+   只校正含引用消息的普通文本片段,不改变标签、纯文本气泡或输入框的行盒。 */
+.user-bubble .user-bubble-text {
+  position: relative;
+  top: 1px;
+}

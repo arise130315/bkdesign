@@ -1,0 +1,96 @@
+/* ============================================================
+   .bk-status — 语义状态标签(Figma 605:10841)
+   只报状态,不做分类标签、不做筛选控件、不做横幅:
+     · 分类/筛选标签  → .bk-chip(--action / --static)
+     · 整块异常提醒    → BkNotice
+   五档语义(功能色四档底走 *-light,字走 *-pressed,无描边、全圆角):
+     --error   错误      · --success 成功
+     --warning 警告      · --info    中性提醒
+     --neutral 灰档(不带情绪,报「还不可用」这类事实)
+     --brand   品牌档(不报好坏的强调标记:计数等;brand-light 底 + text-brand 字)
+   两档尺寸(设计稿只有这两档):
+     基类   24px 高 · 内距 2/12
+     --sm   20px 高 · 内距 0/8
+   ============================================================ */
+
+.bk-status {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  flex: none;
+  margin: 0;
+  min-height: 24px;
+  padding: 2px 12px;
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  /* 设计稿行高 20:两档共用,靠 padding 拉出 20/24 两个高度。 */
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: default;
+}
+
+/* 紧凑档:贴着标题/行内文字用 */
+.bk-status--sm {
+  min-height: 20px;
+  padding: 0 8px;
+}
+
+/* 状态色令牌是裸 RGB 三元组,必须包 rgb() 才是合法 color。 */
+.bk-status--error {
+  background: rgb(var(--bk-color-error-light));
+  color: rgb(var(--bk-color-error-pressed));
+}
+.bk-status--success {
+  background: rgb(var(--bk-color-success-light));
+  color: rgb(var(--bk-color-success-pressed));
+}
+.bk-status--warning {
+  background: rgb(var(--bk-color-warning-light));
+  color: rgb(var(--bk-color-warning-pressed));
+}
+.bk-status--info {
+  background: rgb(var(--bk-color-info-light));
+  color: rgb(var(--bk-color-info-pressed));
+}
+
+/* 灰档不属于功能色,走中性语义令牌(与 .bk-chip--static 同色)。 */
+.bk-status--neutral {
+  background: var(--bk-color-background-base);
+  color: var(--bk-color-text-secondary);
+}
+
+/* 品牌档(2026-10-02):不属于功能色,走品牌语义令牌(已包好 rgb,直接用)。 */
+.bk-status--brand {
+  background: var(--bk-color-brand-light);
+  color: var(--bk-color-text-brand);
+}
+
+/* 可交互档(2026-09-07):这枚标签本身就是开关 —— 设置页点「已配置」停用该模型、
+   点「已停用」重新启用。只加交互态,几何与配色档一个不动:两种状态靠 tone 区分
+   (success ⇄ neutral),悬浮反馈由 .bk-tooltip 给,焦点走中性令牌(与 BkIconBtn 同源)。 */
+.bk-status--interactive {
+  cursor: pointer;
+}
+/* 灰档可点时悬停文字转主色,提示能点(底色不变,和同排纯状态标签保持同款) */
+.bk-status--neutral.bk-status--interactive:hover {
+  color: var(--bk-color-text-primary);
+}
+.bk-status--interactive:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bk-color-state-focus);
+}
+
+/* 可选子件:状态圆点(取 currentColor,跟随语义档) */
+.bk-status__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--bk-radius-pill);
+  background: currentColor;
+}

@@ -1,0 +1,102 @@
+/* ============================================================
+   .bk-composer —— 指令输入条(自研 bk-* 通用件)
+   ------------------------------------------------------------
+   规格来源:首页输入卡 .home-hero__input-card / .home-hero__input-foot
+   (2026-08-29 收编;项目页 .composer-shell / .composer-row 原为人肉抄的
+   第二份,数值已出现漂移,统一到这里)。
+
+   分工:
+   - .bk-composer          输入卡外壳:白底 / 发丝描边 / 24 圆角 / md 投影 + hover·聚焦描边
+   - .bk-composer-attach   「＋ 添加附件」钮与它的下拉菜单(见 ComposerAttachMenu.tsx)
+   - .bk-composer-skill    「⚡ 技能」钮与它的下拉菜单(见 ComposerSkillMenu.tsx)
+
+   只管「这张卡长什么样」。定位(position / z-index / 宽度)、内距与内部间距留各场景:
+   首页把 12 内距放在卡上,项目页放在输入区与底栏上(那里还要塞附件条、评论条);
+   底栏行两边的排法也不同(首页两端对齐、项目页用弹簧撑开),这轮不强行合。
+
+   圆钮(附件 / 技能)走 BkIconBtn 的 hairline 档,不在这里另写按钮样式。
+   ============================================================ */
+
+.bk-composer {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  /* 2026-09-25 去边框感:常规 / 悬停无外描边,靠投影浮在页面上;聚焦(输入中)才出描边 */
+  border: 0.6px solid transparent;
+  border-radius: var(--bk-round-surface-xl);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-md);
+  /* 白底面:里面的次级按钮 / 搜索 / 输入框走浅灰填充(旋钮见 bk-button.css --secondary) */
+  --bk-control-fill: var(--bk-color-background-plate);
+
+  /* 不裁内容:壳内的浮层(模型菜单、提及面板、附件菜单)要越过输入条顶部展开,
+     hidden 会把它们切掉;子元素背景均透明,圆角无需裁剪兜底。 */
+  overflow: visible;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.bk-composer:focus-within {
+  border-color: var(--bk-color-line-medium);
+}
+
+/* —— 「＋ 添加附件」钮 + 下拉 —————————————————————————— */
+
+.bk-composer-attach {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* 宽度跟着最长一项走:下限 136(短文案时视觉不变),上限 240 兜底 ——
+   真有超长文案回落到 .bk-menu__item 的单行省略,不会把弹层撑出输入条。 */
+.bk-composer-attach__panel {
+  position: absolute;
+  left: 0;
+  z-index: 120;
+  width: max-content;
+  min-width: 136px;
+  max-width: 240px;
+}
+
+.bk-composer-attach__panel[data-placement="down"] {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.bk-composer-attach__panel[data-placement="up"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+/* —— 「⚡ 技能」钮 + 下拉 —————————————————————————— */
+
+.bk-composer-skill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+.bk-composer-skill__panel {
+  position: absolute;
+  left: 0;
+  z-index: 120;
+  width: min(280px, calc(100vw - 32px));
+  max-height: min(320px, var(--bk-adaptive-menu-max-height, 320px));
+}
+
+.bk-composer-skill__panel[data-glass-popup] > .bk-glass-popup-list {
+  max-height: min(304px, calc(var(--bk-adaptive-menu-max-height, 320px) - 16px));
+}
+
+.bk-composer-skill__panel[data-placement="down"] {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.bk-composer-skill__panel[data-placement="up"] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}

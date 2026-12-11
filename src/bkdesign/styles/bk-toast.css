@@ -1,0 +1,101 @@
+/* ============================================================
+   bk-toast —— 通用瞬态提示(自研 bk-* 通用件)
+   组件 Toast.tsx:单条瞬态 toast(fixed,默认底部居中,placement-top 顶部),
+   ttlMs 自动消失;带 code 代码块时钉住不自动关(手动复制场景)+ Dismiss 按钮;
+   role=status/alert 决定播报级别。区别于 .bk-dialog-toast(模态确认弹窗)。
+   2026-11-18 起底色 / 描边 / 投影走毛玻璃中档(bk-glass.css 接入名录,保留 md 浮起投影),
+   由原「深底浅字」改为玻璃底 + 正文色,与 .bk-tooltip 一致;暗色下玻璃变深、正文色变浅,
+   自动翻转。气泡上的叠加层(代码块 / 关闭钮)改走状态色 state-hover / state-pressed。
+   只有这一种外观(2026-08-18 起统一,原 tone-success 浅底变体已下掉);
+   .connectors-toast-anchor 的内嵌覆盖在 connectors.css。
+   ============================================================ */
+
+.bk-toast {
+  position: fixed;
+  /* 底距旋钮:底部有浮动工具条的场景在自己的容器上把它抬到工具条上方(流程画布,2026-09-14) */
+  bottom: var(--bk-toast-bottom, 24px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 480px;
+  padding: var(--bk-space-10) var(--bk-space-16); /* 2026-08-26 拍板就近归档:横向 14 → 16 */
+  border-radius: var(--bk-round-surface-sm);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-middle);
+  box-shadow: var(--bk-shadow-md);
+  color: var(--bk-color-text-primary);
+  font-size: 13px;
+  line-height: 1.4;
+  z-index: 1000;
+  pointer-events: auto;
+}
+.bk-toast.placement-top {
+  top: 24px;
+  bottom: auto;
+}
+.bk-toast-message {
+  font-weight: 500;
+}
+/* 一句提示后面挂的「下一步」入口。toast 是深底浅字，所以行动色沿用正文色，
+   靠字重与下划线拉开层级，不额外引功能色。 */
+/* 提示里的文字钮(如「撤销」):品牌色三态、无下划线(用户 2026-09-13 定)。
+   hover / pressed 显式钉住无底无描边 —— primitives.css 的裸 button:hover 会给浅灰底,
+   原来的白字压在浅灰底上就看不清了;这里特异度要比它高才压得住。 */
+.bk-toast-action {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bk-color-brand-normal);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--bk-motion-fast) ease;
+}
+.bk-toast-action:hover:not(:disabled),
+.bk-toast-action:focus-visible {
+  outline: none;
+  border-color: transparent;
+  background: none;
+  color: var(--bk-color-brand-hover);
+}
+.bk-toast-action:active:not(:disabled) {
+  border-color: transparent;
+  background: none;
+  color: var(--bk-color-brand-pressed);
+}
+.bk-toast-details {
+  margin-top: 4px;
+  font-size: 11px;
+  opacity: 0.85;
+  font-weight: 400;
+}
+.bk-toast-code {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: calc(var(--bk-radius-8) * var(--bk-smooth));
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-state-hover);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 240px;
+  overflow: auto;
+  user-select: text;
+}
+.bk-toast-dismiss {
+  margin-top: 8px;
+  background: var(--bk-color-state-hover);
+  border: 1px solid var(--bk-color-line-regular);
+  color: var(--bk-color-text-primary);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: var(--bk-round-control-xs);
+  corner-shape: var(--bk-corner-control-xs);
+  cursor: pointer;
+}
+.bk-toast-dismiss:hover {
+  background: var(--bk-color-state-pressed);
+}

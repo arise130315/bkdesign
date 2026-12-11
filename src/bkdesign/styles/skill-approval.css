@@ -1,0 +1,499 @@
+.skill-approval__backdrop {
+  z-index: 1200;
+}
+
+.skill-approval {
+  width: min(560px, calc(100vw - 32px));
+  min-width: 0;
+  max-height: min(720px, calc(100vh - 32px));
+  padding: 0;
+  overflow: hidden;
+}
+
+.skill-approval__head {
+  flex: 0 0 auto;
+  padding: 24px 24px 16px;
+  border-bottom: 1px solid var(--bk-color-line-light);
+}
+
+.skill-approval__head h2 {
+  margin: 0;
+  color: var(--bk-color-text-primary);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.skill-approval__head p,
+.skill-approval__capability p,
+.skill-approval__notice {
+  margin: 0;
+}
+
+.skill-approval__head p {
+  margin-top: 8px;
+  color: var(--bk-color-text-secondary);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.skill-approval__body-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.skill-approval__body {
+  box-sizing: border-box;
+  display: grid;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+  gap: 12px;
+  padding: 16px 28px 16px 24px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: var(--bk-color-line-medium) var(--bk-color-background-group);
+}
+
+.skill-approval__body::-webkit-scrollbar {
+  width: 10px;
+}
+
+.skill-approval__body::-webkit-scrollbar-track {
+  background: var(--bk-color-background-group);
+}
+
+.skill-approval__body::-webkit-scrollbar-thumb {
+  min-height: 48px;
+  border: 2px solid var(--bk-color-background-group);
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-line-medium);
+  background-clip: padding-box;
+}
+
+.skill-approval__scroll-indicator {
+  position: absolute;
+  top: 16px;
+  right: 5px;
+  bottom: 16px;
+  z-index: 2;
+  width: 4px;
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-background-group);
+  pointer-events: none;
+}
+
+.skill-approval__scroll-indicator span {
+  position: absolute;
+  top: var(--skill-approval-scroll-thumb-offset);
+  width: 100%;
+  height: var(--skill-approval-scroll-thumb-size);
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: var(--bk-color-line-medium);
+}
+
+.skill-network-approval__command {
+  display: grid;
+  grid-template-columns: minmax(88px, auto) 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-background-group);
+  color: var(--bk-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.skill-network-approval__command strong {
+  color: var(--bk-color-text-primary);
+}
+
+/* 命令原文预览。与上面那条「当前步骤」同底同圆角,但改成上下两行:命令要能
+   横向滚动看全,挤在两列网格里会被压成一条缝。 */
+.skill-subprocess-approval__command {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-background-group);
+  color: var(--bk-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.skill-subprocess-approval__command strong {
+  color: var(--bk-color-text-primary);
+}
+
+.skill-subprocess-approval__command pre {
+  margin: 0;
+  overflow-x: auto;
+  color: var(--bk-color-text-primary);
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.skill-approval__capabilities {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skill-approval__capability {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 12px;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  background: var(--bk-color-background-plate);
+}
+
+.skill-approval__capability-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skill-approval__capability-head strong {
+  color: var(--bk-color-text-primary);
+  font-size: 13px;
+}
+
+.skill-approval__risk {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: var(--bk-radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.skill-approval__risk--low {
+  color: rgb(var(--bk-color-success-normal));
+  background: rgb(var(--bk-color-success-light));
+}
+
+.skill-approval__risk--medium {
+  color: rgb(var(--bk-color-warning-normal));
+  background: rgb(var(--bk-color-warning-light));
+}
+
+.skill-approval__risk--high {
+  color: rgb(var(--bk-color-error-normal));
+  background: rgb(var(--bk-color-error-light));
+}
+
+.skill-approval__capability p {
+  margin-top: 5px;
+  color: var(--bk-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.skill-approval__capability code {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 7px;
+  overflow: hidden;
+  color: var(--bk-color-text-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 建环境失败的原始报错。缺什么的清单只说得出「盘上没有」,这块才说得出「为什么没建成」,
+   所以摆在清单前面。报错可能很长(daemon 截的是尾部 4000 字符),限高滚动。 */
+.skill-preflight__failure {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  background: var(--bk-color-background-plate);
+}
+
+.skill-preflight__failure strong {
+  color: var(--bk-color-text-primary);
+  font-size: 13px;
+}
+
+.skill-preflight__failure-detail {
+  max-height: 168px;
+  margin: 7px 0 0;
+  overflow: auto;
+  color: var(--bk-color-text-secondary);
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.skill-preflight__check code + code {
+  margin-top: 3px;
+}
+
+.skill-preparing__body {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px 24px;
+}
+
+/* 建环境是纯等待,用通用转圈即可——双眼动画那档留给页面级加载。
+   通用 .loading-spinner 是次要文字灰,这里要主文字黑(暗色自动翻转)。 */
+.skill-preparing__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--bk-color-text-primary);
+}
+
+.skill-preparing__loading .loading-spinner {
+  color: inherit;
+}
+
+.skill-preparing__loading .icon-spin {
+  stroke-width: 2;
+}
+
+.skill-preparing__status {
+  font: 400 14px/24px var(--sans);
+}
+
+.skill-preparing__packages {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--bk-color-text-tertiary);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-approval__domains {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  background: var(--bk-color-background-plate);
+}
+
+.skill-approval__domains legend {
+  padding: 0 4px;
+  color: var(--bk-color-text-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.skill-approval__domains > p {
+  margin: 0;
+  color: var(--bk-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.skill-approval__domain-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+
+.skill-approval__domain-list label {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+}
+
+.skill-approval__domain-list code {
+  overflow: hidden;
+  color: var(--bk-color-text-secondary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-approval__meta {
+  display: grid;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  grid-template-columns: minmax(124px, auto) 1fr;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-background-group);
+  color: var(--bk-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.skill-approval__meta strong {
+  color: var(--bk-color-text-primary);
+}
+
+.skill-approval__meta--warning strong {
+  color: rgb(var(--bk-color-warning-normal));
+}
+
+.skill-approval__notice {
+  color: var(--bk-color-text-tertiary);
+  font-size: 11px;
+  line-height: 17px;
+}
+
+
+.skill-approval__footer {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--bk-color-line-light);
+  background: var(--bk-color-background-middle);
+}
+
+@media (max-width: 560px) {
+  .skill-approval__meta {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+
+  .skill-approval__domain-list {
+    grid-template-columns: 1fr;
+  }
+}
+.skill-support__section-label {
+  margin-top: 6px;
+}
+
+.skill-support__section-label strong {
+  font-size: 12px;
+  color: var(--bk-color-text-secondary);
+}
+
+.skill-support__honest {
+  font-weight: 500;
+}
+
+/* ── MCP 写操作工具确认卡(复用 skill-approval 外壳,2026-07-20) ────── */
+.mcp-tool-approval__tool {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mcp-tool-approval__tool-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mcp-tool-approval__tool-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bk-color-text-primary);
+  background: var(--bk-color-background-base);
+  border: 0.6px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-control-xs);
+  corner-shape: var(--bk-corner-control-xs);
+  padding: 2px 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mcp-tool-approval__tool-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bk-color-text-secondary);
+}
+.mcp-tool-approval__args {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+.mcp-tool-approval__args strong {
+  font-size: 12px;
+  color: var(--bk-color-text-secondary);
+}
+.mcp-tool-approval__args pre {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 0.6px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-background-base);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bk-color-text-primary);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.mcp-tool-approval__footer {
+  justify-content: space-between;
+}
+.mcp-tool-approval__allow-group {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── 对话里添加 MCP 服务器的确认卡(复用 skill-approval 外壳 +
+   mcp-tool-approval 的名称行/代码块,2026-08-27) ───────────────── */
+.mcp-server-install__endpoint {
+  margin: 0;
+  padding: 10px 12px;
+  border: 0.6px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-background-base);
+  color: var(--bk-color-text-primary);
+  font-size: 12px;
+  line-height: 18px;
+  word-break: break-all;
+}

@@ -1,0 +1,66 @@
+/* bk-textfield — 通用文本输入件(组件 BkTextField.tsx 只包单行 input)。
+   尺寸分 md(32px,默认) / lg(40px,与全局 lg 档同高,2026-10-06 由 36 并入),多行 <textarea> 叠 --multiline;
+   常规态无外描边、底色走控件填充(页面上白、白卡/弹窗里浅灰,旋钮 --bk-control-fill,
+   2026-09-25 去边框感),焦点态只保留通用中性描边。
+   字重默认 500,标题型字段用 --strong(600)让查看态与编辑态字重一致。 */
+.bk-textfield {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+  color: var(--bk-color-text-primary);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.bk-textfield--md {
+  height: 32px;
+  padding: 3px 7px 3px 11px;
+}
+.bk-textfield--lg {
+  height: 40px;
+  border-radius: var(--bk-round-control-lg);
+  corner-shape: var(--bk-corner-control-lg);
+  font-size: 14px;
+  line-height: 24px;
+  padding: 7px 11px;
+}
+/* 标题行内编辑：沿用 lg 高度，显示与编辑两态使用同一 display 字号。 */
+.bk-textfield--display {
+  height: 40px;
+  padding: 5px 11px;
+  font-size: var(--bk-type-display-size);
+  line-height: var(--bk-type-display-line);
+  text-align: center;
+}
+/* 多行档:同一套描边 / 圆角 / 底色 / 焦点态,给 <textarea> 用。高度交给 rows
+   与用户拖拽,内距对齐 --md。 */
+.bk-textfield--multiline {
+  height: auto;
+  padding: 7px 11px;
+  resize: vertical;
+}
+/* 卡片圆角档:输入框夹在一列 16 圆角的卡片之间时用,圆角跟卡片走(2026-11-12,研发指挥中心抽屉)。 */
+.bk-textfield--card {
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner); /* 夹在卡片列表里,跟卡片同档 */
+}
+.bk-textfield--strong {
+  font-weight: 600;
+}
+.bk-textfield::placeholder {
+  color: var(--bk-color-text-tertiary);
+}
+.bk-textfield:focus {
+  outline: none;
+  border-color: var(--bk-color-line-focus);
+  box-shadow: none;
+}
+.bk-textfield:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

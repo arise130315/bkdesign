@@ -1,0 +1,41 @@
+/* ============================================================
+   .bk-section-head — 分区标题行(2026-08-27 批8 收编)
+   ------------------------------------------------------------
+   形状:左「标题 + 说明」/ 右「动作区」,一行摆开、两端对齐。
+   收编前同一形状有 5 套各写各的类(设置域 .section-head、记忆小节头、
+   插件详情小节头、自动化页区块头、设计风格项目段头)。
+
+   本件只管这一层**布局**;标题与说明的排版、以及本行的外边距,
+   由各场景自己写 —— 五家的字号本来就不同档(设置 13/600、
+   自动化页 15/700、插件详情 uppercase 眉题),强并会砸掉现有观感。
+
+   两个旋钮走自定义属性(沿用 --bk-menu-shift 的惯例),
+   业务 CSS 设变量即可,**不要**直接覆写 align-items / gap 本身。
+   ============================================================ */
+
+.bk-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: var(--bk-section-head-align, flex-start);
+  gap: var(--bk-section-head-gap, 12px);
+}
+
+/* 左侧文案块:自己收窄,别把右侧动作挤没 */
+.bk-section-head > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 右侧动作(单个按钮或 __actions 组):单行不折、不被压缩。
+   否则标题+说明占满时按钮会被拆成「Reload from / daemon」这种碎行。 */
+.bk-section-head > button,
+.bk-section-head__actions > button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bk-section-head__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

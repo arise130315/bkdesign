@@ -1,0 +1,57 @@
+/* 分裂按钮 .bk-split-button(组件 BkSplitButton.tsx,2026-11-13 研发指挥中心「交给值班长」引入)
+   左:主动作;右:箭头打开 .bk-menu 换选项。两半都是 .bk-button(变体、尺寸档照旧,同名同高),
+   不给主动作时是「整颗按钮当菜单开关」(__main--menu,文案 + 箭头、四角都圆)。
+   外圆角由 --bk-split-button-radius 统一给(默认同 .bk-button 的圆角胶囊 --bk-radius-pill;场景可改),
+   内侧两角归零;中间 1px 缝隙露出所在面的底色当分隔。主按钮内可放头像 + 文案(间距 8 档)。 */
+
+.bk-split-button {
+  --bk-split-button-radius: var(--bk-radius-pill);
+  --bk-split-button-corner: round;
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+  flex: none;
+}
+
+.bk-split-button__main {
+  gap: var(--bk-space-8);
+  border-radius: var(--bk-split-button-radius) 0 0 var(--bk-split-button-radius);
+  corner-shape: var(--bk-split-button-corner);
+}
+
+/* 整颗按钮当菜单开关(不给主动作时):四角都圆,箭头跟在文案后 */
+.bk-split-button__main--menu {
+  border-radius: var(--bk-split-button-radius);
+  corner-shape: var(--bk-split-button-corner);
+}
+
+.bk-split-button__toggle {
+  min-width: 0;
+  padding: 0 var(--bk-space-8);
+  border-radius: 0 var(--bk-split-button-radius) var(--bk-split-button-radius) 0;
+  corner-shape: var(--bk-split-button-corner);
+}
+
+/* 主动作置灰时箭头也呈置灰底(两半一个整体,不出现半灰半黑),但仍能点开菜单;悬停 / 展开回到正常色,提示它可以点 */
+.bk-split-button__main.bk-button--primary:disabled + .bk-split-button__toggle:not(:hover):not(.is-active) {
+  background: rgba(var(--bk-color-public-normal), 0.4);
+}
+
+.bk-split-button__menu {
+  position: absolute;
+  right: 0;
+  z-index: 40;
+  min-width: max(100%, 240px);
+  max-width: 320px;
+}
+
+.bk-split-button__menu[data-placement='down'] {
+  top: calc(100% + 6px);
+  bottom: auto;
+}
+
+.bk-split-button__menu[data-placement='up'] {
+  top: auto;
+  bottom: calc(100% + 6px);
+}

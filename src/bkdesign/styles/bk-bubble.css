@@ -1,0 +1,51 @@
+/* ============================================================
+   .bk-bubble —— 对话消息气泡(自研 bk-* 通用件,纯 CSS)
+   ------------------------------------------------------------
+   收编聊天区里三类用户消息气泡的统一视觉语法:
+     · 基类 .bk-bubble           标准用户消息气泡(20px 平滑圆角,12×16 内距)
+     · .bk-bubble--compact       运行中追加 / 行内插话气泡(16px 平滑圆角,紧凑字号)
+     · .bk-bubble--status        带右下小角的状态气泡卡片(如语音 / 附件状态)
+   玻璃质感开启时由 bk-glass.css 叠加轻玻璃边缘与顶边细高光(零模糊开销);
+   关闭时回归原生的中性淡灰平面气泡。
+   ============================================================ */
+
+.bk-bubble {
+  box-sizing: border-box;
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--bk-space-12) var(--bk-space-16);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-state-hover);
+  box-shadow: var(--bk-shadow-xs);
+  color: var(--bk-color-text-primary);
+  font-size: var(--bk-type-title-size);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bk-bubble--compact {
+  padding: var(--bk-space-8) var(--bk-space-12);
+  border-radius: var(--bk-round-surface-md);
+  corner-shape: var(--bk-corner);
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+}
+
+.bk-bubble--status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-10);
+  padding: var(--bk-space-8) var(--bk-space-12);
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius:
+    var(--bk-round-surface-md)
+    var(--bk-round-surface-md)
+    calc(var(--bk-radius-6) * var(--bk-smooth))
+    var(--bk-round-surface-md);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-base);
+  box-shadow: var(--bk-shadow-xs);
+  text-align: start;
+}

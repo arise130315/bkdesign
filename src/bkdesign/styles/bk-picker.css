@@ -1,0 +1,52 @@
+/* ============================================================
+   .bk-picker —— 搜索选择器内容类族(2026-08-27 批2 立)
+   ------------------------------------------------------------
+   「搜索框 + 分组 + 选项行 + 空态」的选择面板内容结构。**只管内容,
+   不管壳**:浮层壳随宿主(bk-menu 下拉 / portal 浮层 / 命令面板均可)。
+
+   最大化复用既有官方件,自己只补缺的三样:
+     行     = .bk-menu__item + .bk-menu__text(双行:标题 + 副题)
+     分组   = .bk-menu__section
+     空态   = .bk-menu__empty
+     搜索框 = __search 行内放 BkTextField(或原生 input 叠 bk-textfield 类)
+     本文件 = 容器 / 搜索行 / 滚动列表 / 「当前」角标 / 色板组
+   ============================================================ */
+
+.bk-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-6);
+  min-width: 0;
+}
+
+/* 搜索行:面板顶部,输入件本体走 bk-textfield */
+.bk-picker__search {
+  flex: 0 0 auto;
+  display: flex;
+}
+.bk-picker__search > input,
+.bk-picker__search > .bk-textfield {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 滚动列表:接通用滚动条,行间 2px */
+.bk-picker__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+}
+
+/* 「当前」角标:行尾的轻量标记(选中态另有 __check 打勾,两者按场景取一) */
+
+/* 色板组:行尾一排 12px 圆点(设计系统选择器) */
+.bk-picker__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid var(--bk-color-line-light);
+}

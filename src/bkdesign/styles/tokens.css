@@ -1,0 +1,217 @@
+/* ============================================================
+   Open Design — neutral product workspace
+   ============================================================ */
+:root {
+  /* Surface palette — neutral app chrome that does not bias generated artifacts.
+     Keep warm/brand colors out of preview backgrounds; generated product UI
+     must choose its own palette through the active skill/design brief. */
+  --bg: #faf9f7;
+  --bg-app: #faf9f7;
+  --bg-panel: #ffffff;
+  --bg-subtle: #eef1f5;
+  --bg-muted: #e4e8ef;
+  --bg-elevated: #ffffff;
+  --border: #e1e5eb;
+  --border-strong: #c9d0da;
+  --border-soft: #edf0f4;
+
+  --text: #1a1916;
+  --text-strong: #0d0c0a;
+  --text-muted: #74716b;
+  --text-soft: #989590;
+  --text-faint: #b3b0a8;
+
+  /* Accent — Open Design action color for app chrome only. */
+  --accent: #c96442;
+  --accent-strong: #b45a3b;
+  --accent-soft: #f5d8cb;
+  --accent-tint: #fbeee5;
+  --accent-hover: #b45a3b;
+
+  /* Semantic accent tints used by tool / status pills. */
+  --green: #1f7a3a;
+  --green-bg: #e8f7ee;
+  --green-border: #c6ead2;
+  --blue: #2348b8;
+  --blue-bg: #e8efff;
+  --blue-border: #c8d6ff;
+  --purple: #6c3aa6;
+  --purple-bg: #f3ecf9;
+  --purple-border: #e4d4f1;
+  --red: #9c2a25;
+  --red-bg: #fdecea;
+  --red-border: #f5c6c2;
+  --amber: #b26200;
+  --amber-bg: #fff3e0;
+
+  --bk-shadow-xs: 0 1px 0 rgba(28, 27, 26, 0.04);
+  --bk-shadow-sm: 0 0 2px #1c1b1a0d, 0 0 6px rgb(13 13 13 / 14%);
+  --bk-shadow-md: 0 6px 24px rgba(28, 27, 26, 0.07), 0 2px 6px rgba(28, 27, 26, 0.04);
+  --bk-shadow-lg: 0 24px 60px rgba(28, 27, 26, 0.16), 0 8px 16px rgba(28, 27, 26, 0.07);
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* "Active option" indicator color, intentionally separate from --accent
+     (brand orange used by primary CTAs like Create / Save). Use --selected
+     for "this option is the one currently picked" affordances — selected
+     fidelity card, focused input ring, active filter pill — so a primary
+     CTA and a selected state can coexist on the same screen without
+     competing. --selected-soft is the 16% tint for outer rings / fills. */
+  --selected: #2563eb;
+  --selected-soft: rgba(37, 99, 235, 0.16);
+
+  /* Blink: 全产品统一用系统默认字体(Mac 上为苹方 PingFang)。原衬线标题(--serif)也改走系统字体。 */
+  --sans: -apple-system, BlinkMacSystemFont, system-ui, 'PingFang SC', 'PingFang TC', 'Microsoft YaHei', 'Noto Sans SC', 'Hiragino Sans GB', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --serif: var(--sans);
+  --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Dark theme variables — shared between explicit [data-theme="dark"] and the
+   OS-level prefers-color-scheme media query (system mode = no data-theme attr). */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1917;
+  --bg-app: #1a1917;
+  --bg-panel: #222120;
+  --bg-subtle: #272523;
+  --bg-muted: #2e2c29;
+  --bg-elevated: #2a2825;
+  --border: #333128;
+  --border-strong: #46433c;
+  --border-soft: #2a2825;
+
+  --text: #e8e4dc;
+  --text-strong: #f2ede4;
+  --text-muted: #9a9690;
+  --text-soft: #6e6b65;
+  --text-faint: #4e4b46;
+
+  --accent: #d97a56;
+  --accent-strong: #e8896a;
+  --accent-soft: #3d2318;
+  --accent-tint: #2e1a12;
+  --accent-hover: #e8896a;
+
+  --green: #4caf72;
+  --green-bg: #0f2a18;
+  --green-border: #1a4028;
+  --blue: #6b8fe8;
+  --blue-bg: #0f1a38;
+  --blue-border: #1a2c58;
+  --purple: #a87dd4;
+  --purple-bg: #1e1030;
+  --purple-border: #321a50;
+  --red: #e06b65;
+  --red-bg: #2a0e0c;
+  --red-border: #451714;
+  --amber: #e09a40;
+  --amber-bg: #2a1a04;
+
+  --bk-shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.2);
+  --bk-shadow-sm: 0 0 2px #1c1b1a0d, 0 0 6px rgb(13 13 13 / 14%);
+  --bk-shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+  --bk-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* System mode: follow OS preference when no explicit data-theme is set. */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    color-scheme: dark;
+    --bg: #1a1917;
+    --bg-app: #1a1917;
+    --bg-panel: #222120;
+    --bg-subtle: #272523;
+    --bg-muted: #2e2c29;
+    --bg-elevated: #2a2825;
+    --border: #333128;
+    --border-strong: #46433c;
+    --border-soft: #2a2825;
+
+    --text: #e8e4dc;
+    --text-strong: #f2ede4;
+    --text-muted: #9a9690;
+    --text-soft: #6e6b65;
+    --text-faint: #4e4b46;
+
+    --accent: #d97a56;
+    --accent-strong: #e8896a;
+    --accent-soft: #3d2318;
+    --accent-tint: #2e1a12;
+    --accent-hover: #e8896a;
+
+    --green: #4caf72;
+    --green-bg: #0f2a18;
+    --green-border: #1a4028;
+    --blue: #6b8fe8;
+    --blue-bg: #0f1a38;
+    --blue-border: #1a2c58;
+    --purple: #a87dd4;
+    --purple-bg: #1e1030;
+    --purple-border: #321a50;
+    --red: #e06b65;
+    --red-bg: #2a0e0c;
+    --red-border: #451714;
+    --amber: #e09a40;
+    --amber-bg: #2a1a04;
+
+    --bk-shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.2);
+    --bk-shadow-sm: 0 0 2px #1c1b1a0d, 0 0 6px rgb(13 13 13 / 14%);
+    --bk-shadow-md: 0 6px 24px rgba(0, 0, 0, 0.4), 0 2px 6px rgba(0, 0, 0, 0.25);
+    --bk-shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6), 0 8px 16px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* ============================================================
+   雅致模式(elegant)—— 遗留令牌暖化 + 衬线字体
+   雅致 = data-theme="light" + data-appearance="elegant"(见
+   blink-color-tokens.css 顶部说明)。这里把仍在使用的遗留 --bg/--text/
+   --border 家族暖化以与 bk-color 暖白色板协调,并把 --sans/--serif 切到
+   衬线栈(英文 Newsreader 变量字体 / 中文系统宋体);等宽 --mono 不变,
+   强调色/语义色沿用浅色(不覆写)。
+   ============================================================ */
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-weight: 400 700; /* 变量字体:一档覆盖常规~粗体 */
+  font-display: swap;
+  src: url("/newsreader.woff2") format("woff2");
+}
+
+html[data-appearance="elegant"] {
+  /* 背景/面板 → 暖白纸感 */
+  --bg: #f4efe6;
+  --bg-app: #f4efe6;
+  --bg-panel: #fcfaf5;
+  --bg-subtle: #efe9dd;
+  --bg-muted: #e7dfd0;
+  --bg-elevated: #fcfaf5;
+  --border: #e4dccd;
+  --border-strong: #d0c5b0;
+  --border-soft: #efe8db;
+
+  /* 文字 → 暖褐黑(对比度对齐浅色) */
+  --text: #1a1610;
+  --text-strong: #0d0b07;
+  --text-muted: #6b6250;
+  --text-soft: #948b78;
+  --text-faint: #b3a992;
+
+  /* 字体:正文与标题走衬线,等宽保持不变 */
+  --sans: 'Newsreader', 'Songti SC', STSong, SimSun, 'Noto Serif SC', serif;
+  --serif: var(--sans);
+}
+
+/* viewer/library.css 的「CJK 舒适通道」会在 :lang(zh/ja/ko) 上把 --sans 重定义为
+   系统栈(优先级 0,1,0,高于挂在 html 上的 --sans),使中文正文被打回系统字体。
+   雅致要让中文也走宋体,必须以更高优先级、覆盖同样的 CJK 元素范围重指 --sans。
+   Latin 字形取 Newsreader,CJK 字形自动回退到 Songti/宋体。 */
+html[data-appearance="elegant"] :lang(zh),
+html[data-appearance="elegant"] :lang(zh-CN),
+html[data-appearance="elegant"] :lang(zh-TW),
+html[data-appearance="elegant"] :lang(ja),
+html[data-appearance="elegant"] :lang(ko) {
+  --sans: 'Newsreader', 'Songti SC', STSong, SimSun, 'Noto Serif SC', serif;
+}

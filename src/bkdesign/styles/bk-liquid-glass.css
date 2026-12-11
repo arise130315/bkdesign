@@ -1,0 +1,1753 @@
+/* ============================================================
+   bk-liquid-glass.css —— Blink Liquid Glass 组件族与引擎运行时统一样式
+   100% 复刻 bilalgursen/liquid-glass 光学与交互规范，
+   颜色全走 --bk-color-* 语义令牌，圆角走 --bk-round-* + corner-shape，
+   零第三方组件库、零 Tailwind 调色板、零私有前缀模糊、零感叹号强覆写。
+   ============================================================ */
+
+/* —— Liquid Glass 引擎运行时基础规则(React 18 静态打包版，替代 React 19 <style precedence>) —— */
+:where([data-glass-tempo="quick"]) {
+  --glass-swap-time: 0.25s;
+  --glass-swap-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --glass-letter-time: 0.25s;
+  --glass-letter-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+:where([data-glass-host]) {
+  position: relative;
+  isolation: isolate;
+}
+[data-glass-host],
+[data-glass-anchor] {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-glass-canvas] {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  box-sizing: content-box;
+}
+[data-glass-ready] [data-glass-fallback] {
+  visibility: hidden;
+}
+[data-glass-ready] [data-glass-fallback] [data-glass-marquee] {
+  animation: none;
+}
+
+@keyframes glass-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+[data-glass-marquee] {
+  animation: glass-marquee var(--glass-marquee-duration, 5s) linear infinite;
+}
+@keyframes glass-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(4px);
+  }
+}
+[data-glass-in] {
+  animation: glass-in var(--glass-swap-time, 0.38s) var(--glass-swap-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+@keyframes glass-letter {
+  from {
+    opacity: 0;
+    filter: blur(10px) brightness(0);
+  }
+}
+[data-glass-letter] {
+  animation: glass-letter var(--glass-letter-time, 0.4s) var(--glass-letter-ease, ease-out) both;
+  animation-delay: calc(var(--glass-c, 0) * 0.01s);
+}
+@keyframes glass-draw {
+  from {
+    stroke-dashoffset: 25;
+  }
+}
+[data-glass-draw] {
+  stroke-dasharray: 25;
+  animation: glass-draw 0.42s cubic-bezier(0.65, 0, 0.35, 1) 0.12s both;
+}
+@keyframes glass-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+[data-glass-spin] {
+  animation: glass-spin 0.8s linear infinite;
+}
+@keyframes glass-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glass-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* —— GlassPopup 引擎运行时样式 —— */
+@property --glass-ride-x { syntax: '*'; inherits: false; }
+@property --glass-ride-y { syntax: '*'; inherits: false; }
+@property --glass-zoom { syntax: '*'; inherits: false; }
+@property --glass-clip { syntax: '*'; inherits: false; }
+@property --glass-soft { syntax: '*'; inherits: false; }
+@property --glass-list-lit { syntax: '*'; inherits: false; }
+
+[data-glass-popup] {
+  isolation: isolate;
+  overflow: visible;
+  background: transparent;
+}
+html:not([data-bk-glass="off"]) :is(.bk-menu, .bk-glass-popup-panel)[data-glass-popup]:not([data-glass-off]) {
+  overflow: visible;
+  max-height: none;
+  animation: none;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+/* 浮层叠在沙箱 iframe（预览画布）上方时，由合成器原生 backdrop-filter 实时模糊 iframe 画面，
+   与 WebGL2 半透明玻璃内腔 + 月牙高光 + 360° 渐变描边协同合成真毛玻璃。
+   Popup 弹层解除 isolation: isolate（仅靠自身定位 + z-index 形成堆叠上下文，不建 Backdrop Root），
+   由跟随实时液态 blob 几何的 [data-glass-live-blur] 从第 1 帧起持续透底，
+   彻底消除展开中纯白、展开后骤变毛玻璃的割裂感。 */
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-live-backdrop] {
+  backdrop-filter: blur(18px);
+}
+html:not([data-bk-glass="off"]) [data-glass-popup][data-glass-live-backdrop]:not([data-glass-off]) {
+  isolation: auto;
+}
+[data-glass-live-blur] {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  corner-shape: round;
+  pointer-events: none;
+  opacity: 0;
+  background: transparent;
+}
+html:not([data-bk-glass="off"]) [data-glass-popup][data-glass-live-backdrop]:not([data-glass-off]) > [data-glass-live-blur] {
+  backdrop-filter: blur(18px);
+}
+.bk-glass-popup-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-4);
+  max-height: var(--bk-adaptive-menu-max-height, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.bk-glass-popup-trigger-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  min-width: 0;
+}
+/* 传送门化的液态玻璃弹层统一由 useBkGlassPortalPosition 管 fixed 坐标，内层滚动外层不裁切颈部；
+   给通用 .bk-menu 兜底 136px 最小宽度（零特异度 :where，业务场景如 .main-chat-more__menu 可按需放宽），
+   避免单项短文案菜单塌缩成胶囊状气泡。 */
+:where(.bk-menu.bk-glass-portal-menu) {
+  min-width: 136px;
+}
+.bk-glass-portal-menu {
+  max-height: none;
+}
+.bk-glass-portal-menu > .bk-glass-popup-list {
+  max-height: min(320px, calc(100vh - 32px));
+  overflow-y: auto;
+}
+.design-card-menu-anchor.is-open .design-card-more {
+  opacity: 1;
+}
+[data-glass-popup][data-glass-off] {
+  background: var(--bk-color-background-middle);
+  border: 1px solid var(--bk-color-line-regular);
+  backdrop-filter: blur(12px);
+}
+[data-glass-popup]:not([data-glass-off]) :is([role="listbox"], [role="menu"], [data-glass-list]) {
+  opacity: var(--glass-out, 0);
+  translate: var(--glass-ride-x, 0px) var(--glass-ride-y, 0px);
+  scale: var(--glass-zoom, 1);
+  clip-path: var(--glass-clip, none);
+  filter: var(--glass-list-lit, ) var(--glass-soft, );
+}
+[data-glass-popup]:not([data-glass-off]) :is([role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [data-glass-item]) {
+  --glass-in: clamp(0, calc((var(--glass-items, 0) - var(--glass-i, 0) * var(--glass-gap, 0.08)) / var(--glass-fade, 0.25)), 1);
+  opacity: calc(var(--glass-base, 1) * var(--glass-in));
+  translate: 0 calc((1 - var(--glass-in)) * 6px);
+}
+[data-glass-popup] :is([role="option"], [role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"], [data-glass-item])[data-disabled] {
+  --glass-base: 0.4;
+}
+[data-glass-popup][data-glass-arriving] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+  overflow: hidden;
+}
+[data-glass-popup][data-glass-off] :is([role="listbox"], [role="menu"], [data-glass-list]) {
+  transition: opacity 160ms ease;
+}
+[data-glass-anchor] > :not(canvas) {
+  translate: 0 var(--glass-sway-y, 0px);
+  scale: var(--glass-sway-sx, 1) var(--glass-sway-sy, 1);
+  filter: var(--glass-lit, none);
+}
+[data-glass-anchor][data-glass-morphing] > :not(canvas) {
+  filter: var(--glass-lit, ) blur(var(--glass-label-blur, 0px)) opacity(var(--glass-label, 1));
+}
+[data-glass-hold] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 1;
+  pointer-events: none;
+}
+[data-glass-card-shadow] {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  corner-shape: round;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: var(--bk-shadow-lg);
+}
+[data-glass-popup][data-glass-off] > [data-glass-card-shadow] {
+  opacity: 1;
+}
+[data-glass-anchor][data-glass-label="in"] :is([data-glass-char], svg) {
+  animation: glass-char var(--glass-letter-time, 0.25s) var(--glass-letter-ease, ease-out) both;
+  animation-delay: calc(var(--glass-at, 0s) + var(--glass-c, 0) * 0.01s);
+}
+[data-glass-anchor][data-glass-morphing] :is([data-glass-char], svg) {
+  opacity: 0;
+}
+@keyframes glass-char {
+  from {
+    opacity: 0;
+    filter: blur(8px) brightness(0);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+  }
+}
+@keyframes glass-char-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes glass-hold {
+  to {
+    opacity: 0;
+  }
+}
+[data-glass-popup]:not([data-glass-off])[data-ending-style] > [data-glass-hold] {
+  animation: glass-hold 60s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-glass-marquee],
+  [data-glass-draw] {
+    animation: none;
+  }
+  [data-glass-in],
+  [data-glass-letter] {
+    animation: glass-fade 0.15s ease-out both;
+  }
+  [data-glass-spin] {
+    animation: glass-breathe 1.6s ease-in-out infinite;
+  }
+  [data-glass-anchor]:not([data-glass-label="in"]) :is([data-glass-char], svg) {
+    opacity: 1;
+    animation: none;
+  }
+  [data-glass-anchor][data-glass-label="in"] :is([data-glass-char], svg) {
+    animation: glass-char-fade 0.15s ease-out both;
+  }
+  [data-glass-popup]:not([data-glass-off])[data-ending-style] > [data-glass-hold] {
+    animation: none;
+  }
+}
+
+/* —— GlassReveal / GlassPopup 辅助类 —— */
+.bk-glass-reveal-timing {
+  transition-duration: 320ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.6, 1);
+}
+.bk-glass-reveal {
+  display: inline-flex;
+  align-items: center;
+}
+.bk-glass-reveal__clip {
+  display: block;
+  overflow: hidden;
+  interpolate-size: numeric-only;
+  transition-property: width, opacity;
+}
+.bk-glass-reveal__grid {
+  position: relative;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  interpolate-size: numeric-only;
+  transition-property: width;
+}
+.bk-glass-reveal__layer {
+  grid-column-start: 1;
+  grid-row-start: 1;
+  transition-property: opacity;
+}
+.bk-glass-reveal__unseen {
+  width: 0;
+}
+.bk-glass-reveal__text {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+.bk-glass-reveal__text--keep {
+  padding-inline-start: var(--glass-gap, 0.5em);
+}
+.bk-glass-reveal__icon {
+  display: flex;
+  width: max-content;
+  align-items: center;
+  justify-self: start;
+}
+
+.bk-glass-popup--over-center[data-side="bottom"] {
+  transform: translateY(calc(var(--anchor-height, 0px) * -0.5));
+}
+.bk-glass-popup--over-center[data-side="top"] {
+  transform: translateY(calc(var(--anchor-height, 0px) * 0.5));
+}
+.bk-glass-popup--over-edge[data-side="bottom"] {
+  transform: translateY(calc(var(--anchor-height, 0px) * -1));
+}
+.bk-glass-popup--over-edge[data-side="top"] {
+  transform: translateY(var(--anchor-height, 0px));
+}
+
+.bk-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* —— BkGlassButton (Press) —— */
+.bk-glass-btn {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 68%, transparent);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: var(--bk-shadow-xs);
+  backdrop-filter: blur(12px);
+  outline: none;
+  transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.bk-glass-btn--sm {
+  height: 32px;
+  gap: 6px;
+  padding: 0 var(--bk-space-16);
+  font-size: var(--bk-type-compact-size);
+}
+.bk-glass-btn--md {
+  height: 40px;
+  gap: 8px;
+  padding: 0 var(--bk-space-16);
+  font-size: var(--bk-type-body-size);
+}
+.bk-glass-btn--lg {
+  height: 48px;
+  gap: 8px;
+  padding: 0 var(--bk-space-24);
+  font-size: 15px;
+}
+.bk-glass-btn--xl {
+  height: 56px;
+  gap: 10px;
+  padding: 0 var(--bk-space-24);
+  font-size: var(--bk-type-heading-size);
+}
+.bk-glass-btn--tinted {
+  background: rgb(var(--bk-color-public-normal));
+  border-color: transparent;
+  color: var(--bk-color-background-middle);
+  backdrop-filter: none;
+}
+.bk-glass-btn--brand {
+  background: var(--bk-color-brand-normal);
+  border-color: transparent;
+  color: var(--bk-color-text-white);
+  backdrop-filter: none;
+}
+.bk-glass-btn--danger {
+  background: rgb(var(--bk-color-error-normal));
+  border-color: transparent;
+  color: var(--bk-color-text-white);
+  backdrop-filter: none;
+}
+.bk-glass-btn[data-glass-tone="dark"]:not(.bk-glass-btn--tinted):not(.bk-glass-btn--brand):not(.bk-glass-btn--danger) {
+  color: var(--bk-color-text-white);
+}
+.bk-glass-btn[data-glass-tone="light"]:not(.bk-glass-btn--tinted):not(.bk-glass-btn--brand):not(.bk-glass-btn--danger) {
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-btn:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-glass-btn:disabled,
+.bk-glass-btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* —— BkGlassActionButton (Merge) —— */
+.bk-glass-action {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 68%, transparent);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  box-shadow: var(--bk-shadow-xs);
+  backdrop-filter: blur(12px);
+  outline: none;
+}
+.bk-glass-action--tinted {
+  background: rgb(var(--bk-color-public-normal));
+  border-color: transparent;
+  color: var(--bk-color-background-middle);
+  backdrop-filter: none;
+}
+.bk-glass-action--brand {
+  background: var(--bk-color-brand-normal);
+  border-color: transparent;
+  color: var(--bk-color-text-white);
+  backdrop-filter: none;
+}
+.bk-glass-action--sm {
+  height: 32px;
+  padding-inline-start: 16px;
+  font-size: var(--bk-type-compact-size);
+}
+.bk-glass-action--md {
+  height: 40px;
+  padding-inline-start: 20px;
+  font-size: var(--bk-type-body-size);
+}
+.bk-glass-action--lg {
+  height: 48px;
+  padding-inline-start: 24px;
+  font-size: 15px;
+}
+.bk-glass-action:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-glass-action:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-glass-action__label {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  margin: -2px -8px;
+  scale: var(--glass-bend, 1);
+  mask-image:
+    linear-gradient(to right, transparent, var(--bk-color-text-primary) 8px, var(--bk-color-text-primary) calc(100% - 8px), transparent),
+    linear-gradient(to bottom, transparent, var(--bk-color-text-primary) 8px, var(--bk-color-text-primary) calc(100% - 8px), transparent);
+  mask-composite: intersect;
+}
+.bk-glass-action__spacer {
+  display: inline-block;
+  flex: 0 0 auto;
+  transition: width 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-action__drop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--bk-radius-pill);
+  pointer-events: none;
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-action__drop--sm {
+  width: 32px;
+  height: 32px;
+}
+.bk-glass-action__drop--md {
+  width: 40px;
+  height: 40px;
+}
+.bk-glass-action__drop--lg {
+  width: 48px;
+  height: 48px;
+}
+.bk-glass-action__drop-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  scale: var(--glass-bend, 1);
+}
+
+/* —— BkGlassBadge (Flow) —— */
+.bk-glass-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  min-width: 52px;
+  padding: 0 var(--bk-space-10);
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-brand-normal);
+  color: var(--bk-color-text-white);
+  font-size: var(--bk-type-caption-size);
+  font-weight: 600;
+  line-height: 1;
+  user-select: none;
+  isolation: isolate;
+}
+.bk-glass-badge__fallback {
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  max-width: 100%;
+}
+.bk-glass-badge__track {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.bk-glass-badge__dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+/* —— BkGlassCard (Hold) —— */
+.bk-glass-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-surface-xl);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 84%, transparent);
+  color: var(--bk-color-text-primary);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--bk-shadow-md);
+}
+.bk-glass-card[data-glass-tone="dark"] {
+  color: var(--bk-color-text-white);
+}
+.bk-glass-card[data-glass-tone="light"] {
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-card__shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  box-shadow: var(--bk-shadow-lg);
+}
+
+/* —— BkSlider (Slide) —— */
+.bk-slider {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-8);
+  width: 100%;
+}
+.bk-slider__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-8);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+}
+.bk-slider__label {
+  font-weight: 500;
+  color: var(--bk-color-text-primary);
+}
+.bk-slider__value {
+  font-variant-numeric: tabular-nums;
+  color: var(--bk-color-text-secondary);
+}
+.bk-slider__row {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-space-12);
+  color: var(--bk-color-icon-secondary);
+}
+.bk-slider__track-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  border-radius: var(--bk-radius-pill);
+}
+.bk-slider__track-wrap:active {
+  cursor: grabbing;
+}
+.bk-slider__track-wrap:has(:focus-visible) {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 4px;
+}
+.bk-slider__canvas {
+  position: absolute;
+  pointer-events: none;
+  max-width: none;
+}
+.bk-slider__input {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  accent-color: rgb(var(--bk-color-public-normal));
+  cursor: inherit;
+}
+.bk-slider__track-wrap--glass .bk-slider__input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.bk-slider--disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* —— BkGlassSlideToConfirm (Drag) —— */
+.bk-glass-slide {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+  height: 52px;
+  padding: 4px;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-base) 82%, transparent);
+  color: var(--bk-color-text-secondary);
+  user-select: none;
+  touch-action: none;
+  isolation: isolate;
+  box-sizing: border-box;
+}
+.bk-glass-slide__fill {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-brand-normal) 16%, transparent);
+  pointer-events: none;
+  transition: background-color 180ms ease;
+}
+.bk-glass-slide[data-state="success"] .bk-glass-slide__fill {
+  background: color-mix(in srgb, rgb(var(--bk-color-success-normal)) 18%, transparent);
+}
+.bk-glass-slide__label {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  text-align: center;
+  padding-inline: 48px 16px;
+  font-size: var(--bk-type-body-size);
+  font-weight: 500;
+  color: var(--bk-color-text-secondary);
+  pointer-events: none;
+  transition: opacity 150ms ease, color 150ms ease;
+}
+.bk-glass-slide[data-state="success"] .bk-glass-slide__label {
+  padding-inline: 16px;
+  color: rgb(var(--bk-color-success-normal));
+}
+.bk-glass-slide[data-state="error"] .bk-glass-slide__label {
+  color: rgb(var(--bk-color-error-normal));
+}
+.bk-glass-slide__thumb {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-sm);
+  cursor: grab;
+  outline: none;
+}
+.bk-glass-slide__thumb:active {
+  cursor: grabbing;
+}
+.bk-glass-slide__thumb:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+
+/* —— BkGlassButtonGroup (Share) —— */
+.bk-glass-group {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 68%, transparent);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-xs);
+  backdrop-filter: blur(12px);
+  isolation: isolate;
+}
+.bk-glass-group--sm {
+  height: 32px;
+}
+.bk-glass-group--md {
+  height: 40px;
+}
+.bk-glass-group--lg {
+  height: 48px;
+}
+.bk-glass-group--vertical {
+  flex-direction: column;
+  height: auto;
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+}
+.bk-glass-group__item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 var(--bk-space-12);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--bk-type-compact-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 140ms ease, color 140ms ease, padding 320ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+.bk-glass-group__item:hover:not(:disabled) {
+  background: var(--bk-color-state-hover);
+}
+.bk-glass-group__item:active:not(:disabled),
+.bk-glass-group__item[aria-pressed="true"] {
+  background: var(--bk-color-state-pressed);
+}
+.bk-glass-group__item:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: -2px;
+}
+.bk-glass-group__item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-glass-group__sep {
+  width: 1px;
+  height: 18px;
+  background: var(--bk-color-line-regular);
+  flex: 0 0 auto;
+}
+.bk-glass-group--vertical .bk-glass-group__sep {
+  width: calc(100% - 16px);
+  height: 1px;
+}
+.bk-glass-group__text {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--bk-space-12);
+  font-size: var(--bk-type-compact-size);
+  color: var(--bk-color-text-secondary);
+  white-space: nowrap;
+}
+/* 图标按钮共享玻璃胶囊(macOS 顶栏分组):外高 32(R16) − 2px 内边距 = 28(R14) 同心圆钮，
+   无竖分割线，悬停/激活/展开态以同心圆胶囊显形，不嵌套第二层玻璃。 */
+.bk-glass-group:has(.bk-icon-btn) {
+  padding: 0 var(--bk-space-2);
+  gap: var(--bk-space-2);
+}
+.bk-glass-group .bk-icon-btn {
+  position: relative;
+  z-index: 1;
+  color: var(--bk-color-icon-primary);
+  background: transparent;
+  border-color: transparent;
+}
+.bk-glass-group .bk-icon-btn:hover:not(:disabled) {
+  background: var(--bk-color-state-hover);
+}
+.bk-glass-group .bk-icon-btn:active:not(:disabled),
+.bk-glass-group .bk-icon-btn[aria-pressed="true"]:not(:disabled),
+.bk-glass-group .bk-icon-btn[aria-expanded="true"]:not(:disabled),
+.bk-glass-group .bk-icon-btn[aria-expanded="true"]:hover:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+}
+
+/* —— BkGlassInput (Type) & BkGlassSearch (Find) —— */
+.bk-glass-input-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 320px;
+}
+.bk-glass-input {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 74%, transparent);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-xs);
+  backdrop-filter: blur(10px);
+  isolation: isolate;
+  box-sizing: border-box;
+}
+.bk-glass-input--sm {
+  height: 32px;
+  padding-inline-start: 12px;
+  font-size: var(--bk-type-compact-size);
+}
+.bk-glass-input--md {
+  height: 40px;
+  padding-inline-start: 16px;
+  font-size: var(--bk-type-body-size);
+}
+.bk-glass-input--lg {
+  height: 48px;
+  padding-inline-start: 18px;
+  font-size: 15px;
+}
+.bk-glass-input:has(:focus-visible) {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-glass-input__affix {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--bk-color-text-tertiary);
+  user-select: none;
+}
+.bk-glass-input__affix--start {
+  margin-inline-end: 8px;
+}
+.bk-glass-input__affix--end {
+  margin-inline-start: 8px;
+}
+.bk-glass-input__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  padding: 0;
+}
+.bk-glass-input__field::placeholder {
+  color: var(--bk-color-text-tertiary);
+}
+.bk-glass-input__spacer {
+  flex: 0 0 auto;
+  transition: width 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-input__drop {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  background: transparent;
+  color: var(--bk-color-icon-secondary);
+  cursor: pointer;
+  padding: 0;
+  transition: opacity 220ms ease, transform 220ms ease;
+}
+.bk-glass-input__drop:hover {
+  color: var(--bk-color-icon-primary);
+}
+.bk-glass-input__drop--hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.75);
+}
+.bk-glass-input__error {
+  margin-top: var(--bk-space-6);
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--bk-radius-pill);
+  background: rgb(var(--bk-color-error-light));
+  color: rgb(var(--bk-color-error-normal));
+  font-size: var(--bk-type-caption-size);
+  font-weight: 500;
+}
+
+.bk-glass-search {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 380px;
+}
+.bk-glass-search__bud {
+  position: absolute;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  background: transparent;
+  color: var(--bk-color-icon-secondary);
+  cursor: pointer;
+  padding: 0;
+  transform: translateX(var(--glass-drop-x, 0px)) scale(var(--glass-drop-size, 1));
+  opacity: var(--glass-drop-out, 1);
+}
+.bk-glass-search__bud:hover {
+  color: var(--bk-color-icon-primary);
+}
+.bk-glass-search__results {
+  position: relative;
+  margin-top: var(--bk-space-8);
+  padding: var(--bk-space-6);
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 82%, transparent);
+  box-shadow: var(--bk-shadow-md);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  isolation: isolate;
+}
+.bk-glass-search__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-8);
+  padding: var(--bk-space-8) var(--bk-space-10);
+  border: 0;
+  border-radius: var(--bk-round-control-sm);
+  corner-shape: var(--bk-corner-control-sm);
+  background: transparent;
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-compact-size);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.bk-glass-search__item:hover,
+.bk-glass-search__item[data-active="true"] {
+  background: var(--bk-color-state-hover);
+}
+.bk-glass-search__item-meta {
+  font-size: var(--bk-type-caption-size);
+  color: var(--bk-color-text-tertiary);
+}
+
+/* —— BkGlassSelect (Stretch), BkGlassPopover (Unfold), BkGlassMenu (Grow & Open) —— */
+.bk-glass-popup-wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.bk-glass-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-8);
+  min-width: 148px;
+  height: 36px;
+  padding: 0 var(--bk-space-12);
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 72%, transparent);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-compact-size);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  box-shadow: var(--bk-shadow-xs);
+  outline: none;
+}
+.bk-glass-trigger:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-glass-trigger:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-glass-popup-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 260;
+  min-width: 100%;
+  padding: var(--bk-space-6);
+  border: 1px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 84%, transparent);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-lg);
+  box-sizing: border-box;
+}
+.bk-glass-popup-panel--wide {
+  min-width: 240px;
+  padding: var(--bk-space-12);
+}
+.bk-glass-popup-panel--top {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+.bk-glass-popup-panel--end {
+  left: auto;
+  right: 0;
+}
+.bk-glass-popup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bk-glass-popup-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-10);
+  width: 100%;
+  padding: var(--bk-space-8) var(--bk-space-10);
+  border: 0;
+  border-radius: var(--bk-round-control-sm);
+  corner-shape: var(--bk-corner-control-sm);
+  background: transparent;
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-compact-size);
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease;
+}
+.bk-glass-popup-item:hover:not(:disabled),
+.bk-glass-popup-item[data-highlighted="true"] {
+  background: var(--bk-color-state-hover);
+}
+.bk-glass-popup-item[aria-selected="true"],
+.bk-glass-popup-item[aria-checked="true"] {
+  font-weight: 600;
+}
+.bk-glass-popup-item--danger {
+  color: rgb(var(--bk-color-error-normal));
+}
+.bk-glass-popup-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.bk-glass-popup-item__lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+}
+.bk-glass-popup-item__shortcut {
+  font-size: var(--bk-type-caption-size);
+  color: var(--bk-color-text-tertiary);
+}
+.bk-glass-popup-sep {
+  height: 1px;
+  margin: var(--bk-space-4) var(--bk-space-6);
+  background: var(--bk-color-line-light);
+}
+.bk-glass-popup-label {
+  padding: var(--bk-space-4) var(--bk-space-10);
+  font-size: var(--bk-type-caption-size);
+  font-weight: 600;
+  color: var(--bk-color-text-tertiary);
+}
+
+/* —— BkGlassDialog (Rise) —— */
+.bk-glass-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: var(--bk-color-mask-regular);
+  animation: bk-glass-backdrop-in 180ms ease-out both;
+}
+.bk-glass-dialog-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1251;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--bk-space-16);
+}
+.bk-glass-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-16);
+  width: min(448px, calc(100vw - 32px));
+  padding: 23px 22px 16px;
+  border: 1px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-surface-xl);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 80%, transparent);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-lg);
+  isolation: isolate;
+  box-sizing: border-box;
+  animation: bk-glass-dialog-rise 460ms cubic-bezier(0.21, 1.12, 0.36, 1) both;
+}
+.bk-glass-dialog--alert {
+  width: min(320px, calc(100vw - 32px));
+}
+.bk-glass-dialog__title {
+  margin: 0;
+  font-size: var(--bk-type-heading-size);
+  line-height: var(--bk-type-heading-line);
+  font-weight: 600;
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-dialog__desc {
+  margin: 0;
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  color: var(--bk-color-text-secondary);
+}
+.bk-glass-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--bk-space-10);
+  margin-top: var(--bk-space-4);
+}
+.bk-glass-dialog__action {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 var(--bk-space-16);
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  font: inherit;
+  font-size: var(--bk-type-body-size);
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+.bk-glass-dialog__action:active {
+  transform: scale(0.97);
+}
+.bk-glass-dialog__action:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+.bk-glass-dialog__action--quiet {
+  background: var(--bk-color-state-hover);
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-dialog__action--quiet:hover {
+  background: var(--bk-color-state-pressed);
+}
+.bk-glass-dialog__action--solid {
+  background: rgb(var(--bk-color-public-normal));
+  color: var(--bk-color-background-middle);
+}
+.bk-glass-dialog__action--destructive {
+  background: rgb(var(--bk-color-error-light));
+  color: rgb(var(--bk-color-error-normal));
+}
+@keyframes bk-glass-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes bk-glass-dialog-rise {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* —— BkGlassAccordion (Part) —— */
+.bk-glass-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-8);
+  width: 100%;
+}
+.bk-glass-accordion__item {
+  position: relative;
+  border: 1px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 80%, transparent);
+  box-shadow: var(--bk-shadow-sm);
+  isolation: isolate;
+  transition: border-radius 280ms cubic-bezier(0.2, 0.8, 0.2, 1), margin 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-accordion--pills .bk-glass-accordion__item:not([data-open="true"]) {
+  border-radius: var(--bk-radius-pill);
+}
+.bk-glass-accordion--tiles .bk-glass-accordion__item[data-open="true"] {
+  margin: var(--bk-space-6) 0;
+}
+.bk-glass-accordion__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bk-space-12);
+  width: 100%;
+  padding: var(--bk-space-12) var(--bk-space-16);
+  border: 0;
+  background: transparent;
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-body-size);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.bk-glass-accordion__trigger:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: -2px;
+  border-radius: inherit;
+}
+.bk-glass-accordion__chevron {
+  display: inline-flex;
+  color: var(--bk-color-icon-secondary);
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-accordion__item[data-open="true"] .bk-glass-accordion__chevron {
+  transform: rotate(180deg);
+}
+.bk-glass-accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.bk-glass-accordion__item[data-open="true"] .bk-glass-accordion__panel {
+  grid-template-rows: 1fr;
+}
+.bk-glass-accordion__panel-inner {
+  overflow: hidden;
+}
+.bk-glass-accordion__body {
+  padding: 0 var(--bk-space-16) var(--bk-space-12);
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  color: var(--bk-color-text-secondary);
+}
+
+/* —— BkGlassDateReel (Spin) —— */
+.bk-glass-reel {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: var(--bk-space-4);
+  padding: var(--bk-space-10) var(--bk-space-12);
+  border: 1px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 82%, transparent);
+  box-shadow: var(--bk-shadow-md);
+  user-select: none;
+  isolation: isolate;
+}
+.bk-glass-reel__band {
+  position: absolute;
+  left: var(--bk-space-10);
+  right: var(--bk-space-10);
+  top: 50%;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: var(--bk-round-control-sm);
+  corner-shape: var(--bk-corner-control-sm);
+  border: 1px solid var(--bk-color-line-regular);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 52%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+.bk-glass-reel__col {
+  position: relative;
+  z-index: 1;
+  width: 68px;
+  height: 180px;
+  overflow: hidden;
+  cursor: ns-resize;
+  touch-action: none;
+  outline: none;
+  mask-image: linear-gradient(to bottom, transparent, var(--bk-color-text-primary) 26%, var(--bk-color-text-primary) 74%, transparent);
+}
+.bk-glass-reel__col--wide {
+  width: 88px;
+}
+.bk-glass-reel__col:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  border-radius: var(--bk-round-control-sm);
+  corner-shape: var(--bk-corner-control-sm);
+}
+.bk-glass-reel__track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 72px;
+  will-change: transform;
+}
+.bk-glass-reel__cell {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--bk-type-body-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--bk-color-text-tertiary);
+  transition: color 120ms ease, font-weight 120ms ease;
+}
+.bk-glass-reel__cell--active {
+  color: var(--bk-color-text-primary);
+  font-weight: 600;
+}
+
+/* —— BkGlassButtonGroup 嵌套分簇与横向分割线 —— */
+.bk-glass-group-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+  flex-shrink: 0;
+}
+.bk-glass-group-cluster--vertical {
+  flex-direction: column;
+  align-items: stretch;
+}
+.bk-glass-group--tinted {
+  background: var(--bk-color-background-middle);
+}
+.bk-glass-group__sep--h {
+  width: auto;
+  height: 1px;
+  margin: var(--bk-space-2) var(--bk-space-10);
+}
+
+/* —— BkGlassSplitAction (Split / Coalesce — 1 按钮 ↔ 多按钮液态水滴分裂合拢) —— */
+.bk-glass-split {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+  --glass-swap-time: 180ms;
+}
+.bk-glass-split--right {
+  flex-direction: row-reverse;
+}
+.bk-glass-split__anchor {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+}
+.bk-glass-split__buds {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+  transform-origin: right center;
+  will-change: transform, opacity;
+}
+.bk-glass-split--right .bk-glass-split__buds {
+  transform-origin: left center;
+}
+.bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__buds {
+  pointer-events: none;
+}
+
+/* —— BkGlassToaster (Arrive — 完整堆叠 / 展开 / 滑动关闭 / 页面倾入波纹) —— */
+.bk-glass-toaster {
+  position: fixed;
+  z-index: 2147483000;
+  width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+  contain: layout;
+  transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bk-glass-toaster--top-right {
+  top: var(--bk-space-16);
+  right: var(--bk-space-16);
+}
+.bk-glass-toaster--top-center {
+  top: var(--bk-space-16);
+  left: 50%;
+  translate: -50% 0;
+}
+.bk-glass-toaster--bottom-right {
+  bottom: var(--bk-space-16);
+  right: var(--bk-space-16);
+}
+.bk-glass-toaster--bottom-center {
+  bottom: var(--bk-space-16);
+  left: 50%;
+  translate: -50% 0;
+}
+.bk-glass-toast-head {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 44px;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 280ms ease-out, translate 280ms ease-out;
+  z-index: 1;
+}
+.bk-glass-toast-head--bottom {
+  top: auto;
+  bottom: 100%;
+  margin-bottom: var(--bk-space-8);
+}
+.bk-glass-toast-head.is-shown {
+  pointer-events: auto;
+  opacity: 1;
+  translate: 0 0;
+}
+.bk-glass-toast-head__haze {
+  position: absolute;
+  pointer-events: none;
+}
+.bk-glass-toast-head__haze-layer {
+  position: absolute;
+  inset: 0;
+}
+.bk-glass-toast-head__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+  height: 100%;
+  padding: 0 var(--bk-space-6) 0 var(--bk-space-16);
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-toast-head__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--bk-type-title-size);
+  line-height: var(--bk-type-title-line);
+  font-weight: 600;
+}
+.bk-glass-toast-head__btn {
+  padding-inline: var(--bk-space-12);
+}
+.bk-glass-toast {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  pointer-events: auto;
+  border: 1px solid var(--bk-color-line-light);
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: color-mix(in srgb, var(--bk-color-background-middle) 84%, transparent);
+  color: var(--bk-color-text-primary);
+  isolation: isolate;
+  user-select: none;
+  touch-action: pan-y;
+  transform-origin: center top;
+  translate: var(--bk-toast-swipe-x, 0px) var(--bk-toast-y, 0px);
+  scale: var(--bk-toast-scale, 1);
+  transition:
+    translate 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    scale 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    height 450ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+.bk-glass-toaster--bottom-right .bk-glass-toast,
+.bk-glass-toaster--bottom-center .bk-glass-toast {
+  top: auto;
+  bottom: 0;
+  transform-origin: center bottom;
+}
+.bk-glass-toast[data-arriving][data-front] {
+  animation:
+    bk-glass-toast-spring 600ms linear(0, 0.094, 0.303, 0.54, 0.752, 0.914, 1.02, 1.076, 1.094, 1.089, 1.07, 1.048, 1.027, 1.011, 1, 0.993, 0.991, 0.991, 0.993, 0.995, 1) var(--glass-toast-wait, 0ms) both,
+    bk-glass-toast-fade 200ms ease-out var(--glass-toast-wait, 0ms) both;
+}
+.bk-glass-toast[data-swiping] {
+  transition: none;
+}
+.bk-glass-toast[data-ending-style] {
+  opacity: 0;
+  scale: calc(var(--bk-toast-scale, 1) * 1.03);
+  transition: opacity 150ms ease-out, scale 150ms ease-out, translate 300ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.bk-glass-toast[data-ending-style][data-swipe-direction="right"] {
+  translate: 110% var(--bk-toast-y, 0px);
+}
+.bk-glass-toast[data-ending-style][data-swipe-direction="left"] {
+  translate: -110% var(--bk-toast-y, 0px);
+}
+.bk-glass-toast__shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+  box-shadow: var(--bk-shadow-lg);
+}
+.bk-glass-toast__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--bk-space-12);
+  padding: var(--bk-space-12) var(--bk-space-12) var(--bk-space-12) var(--bk-space-16);
+  overflow: hidden;
+  border-radius: inherit;
+  transition: opacity 200ms ease-out, filter 150ms ease-out;
+}
+.bk-glass-toast:not([data-front]):not(.is-expanded) .bk-glass-toast__inner {
+  opacity: 0;
+}
+.bk-glass-toast[data-ending-style] .bk-glass-toast__inner {
+  filter: blur(10px);
+}
+.bk-glass-toast__icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  color: var(--bk-color-icon-primary);
+}
+.bk-glass-toast__icon--success {
+  color: rgb(var(--bk-color-success-normal));
+}
+.bk-glass-toast__icon--error {
+  color: rgb(var(--bk-color-error-normal));
+}
+.bk-glass-toast__icon--warning {
+  color: rgb(var(--bk-color-warning-normal));
+}
+.bk-glass-toast__icon--info {
+  color: var(--bk-color-brand-normal);
+}
+.bk-glass-toast__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+  min-width: 0;
+}
+.bk-glass-toast__title {
+  font-size: var(--bk-type-body-size);
+  line-height: var(--bk-type-body-line);
+  font-weight: 600;
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-toast__desc {
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  color: var(--bk-color-text-secondary);
+}
+.bk-glass-toast__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 var(--bk-space-12);
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  font-size: var(--bk-type-compact-size);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color 140ms ease, scale 140ms ease;
+}
+.bk-glass-toast__action:hover {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.bk-glass-toast__action:active {
+  scale: 0.97;
+}
+.bk-glass-toast__corner-close {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0.5px solid var(--bk-color-line-regular);
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-icon-secondary);
+  box-shadow: var(--bk-shadow-sm);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 150ms ease, scale 150ms ease, color 150ms ease;
+}
+.bk-glass-toast:hover .bk-glass-toast__corner-close,
+.bk-glass-toast:focus-within .bk-glass-toast__corner-close {
+  opacity: 1;
+}
+.bk-glass-toast:not([data-front]):not(.is-expanded) .bk-glass-toast__corner-close,
+.bk-glass-toast[data-ending-style] .bk-glass-toast__corner-close {
+  visibility: hidden;
+}
+.bk-glass-toast__corner-close:hover {
+  color: var(--bk-color-icon-primary);
+}
+.bk-glass-toast__corner-close:active {
+  scale: 0.92;
+}
+@keyframes bk-glass-toast-spring {
+  from {
+    scale: 0.8;
+  }
+  to {
+    scale: var(--bk-toast-scale, 1);
+  }
+}
+@keyframes bk-glass-toast-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* —— 降级开关与减弱动效 —— */
+html[data-bk-glass="off"] .bk-glass-btn:not(.bk-glass-btn--tinted):not(.bk-glass-btn--brand):not(.bk-glass-btn--danger),
+html[data-bk-glass="off"] .bk-glass-action:not(.bk-glass-action--tinted):not(.bk-glass-action--brand),
+html[data-bk-glass="off"] .bk-glass-card,
+html[data-bk-glass="off"] .bk-glass-group,
+html[data-bk-glass="off"] .bk-glass-input,
+html[data-bk-glass="off"] .bk-glass-search__results,
+html[data-bk-glass="off"] .bk-glass-trigger,
+html[data-bk-glass="off"] .bk-glass-popup-panel,
+html[data-bk-glass="off"] .bk-glass-dialog,
+html[data-bk-glass="off"] .bk-glass-accordion__item,
+html[data-bk-glass="off"] .bk-glass-reel,
+html[data-bk-glass="off"] .bk-glass-toast {
+  background: var(--bk-color-background-middle);
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .bk-glass-btn:not(.bk-glass-btn--tinted):not(.bk-glass-btn--brand):not(.bk-glass-btn--danger),
+  .bk-glass-action:not(.bk-glass-action--tinted):not(.bk-glass-action--brand),
+  .bk-glass-card,
+  .bk-glass-group,
+  .bk-glass-input,
+  .bk-glass-search__results,
+  .bk-glass-trigger,
+  .bk-glass-popup-panel,
+  .bk-glass-dialog,
+  .bk-glass-accordion__item,
+  .bk-glass-reel,
+  .bk-glass-toast {
+    background: var(--bk-color-background-middle);
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-glass-reveal-timing,
+  .bk-glass-action__spacer,
+  .bk-glass-action__drop,
+  .bk-glass-input__spacer,
+  .bk-glass-accordion__panel,
+  .bk-glass-accordion__chevron {
+    transition: none;
+  }
+  .bk-glass-dialog,
+  .bk-glass-dialog-backdrop,
+  .bk-glass-toast {
+    animation: none;
+  }
+}

@@ -1,0 +1,107 @@
+/* ============================================================
+   .bk-icon-btn —— 通用图标按钮(自研 bk-* 通用件)
+   规格来源:用户 2026-06-15 设计令牌。颜色全部走 --bk-color-* 令牌,
+   暗色自动翻转;禁硬编码色值、禁 !important。必填 aria-label(组件层强制)。
+
+   变体(配色,互斥):
+     ghost      轻浅:state 底,无描边(次要操作 / 工具栏按钮)——默认变体,不输出修饰类
+     --outline  实底:控件填充底、无外描边(2026-09-25 去边框感前是 line 描边三档;
+                类名保留免改调用方),hover/pressed 走 state 底
+     --hairline 实底圆钮:控件填充底、无外描边 + icon-primary 深图标(输入条上的
+                附件/技能圆钮;2026-08-29 收编首页 .home-hero__attach 的自造配方,
+                两个输入框同款)
+   尺寸(修饰词全局同名同高,2026-08-25 拍板;本组件默认 sm=28):
+     --xs 24(图标 16)· --sm 28(图标 16)· --md 32(图标 16)· --lg 40(图标 18)
+   形状:全尺寸统一收敛为正圆胶囊(--bk-radius-pill,2026-12-11 本人拍板;--pill 保留兼容别名)。
+   置灰 = 各态 normal 配色的 40% 透明。图标水平+垂直居中(图标尺寸由组件按档传入)。
+   ============================================================ */
+
+/* 基类即默认 ghost:state 底三档、无描边 */
+.bk-icon-btn {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-state-normal);
+  color: var(--bk-color-icon-secondary);
+  cursor: pointer;
+  box-shadow: none;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    opacity 120ms ease;
+}
+/* border-color: transparent 是为了盖过全局 button:hover 的灰描边(primitives.css
+   的 `button:hover { border-color: var(--bk-color-line-medium) }`)。基类 border 虽是
+   transparent,但其 :hover 只改背景、不碰 border-color,会让全局规则的灰描边漏出;
+   这里在 hover/active 显式钉死透明,保证 ghost 恒「只有底、无描边」。 */
+.bk-icon-btn:hover:not(:disabled) {
+  background: var(--bk-color-state-hover);
+  border-color: transparent;
+}
+.bk-icon-btn:active:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+  border-color: transparent;
+}
+.bk-icon-btn:focus-visible {
+  outline: none;
+  border-color: var(--bk-color-line-focus);
+  box-shadow: 0 0 0 3px var(--bk-color-state-focus);
+}
+.bk-icon-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+/* 激活态(如编辑模式常驻):用 hover 同款灰底表达「已激活」(传 aria-pressed) */
+.bk-icon-btn[aria-pressed='true'] {
+  background: var(--bk-color-state-hover);
+}
+.bk-icon-btn svg {
+  flex: 0 0 auto;
+}
+
+/* —— 配色:outline / hairline 实底 —— 2026-09-25 去边框感:两档都去掉外描边,
+   改用控件填充底(页面上白、白卡/弹窗/输入条里浅灰,旋钮 --bk-control-fill 见
+   bk-button.css --secondary);hover/pressed 沿用基类 state 底。
+   hairline 另把图标提到 icon-primary(比 ghost/outline 的 icon-secondary 深一档)。 —— */
+.bk-icon-btn--outline,
+.bk-icon-btn--hairline {
+  background: var(--bk-control-fill, var(--bk-color-background-middle));
+}
+.bk-icon-btn--hairline {
+  color: var(--bk-color-icon-primary);
+}
+/* 所有图标入口在面板展开期间保持选中底,鼠标移开或悬停时都与历史入口一致。 */
+.bk-icon-btn[aria-expanded='true']:not(:disabled),
+.bk-icon-btn[aria-expanded='true']:hover:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+}
+
+/* —— 尺寸档(默认 sm=28;圆角统一继承基类 --bk-radius-pill 正圆胶囊)—— */
+.bk-icon-btn--xs {
+  width: 24px;
+  height: 24px;
+}
+.bk-icon-btn--sm {
+  width: 28px;
+  height: 28px;
+}
+.bk-icon-btn--md {
+  width: 32px;
+  height: 32px;
+}
+.bk-icon-btn--lg {
+  width: 40px;
+  height: 40px;
+}
+
+/* —— 药丸(保留向后兼容别名;自 2026-12-11 起 .bk-icon-btn 基类已默认正圆胶囊)—— */
+.bk-icon-btn--pill {
+  border-radius: var(--bk-radius-pill);
+}

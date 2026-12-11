@@ -1,0 +1,1047 @@
+/* ============================================================
+   .bk-glass —— 全局毛玻璃材质体系(自研 bk-* 通用件,纯 CSS)
+   ------------------------------------------------------------
+   美学基准:沿用 Blink 既有 WPS 白玻璃主视觉(纯白顶/底内高光 + gray-2 50%
+   顶部柔晕 + 底部白晕 + 极淡落影 + --hue 浅色彩色玻璃 + --vivid 实色彩色玻璃
+   20% 弱高光),吸收 Solid Glass(deeplethe/solid-glass)的全界面表面分层、统一
+   交互状态逻辑与模糊预算,覆盖 Blink 所有 bk-* 通用件与主要界面元素,受全局开关
+   html[data-bk-glass="off"] 与系统 prefers-reduced-transparency 控制。
+
+   收敛后的三大材质族(共 6 档,全站仅 1 档模糊值 blur(4px)):
+     1. 白玻璃主系(三档:小 / 中 / 大)
+        · 小档 .bk-glass(薄片,零投影、零模糊):
+          列表卡、设置分组卡、提醒卡、面板、代码块、产物文件卡;以及就近归入的
+          静态小件(静态/可移除标签、语义状态标签、内联引用、附件瓦片、聊天气泡、
+          键帽、计数徽标、内嵌子面板 —— 保留宿主语义底色,复用白玻璃细边与顶光)。
+          独立静置薄片确需背板模糊时显式加 .bk-glass--blur。
+        · 中档 .bk-glass--card / .bk-glass--control(卡片与控件,极淡落影 2%、零模糊):
+          封面卡、快捷卡、MCP 命令框、次级/下拉按钮、轮廓/细边图标钮、输入条右侧
+          模型药丸(.home-hero__model-trigger)、首页底部选项胶囊、内联切换胶囊、
+          产物下载钮、分段滑块、开关滑块,以及全站搜索框与输入框(.bk-search /
+          .bk-search-box / .bk-textfield / .stg-input / .stg-textarea / 验证码格 /
+          重命名 / 指令输入等,常规态统一白玻璃中档,聚焦复用 .bk-composer 描边样式);
+          点选行与未选可点标签保留 1px 描边宽与轻内高光。
+        · 大档 .bk-glass--panel(主面板与浮层统一为一档;兼容别名 .bk-glass--popover):
+          60%→80% 竖向渐变底 + 12% 强描边 + padding-box + WPS 六层内高光 + blur(4px),
+          仅按锚定/浮层层级区分外投影(面板/回到最新钮 2% 淡投影,菜单/提示/工具条/
+          浮动胶囊 md,批注/对话历史/命令面板 lg)。弹窗壳 .bk-dialog 沿用同套 12% 边
+          与 lg 投影、保持 94% 近实底免透字且不做双重模糊。
+     2. 彩色玻璃(两档:浅彩 --hue + 实彩 --vivid,零模糊)
+        · .bk-glass--hue(色相斜向渐变 + 减半内高光:页头横幅、错误/警告提醒卡)
+        · .bk-glass--vivid(实色彩色玻璃:0.5px 细边 + 20% 顶部/底部柔光、无厚重落影):
+          统一覆盖实色彩卡(记忆深绿卡、SOUL/IDENTITY/USER 人设档案卡,::after 叠层)
+          与全站所有强调按钮及实色控件(.bk-button--primary/--danger/--warning、
+          发送钮、导出主钮、开启开关、选中药丸与勾选圆;兼容别名 --ink/--ink-vivid)。
+          暗色下中性主色 public 翻为浅白(#EDF2F2)时,高光随浅底自动适配。
+     3. 统一选中态(One State:.bk-glass--state)与下拉展开选中态(零模糊)
+        · 以左侧栏顶部导航激活态为全站菜单唯一基准:悬停(:hover)为安静平面 state-hover,
+          选中/激活(.is-active / .active / :focus-visible)为浅灰玻璃胶囊(state-hover 底
+          + 1px 顶亮缘 + 0.5px 细边 + 极淡落影),按下(:active)加深到 state-pressed 且收平落影;
+        · 全站所有带下拉菜单的按钮展开时([aria-expanded='true'] / .is-open)统一进入
+          清晰的 state-pressed 选中态:白玻璃钮在玻璃底上叠 state-pressed 并收平外落影
+          (保留 0.5px 边与 WPS 六层内高光),轻浅/幽灵钮叠 state-pressed + 玻璃细边顶光,
+          鼠标悬停其上时稳定保持选中态。
+
+   统一交互逻辑(参考 Solid Glass 物理交互 × Blink 白玻璃/彩色玻璃主视觉):
+     · 悬停(Hover):白玻璃交互件在玻璃底上叠 state-hover 保留边与高光;
+       彩色玻璃强调按钮保持语义悬停色并微微提亮 20%→28% 上下内高光;
+       输入/搜索控件边线由 10% 提亮至 12%;菜单项统一平面 state-hover。
+     · 展开 / 按下(Expanded / Active):所有下拉展开按钮与按下交互件统一叠 state-pressed
+       且外落影立即收平(「贴回页面」的物理反馈);彩色玻璃强调按钮内高光略收柔(12%)。
+     · 聚焦(Focus / Focus-visible):输入/搜索控件复用指令框(.bk-composer:focus-within)的
+       0.5px --bk-color-line-medium 描边并保留完整白玻璃中档质感;按钮等控件保留中性焦点环(CRAFT T5)。
+     · 禁用(Disabled):清空玻璃外落影,退回安静状态。
+
+   硬约束:
+     · 只管表面质感,绝不碰几何(圆角/内距/外距/尺寸全归宿主件;仅 --vivid::after 用 inherit)。
+     · 绝不给侧栏加额外分割线或微光。
+   ============================================================ */
+
+/* —— 主题旋钮(材质私有,不作通用令牌) ———————————————————— */
+:root {
+  /* 白玻璃主系旋钮(WPS 2026-11-18 ~ 12-02 历次拍板值) */
+  --bk-glass-edge: rgba(var(--bk-color-black), 0.1); /* 小/中档与彩色玻璃外描边 */
+  --bk-glass-edge-strong: rgba(var(--bk-color-black), 0.12); /* 大档/浮层/悬停输入外描边 */
+  --bk-glass-rim: rgba(var(--bk-color-black), 0.1); /* 左右内细边 */
+  --bk-glass-shine-top: 0 1px 1px 0 rgb(var(--bk-color-white)) inset;
+  --bk-glass-shine-bottom: 0 -1px 1px 0 rgb(var(--bk-color-white)) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.9) inset;
+  --bk-glass-shine-top-subtle: 0 1px 0 0 rgba(var(--bk-color-white), 0.92) inset; /* 小件与输入件 1px 顶光 */
+  --bk-glass-shine-bottom-subtle: 0 -1px 0 0 rgba(var(--bk-color-black), 0.04) inset;
+  --bk-glass-shine-hue-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.5) inset;
+  --bk-glass-shine-hue-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.5) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.45) inset;
+  /* 彩色玻璃实彩档(--vivid:记忆开启态绿卡、人设档案卡与全站强调按钮,2026-12-02 卡 5148d4 定;明暗同值) */
+  --bk-glass-shine-vivid-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.2) inset;
+  --bk-glass-shine-vivid-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.2) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.2) inset;
+  --bk-glass-shine-vivid-top-hover: 0 1px 1px 0 rgba(var(--bk-color-white), 0.28) inset;
+  --bk-glass-shine-vivid-bottom-hover: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.28) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.26) inset;
+  --bk-glass-shine-vivid-top-active: 0 1px 1px 0 rgba(var(--bk-color-white), 0.12) inset;
+  --bk-glass-shine-vivid-bottom-active: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.12) inset, 0 -6px 6px -4px rgba(var(--bk-color-white), 0.12) inset;
+  /* 彩色玻璃中性主色伴生档:浅色 public 为深炭(#1D1E1F),直接复用 --vivid 真源;暗色 public 翻成浅白时随之提亮 */
+  --bk-glass-vivid-public-edge: var(--bk-glass-edge);
+  --bk-glass-vivid-public-top: var(--bk-glass-shine-vivid-top);
+  --bk-glass-vivid-public-bottom: var(--bk-glass-shine-vivid-bottom);
+  --bk-glass-vivid-public-top-hover: var(--bk-glass-shine-vivid-top-hover);
+  --bk-glass-vivid-public-bottom-hover: var(--bk-glass-shine-vivid-bottom-hover);
+  --bk-glass-vivid-public-top-active: var(--bk-glass-shine-vivid-top-active);
+  --bk-glass-vivid-public-bottom-active: var(--bk-glass-shine-vivid-bottom-active);
+  --bk-glass-sheen: rgba(var(--bk-color-gray-2), 0.5); /* 顶部向下晕开 50% */
+  --bk-glass-glow: rgb(var(--bk-color-white)); /* 底部向上晕开 */
+  --bk-glass-soft-drop: 0 8px 15px 0 rgba(var(--bk-color-black), 0.02); /* 中 / 大档极淡投影 */
+
+  /* 全站唯一模糊档(主面板与浮层统一 4px,其余零模糊) */
+  --bk-glass-blur-panel: blur(4px);
+
+  /* 统一选中态旋钮(One State — 与左侧栏顶部菜单激活态统一为 state-hover 浅灰玻璃) */
+  --bk-glass-state-fill: var(--bk-color-state-hover);
+  --bk-glass-state-edge: rgba(var(--bk-color-black), 0.08);
+  --bk-glass-state-rim: rgba(var(--bk-color-white), 0.95);
+  --bk-glass-state-drop: 0 1px 2px rgba(var(--bk-color-black), 0.04);
+}
+
+[data-theme="dark"],
+.dark {
+  --bk-glass-edge: rgba(var(--bk-color-white), 0.1);
+  --bk-glass-edge-strong: rgba(var(--bk-color-white), 0.14);
+  --bk-glass-rim: rgba(var(--bk-color-white), 0.04);
+  --bk-glass-shine-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.08) inset;
+  --bk-glass-shine-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.08) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.06) inset;
+  --bk-glass-shine-top-subtle: 0 1px 0 0 rgba(var(--bk-color-white), 0.08) inset;
+  --bk-glass-shine-bottom-subtle: 0 -1px 0 0 rgba(var(--bk-color-black), 0.28) inset;
+  --bk-glass-shine-hue-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.04) inset;
+  --bk-glass-shine-hue-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.04) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.03) inset;
+  --bk-glass-sheen: rgba(var(--bk-color-black), 0.24);
+  --bk-glass-glow: rgba(var(--bk-color-white), 0.03);
+  --bk-glass-soft-drop: 0 8px 15px 0 rgba(var(--bk-color-black), 0.24);
+
+  --bk-glass-blur-panel: blur(4px);
+
+  /* 暗色 public-normal 翻成浅白(237,242,242):中性主色按钮沿用彩色玻璃上下柔光造型并随浅底提亮 */
+  --bk-glass-vivid-public-edge: rgba(var(--bk-color-black), 0.12);
+  --bk-glass-vivid-public-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.85) inset;
+  --bk-glass-vivid-public-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.85) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.6) inset;
+  --bk-glass-vivid-public-top-hover: 0 1px 1px 0 rgba(var(--bk-color-white), 0.95) inset;
+  --bk-glass-vivid-public-bottom-hover: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.95) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.72) inset;
+  --bk-glass-vivid-public-top-active: 0 1px 1px 0 rgba(var(--bk-color-black), 0.08) inset;
+  --bk-glass-vivid-public-bottom-active: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.5) inset, 0 -6px 6px -4px rgba(var(--bk-color-white), 0.35) inset;
+
+  --bk-glass-state-fill: var(--bk-color-state-hover);
+  --bk-glass-state-edge: rgba(var(--bk-color-white), 0.12);
+  --bk-glass-state-rim: rgba(var(--bk-color-white), 0.12);
+  --bk-glass-state-drop: 0 1px 2px rgba(var(--bk-color-black), 0.22);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme]) {
+    --bk-glass-edge: rgba(var(--bk-color-white), 0.1);
+    --bk-glass-edge-strong: rgba(var(--bk-color-white), 0.14);
+    --bk-glass-rim: rgba(var(--bk-color-white), 0.04);
+    --bk-glass-shine-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.08) inset;
+    --bk-glass-shine-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.08) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.06) inset;
+    --bk-glass-shine-top-subtle: 0 1px 0 0 rgba(var(--bk-color-white), 0.08) inset;
+    --bk-glass-shine-bottom-subtle: 0 -1px 0 0 rgba(var(--bk-color-black), 0.28) inset;
+    --bk-glass-shine-hue-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.04) inset;
+    --bk-glass-shine-hue-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.04) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.03) inset;
+    --bk-glass-sheen: rgba(var(--bk-color-black), 0.24);
+    --bk-glass-glow: rgba(var(--bk-color-white), 0.03);
+    --bk-glass-soft-drop: 0 8px 15px 0 rgba(var(--bk-color-black), 0.24);
+
+    --bk-glass-blur-panel: blur(4px);
+
+    --bk-glass-vivid-public-edge: rgba(var(--bk-color-black), 0.12);
+    --bk-glass-vivid-public-top: 0 1px 1px 0 rgba(var(--bk-color-white), 0.85) inset;
+    --bk-glass-vivid-public-bottom: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.85) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.6) inset;
+    --bk-glass-vivid-public-top-hover: 0 1px 1px 0 rgba(var(--bk-color-white), 0.95) inset;
+    --bk-glass-vivid-public-bottom-hover: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.95) inset, 0 -8px 8px -4px rgba(var(--bk-color-white), 0.72) inset;
+    --bk-glass-vivid-public-top-active: 0 1px 1px 0 rgba(var(--bk-color-black), 0.08) inset;
+    --bk-glass-vivid-public-bottom-active: 0 -1px 1px 0 rgba(var(--bk-color-white), 0.5) inset, 0 -6px 6px -4px rgba(var(--bk-color-white), 0.35) inset;
+
+    --bk-glass-state-fill: var(--bk-color-state-hover);
+    --bk-glass-state-edge: rgba(var(--bk-color-white), 0.12);
+    --bk-glass-state-rim: rgba(var(--bk-color-white), 0.12);
+    --bk-glass-state-drop: 0 1px 2px rgba(var(--bk-color-black), 0.22);
+  }
+}
+
+/* ============================================================
+   1. 白玻璃主系本体(小 / 中 / 大三档共享骨架)
+   ------------------------------------------------------------
+   小档(默认):80% 白玻璃 + 0.5px 描边 + WPS 六层内高光,无投影、零模糊。
+   中档(--card / --control):叠极淡落影(2%),控件底色跟 --bk-control-fill 反衬,零模糊。
+   大档(--panel,原浮层 --popover 已合并进来):60%→80% 竖向渐变 + 12% 强描边 + blur(4px)。
+   ============================================================ */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass,
+  .bk-glass--card,
+  .bk-glass--panel,
+  .bk-glass--popover,
+  .bk-glass--control,
+  .bk-card:not(:where(.bk-glass--vivid)),
+  .bk-panel:not(:where(.bk-panel--inset)),
+  .bk-notice,
+  .stg-card:not(:where(.bk-glass--vivid)),
+  .settings-section-card:not(:where(.bk-glass--vivid)),
+  .stg-codebox,
+  .md-code-block,
+  .bk-step-panel,
+  .bk-webgen-panel,
+  .op-card,
+  .dstep-card,
+  .welcome-flow__sheet,
+  .skill-network-approval__command,
+  .bk-menu:not(:where(.bk-menu--dark)),
+  .bk-tooltip-bubble,
+  .bk-toast,
+  .bk-dock:not(:where(.bk-dock--dark)),
+  .bk-floating-pill,
+  .bk-segmentedcontrol__thumb,
+  .bk-button--secondary:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-button--menu,
+  .bk-icon-btn--outline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-icon-btn--hairline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-switch__thumb,
+  .comment-popover,
+  .chat-history-menu,
+  .chat-jump-btn,
+  .qs-palette,
+  .palette-tweaks,
+  .produced-file,
+  .produced-file-download,
+  .engineered-build-toast,
+  .welcome-flow__pager,
+  .bk-card__action-chip,
+  .chat-header-status,
+  .settings-autosave,
+  .bk-textfield,
+  .stg-input,
+  .stg-textarea,
+  .custom-instructions-input,
+  .project-instructions-input,
+  .library-import-input,
+  .app-sidebar__project-rename-input,
+  .bk-search,
+  .bk-search-box,
+  .bk-code-input__cell,
+  .automation-modal__prompt,
+  .ds-picker-search
+),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger,
+html:not([data-bk-glass="off"]) .inline-switcher__chip,
+html:not([data-bk-glass="off"]) .home-hero__footer-option {
+  --bk-glass-line: var(--bk-glass-edge);
+  --bk-glass-tint: var(--bk-color-background-middle);
+  --bk-glass-fill: rgb(from var(--bk-glass-tint) r g b / 0.8);
+  --bk-glass-highlight:
+    -0.5px 0 0 0 var(--bk-glass-rim) inset,
+    0.5px 0 0 0 var(--bk-glass-rim) inset,
+    var(--bk-glass-shine-bottom),
+    var(--bk-glass-shine-top),
+    0 40px 30px -40px var(--bk-glass-sheen) inset,
+    0 -40px 10px -40px var(--bk-glass-glow) inset;
+  --bk-glass-drop: 0 0 0 0 transparent;
+  --bk-glass-clip: border-box;
+  --bk-glass-blur: none;
+
+  border: 0.5px solid var(--bk-glass-line);
+  background: var(--bk-glass-fill);
+  background-clip: var(--bk-glass-clip);
+  box-shadow: var(--bk-glass-highlight), var(--bk-glass-drop);
+  backdrop-filter: var(--bk-glass-blur);
+}
+
+/* 可选:独立静置薄片显式请求轻度背板模糊 */
+:where(html:not([data-bk-glass="off"])) .bk-glass--blur {
+  --bk-glass-blur: var(--bk-glass-blur-panel);
+}
+
+/* 中档:卡片 / 滑块 / 次级与下拉按钮 / 轮廓图标钮 / 输入条模型药丸 / 搜索与输入框 —— 叠极淡投影(零模糊) */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass--card,
+  .bk-glass--control,
+  .bk-segmentedcontrol__thumb,
+  .bk-button--secondary:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-button--menu,
+  .bk-icon-btn--outline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-icon-btn--hairline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .produced-file-download,
+  .bk-textfield,
+  .stg-input,
+  .stg-textarea,
+  .custom-instructions-input,
+  .project-instructions-input,
+  .library-import-input,
+  .app-sidebar__project-rename-input,
+  .bk-search,
+  .bk-search-box,
+  .bk-code-input__cell,
+  .automation-modal__prompt,
+  .ds-picker-search
+),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger,
+html:not([data-bk-glass="off"]) .inline-switcher__chip,
+html:not([data-bk-glass="off"]) .home-hero__footer-option {
+  --bk-glass-drop: var(--bk-glass-soft-drop);
+}
+
+/* 控件底色反衬:按钮 / 面板 / 提醒卡 / 搜索与输入框跟 --bk-control-fill 走,白卡与弹窗内翻浅灰 */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass--control,
+  .bk-panel:not(:where(.bk-panel--inset)),
+  .bk-notice:not(:where(.bk-notice--error, .bk-notice--warning)),
+  .stg-codebox,
+  .bk-button--secondary:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-button--menu,
+  .bk-icon-btn--outline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .bk-icon-btn--hairline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+  .produced-file-download,
+  .bk-textfield,
+  .stg-input,
+  .stg-textarea,
+  .custom-instructions-input,
+  .project-instructions-input,
+  .library-import-input,
+  .app-sidebar__project-rename-input,
+  .bk-search,
+  .bk-search-box,
+  .bk-code-input__cell,
+  .automation-modal__prompt,
+  .ds-picker-search
+),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger,
+html:not([data-bk-glass="off"]) .inline-switcher__chip,
+html:not([data-bk-glass="off"]) .home-hero__footer-option {
+  --bk-glass-tint: var(--bk-control-fill, var(--bk-color-background-middle));
+}
+
+/* 语义提醒卡:保留各自语义浅底并叠柔和玻璃内高光 */
+:where(html:not([data-bk-glass="off"])) .bk-notice--error {
+  --bk-glass-tint: rgb(var(--bk-color-error-light));
+  --bk-glass-shine-top: var(--bk-glass-shine-hue-top);
+  --bk-glass-shine-bottom: var(--bk-glass-shine-hue-bottom);
+}
+:where(html:not([data-bk-glass="off"])) .bk-notice--warning {
+  --bk-glass-tint: rgb(var(--bk-color-warning-light));
+  --bk-glass-shine-top: var(--bk-glass-shine-hue-top);
+  --bk-glass-shine-bottom: var(--bk-glass-shine-hue-bottom);
+}
+
+/* 开关滑块:开启态轨道是深色实底,滑块底色须不透明才不透灰;保留 sm 投影与零模糊 */
+:where(html:not([data-bk-glass="off"])) .bk-switch__thumb {
+  --bk-glass-fill: var(--bk-glass-tint);
+  --bk-glass-drop: var(--bk-shadow-sm);
+  --bk-glass-blur: none;
+}
+
+/* 点选选项行与未选可点标签:保留宿主 1px 描边宽(与已选态深色描边对齐),复用白玻璃底色与轻顶底细光 */
+:where(html:not([data-bk-glass="off"])) .bk-choice__item,
+:where(html:not([data-bk-glass="off"])) .bk-chip--action:not(:where(.is-active, [aria-selected='true'], .active)) {
+  --bk-glass-tint: var(--bk-control-fill, var(--bk-color-background-middle));
+  --bk-glass-fill: rgb(from var(--bk-glass-tint) r g b / 0.8);
+  border-color: var(--bk-glass-edge);
+  background: var(--bk-glass-fill);
+  background-clip: padding-box;
+  box-shadow:
+    var(--bk-glass-shine-top-subtle),
+    var(--bk-glass-shine-bottom-subtle);
+}
+
+/* 就近归入白玻璃小档的轻量小件(标签、状态、气泡、键帽、瓦片、内嵌区):
+   保留各自语义底色,直接复用白玻璃同一套 --bk-glass-edge 与顶底细光,零尺寸偏移、零模糊 */
+:where(html:not([data-bk-glass="off"])) .bk-chip--static,
+:where(html:not([data-bk-glass="off"])) .bk-chip--removable,
+:where(html:not([data-bk-glass="off"])) .bk-status,
+:where(html:not([data-bk-glass="off"])) .bk-ref-tag__chip,
+:where(html:not([data-bk-glass="off"])) .bk-attachment-tile,
+:where(html:not([data-bk-glass="off"])) .bk-bubble,
+:where(html:not([data-bk-glass="off"])) .msg.user .user-text,
+:where(html:not([data-bk-glass="off"])) .chat-inline-injection__bubble,
+:where(html:not([data-bk-glass="off"])) .user-status-card,
+:where(html:not([data-bk-glass="off"])) .bk-kbd,
+:where(html:not([data-bk-glass="off"])) .qs-footer kbd,
+:where(html:not([data-bk-glass="off"])) .bk-tabwidget__count,
+:where(html:not([data-bk-glass="off"])) .bk-panel--inset {
+  box-shadow:
+    var(--bk-glass-shine-top-subtle),
+    inset 0 0 0 0.5px var(--bk-glass-edge),
+    var(--bk-glass-shine-bottom-subtle);
+}
+
+/* ============================================================
+   2. 白玻璃大档(.bk-glass--panel,合并主面板与全站浮层)
+   ------------------------------------------------------------
+   统一以 60%→80% 竖向渐变底 + 12% 强描边 + padding-box + blur(4px) 为准;
+   仅按锚定面板 / 浮层 / 大浮层区分外投影,避免菜单压在列表上糊成一片。
+   ============================================================ */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass--panel,
+  .bk-glass--popover,
+  .dstep-card,
+  .bk-menu:not(:where(.bk-menu--dark)),
+  .bk-toast,
+  .bk-tooltip-bubble,
+  .bk-dock:not(:where(.bk-dock--dark)),
+  .bk-floating-pill,
+  .chat-jump-btn,
+  .comment-popover,
+  .chat-history-menu,
+  .qs-palette,
+  .palette-tweaks,
+  .engineered-build-toast,
+  .welcome-flow__pager,
+  .bk-card__action-chip,
+  .chat-header-status,
+  .settings-autosave
+) {
+  --bk-glass-line: var(--bk-glass-edge-strong);
+  --bk-glass-fill: linear-gradient(
+    rgb(from var(--bk-color-background-middle) r g b / 0.6) 0%,
+    rgb(from var(--bk-color-background-middle) r g b / 0.8) 80%
+  );
+  --bk-glass-drop: var(--bk-glass-soft-drop);
+  --bk-glass-clip: padding-box;
+  --bk-glass-blur: var(--bk-glass-blur-panel);
+}
+
+/* 浮层外投影分级(与底层内容清晰分层):菜单/提示/工具条/胶囊 md,大浮层 lg */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass--popover,
+  .bk-menu:not(:where(.bk-menu--dark)),
+  .bk-toast,
+  .bk-tooltip-bubble,
+  .bk-dock:not(:where(.bk-dock--dark)),
+  .bk-floating-pill,
+  .engineered-build-toast,
+  .welcome-flow__pager,
+  .bk-card__action-chip,
+  .chat-header-status,
+  .settings-autosave
+) {
+  --bk-glass-drop: var(--bk-shadow-md);
+}
+:where(html:not([data-bk-glass="off"])) :is(
+  .comment-popover,
+  .chat-history-menu,
+  .qs-palette,
+  .palette-tweaks
+) {
+  --bk-glass-drop: var(--bk-shadow-lg);
+}
+
+/* 暗色预览浮层(.bk-menu--dark / .bk-dock--dark):盖在深色预览地面上,补细腻亮缘 */
+:where(html:not([data-bk-glass="off"])) :is(.bk-menu--dark, .bk-dock--dark) {
+  box-shadow:
+    inset 0 1px 0 rgba(var(--bk-color-white), 0.14),
+    inset 0 0 0 0.5px rgba(var(--bk-color-white), 0.12),
+    var(--bk-shadow-md);
+}
+
+/* 弹窗壳:外层遮罩已有 blur(4px),本体不做双重模糊,用 94% 近实底 + 12% 细边 + lg 投影 */
+:where(html:not([data-bk-glass="off"])) :is(.bk-dialog, .staged-preview-card) {
+  border: 0.5px solid var(--bk-glass-edge-strong);
+  background: rgb(from var(--bk-color-background-middle) r g b / 0.94);
+  background-clip: padding-box;
+  box-shadow:
+    var(--bk-glass-shine-top-subtle),
+    var(--bk-glass-shine-bottom-subtle),
+    var(--bk-shadow-lg);
+}
+
+/* ============================================================
+   3. 彩色玻璃(--hue 浅彩 与 --vivid 实彩)
+   ------------------------------------------------------------
+   --hue:浅色彩色玻璃(页头横幅、错误/警告提醒卡)。
+   --vivid:实色彩色玻璃(0.5px 细边 + 20% 顶部/底部柔光、无厚重落影),
+   统一覆盖实色彩卡(记忆深绿卡、SOUL/IDENTITY/USER 档案卡)与全站所有
+   强调按钮及实色控件;保留 --ink / --ink-vivid 作为向后兼容别名。
+   ============================================================ */
+:where(html:not([data-bk-glass="off"])) .bk-glass--hue {
+  --bk-glass-fill:
+    linear-gradient(
+      105deg,
+      rgb(from var(--bk-glass-hue, var(--bk-color-brand-normal)) r g b / 0.08) 0%,
+      rgb(from var(--bk-glass-hue, var(--bk-color-brand-normal)) r g b / 0.22) 100%
+    ),
+    rgb(from var(--bk-glass-tint) r g b / 0.72);
+  --bk-glass-shine-top: var(--bk-glass-shine-hue-top);
+  --bk-glass-shine-bottom: var(--bk-glass-shine-hue-bottom);
+}
+
+:where(html:not([data-bk-glass="off"])) .bk-glass--vivid:not([data-glass-ready])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 0.5px solid var(--bk-glass-edge);
+  border-radius: inherit;
+  corner-shape: inherit;
+  box-shadow: var(--bk-glass-shine-vivid-top), var(--bk-glass-shine-vivid-bottom);
+  pointer-events: none;
+}
+
+/* 3a. 实色彩色玻璃 · 彩色强调按钮(危险 / 警告 / 品牌导出 / 安装提交:明暗均为高饱和实彩底) */
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink-vivid,
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:not(.is-success-flash),
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:not(.is-success-flash),
+:where(html:not([data-bk-glass="off"])) .viewer-action-export,
+:where(html:not([data-bk-glass="off"])) .library-install-submit:not(:disabled) {
+  border: 0.5px solid var(--bk-glass-edge);
+  box-shadow:
+    var(--bk-glass-shine-vivid-top),
+    var(--bk-glass-shine-vivid-bottom);
+}
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink-vivid:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:not(.is-success-flash):hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:not(.is-success-flash):hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .viewer-action-export:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .library-install-submit:hover:not(:disabled):not(:focus-visible) {
+  box-shadow:
+    var(--bk-glass-shine-vivid-top-hover),
+    var(--bk-glass-shine-vivid-bottom-hover);
+}
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink-vivid:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:not(.is-success-flash):active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:not(.is-success-flash).is-active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:not(.is-success-flash)[aria-expanded='true']:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:not(.is-success-flash):active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:not(.is-success-flash).is-active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:not(.is-success-flash)[aria-expanded='true']:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .viewer-action-export:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .viewer-action-export[aria-expanded='true']:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .library-install-submit:active:not(:disabled):not(:focus-visible) {
+  box-shadow:
+    var(--bk-glass-shine-vivid-top-active),
+    var(--bk-glass-shine-vivid-bottom-active);
+}
+:where(html:not([data-bk-glass="off"])) .bk-button--danger:disabled,
+:where(html:not([data-bk-glass="off"])) .bk-button--warning:disabled {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 无外边框高危开关:用 inset 0.5px 边保持滑块几何零偏移 */
+:where(html:not([data-bk-glass="off"])) .bk-switch--danger.is-on {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-edge),
+    var(--bk-glass-shine-vivid-top),
+    var(--bk-glass-shine-vivid-bottom);
+}
+:where(html:not([data-bk-glass="off"])) .bk-switch--danger.is-on:hover:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-edge),
+    var(--bk-glass-shine-vivid-top-hover),
+    var(--bk-glass-shine-vivid-bottom-hover);
+}
+:where(html:not([data-bk-glass="off"])) .bk-switch--danger.is-on:active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-edge),
+    var(--bk-glass-shine-vivid-top-active),
+    var(--bk-glass-shine-vivid-bottom-active);
+}
+
+/* 3b. 实色彩色玻璃 · 中性主色强调按钮与选中药丸(浅色深炭完全复用 --vivid 20% 柔光;暗色随浅底自动提亮) */
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink,
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:not(.is-success-flash),
+:where(html:not([data-bk-glass="off"])) .composer-send,
+:where(html:not([data-bk-glass="off"])) .chrome-action-primary,
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.is-active,
+:where(html:not([data-bk-glass="off"])) .bk-chip--action[aria-selected='true'],
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.active,
+html:not([data-bk-glass="off"]) .home-hero__submit:not(:disabled) {
+  border: 0.5px solid var(--bk-glass-vivid-public-edge);
+  box-shadow:
+    var(--bk-glass-vivid-public-top),
+    var(--bk-glass-vivid-public-bottom);
+}
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:not(.is-success-flash):hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .composer-send:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .chrome-action-primary:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.is-active:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action[aria-selected='true']:hover:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.active:hover:not(:disabled):not(:focus-visible),
+html:not([data-bk-glass="off"]) .home-hero__submit:hover:not(:disabled):not(:focus-visible) {
+  box-shadow:
+    var(--bk-glass-vivid-public-top-hover),
+    var(--bk-glass-vivid-public-bottom-hover);
+}
+:where(html:not([data-bk-glass="off"])) .bk-glass--ink:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:not(.is-success-flash):active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:not(.is-success-flash).is-active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:not(.is-success-flash)[aria-expanded='true']:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .composer-send:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .chrome-action-primary:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.is-active:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action[aria-selected='true']:active:not(:disabled):not(:focus-visible),
+:where(html:not([data-bk-glass="off"])) .bk-chip--action.active:active:not(:disabled):not(:focus-visible),
+html:not([data-bk-glass="off"]) .home-hero__submit:active:not(:disabled):not(:focus-visible) {
+  box-shadow:
+    var(--bk-glass-vivid-public-top-active),
+    var(--bk-glass-vivid-public-bottom-active);
+}
+:where(html:not([data-bk-glass="off"])) .bk-button--primary:disabled,
+:where(html:not([data-bk-glass="off"])) .composer-send:disabled,
+html:not([data-bk-glass="off"]) .home-hero__submit:disabled {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* 无外边框实色微件(开启态开关 / 点选对勾圆 / 卡片勾选圆):inset 0.5px 边零几何偏移 */
+:where(html:not([data-bk-glass="off"])) .bk-switch.is-on:not(.bk-switch--danger),
+:where(html:not([data-bk-glass="off"])) .bk-choice__check,
+:where(html:not([data-bk-glass="off"])) .design-card-checkbox.checked {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-vivid-public-edge),
+    var(--bk-glass-vivid-public-top),
+    var(--bk-glass-vivid-public-bottom);
+}
+:where(html:not([data-bk-glass="off"])) .bk-switch.is-on:not(.bk-switch--danger):hover:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-vivid-public-edge),
+    var(--bk-glass-vivid-public-top-hover),
+    var(--bk-glass-vivid-public-bottom-hover);
+}
+:where(html:not([data-bk-glass="off"])) .bk-switch.is-on:not(.bk-switch--danger):active:not(:disabled) {
+  box-shadow:
+    inset 0 0 0 0.5px var(--bk-glass-vivid-public-edge),
+    var(--bk-glass-vivid-public-top-active),
+    var(--bk-glass-vivid-public-bottom-active);
+}
+
+/* 复选框选中态 SVG 微立体感(不改圆角与几何) */
+:where(html:not([data-bk-glass="off"])) .bk-checkbox__input:checked ~ .bk-checkbox__svg {
+  filter: drop-shadow(0 1px 1px rgba(var(--bk-color-black), 0.14));
+}
+
+/* ============================================================
+   4. 统一选中态(One State)—— 以左侧栏顶部菜单激活态为全站唯一基准
+   ------------------------------------------------------------
+   全站所有菜单与导航列表统一三态:
+     · 悬停(:hover):安静平面 state-hover,不加玻璃边与落影
+     · 选中 / 激活(.is-active / .active / :focus-visible):
+       浅灰玻璃胶囊(state-hover 底 + 1px 顶亮缘 + 0.5px 细边 + 极淡落影)
+     · 按下(:active):加深到 state-pressed,已选中项按下时收平外落影
+   ============================================================ */
+:where(html:not([data-bk-glass="off"])) .bk-glass--state,
+:where(html:not([data-bk-glass="off"])) .app-sidebar__nav-item.is-active,
+:where(html:not([data-bk-glass="off"])) .app-sidebar__project-row.is-active,
+:where(html:not([data-bk-glass="off"])) .app-sidebar__user.is-active,
+:where(html:not([data-bk-glass="off"])) .settings-nav-item.active,
+:where(html:not([data-bk-glass="off"])) .bk-menu:not(:where(.bk-menu--dark)) .bk-menu__item.is-active,
+:where(html:not([data-bk-glass="off"])) .bk-menu:not(:where(.bk-menu--dark)) .bk-menu__item:focus-visible,
+:where(html:not([data-bk-glass="off"])) .chat-conv-item.active,
+:where(html:not([data-bk-glass="off"])) .viewer-device-item.is-selected,
+:where(html:not([data-bk-glass="off"])) .qs-row-active,
+:where(html:not([data-bk-glass="off"])) .spreadsheet-sheet-tab.is-active {
+  background: var(--bk-glass-state-fill);
+  box-shadow:
+    inset 0 1px 0 var(--bk-glass-state-rim),
+    inset 0 0 0 0.5px var(--bk-glass-state-edge),
+    var(--bk-glass-state-drop);
+}
+
+/* 已选中菜单项按下(:active):加深至 state-pressed 并收平外落影,保留玻璃内亮缘与细边 */
+:where(html:not([data-bk-glass="off"])) .app-sidebar__nav-item.is-active:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .app-sidebar__project-row.is-active:active,
+:where(html:not([data-bk-glass="off"])) .app-sidebar__user.is-active:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .settings-nav-item.active:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-menu:not(:where(.bk-menu--dark)) .bk-menu__item.is-active:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .chat-conv-item.active:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .viewer-device-item.is-selected:active:not(:disabled) {
+  background: var(--bk-color-state-pressed);
+  box-shadow:
+    inset 0 1px 0 var(--bk-glass-state-rim),
+    inset 0 0 0 0.5px var(--bk-glass-state-edge);
+}
+
+/* 点选选项行选中态保留深色公共描边,额外补内高光 */
+:where(html:not([data-bk-glass="off"])) .bk-choice__item[aria-checked='true'] {
+  background: var(--bk-glass-state-fill);
+  box-shadow:
+    inset 0 1px 0 var(--bk-glass-state-rim),
+    var(--bk-glass-state-drop);
+}
+
+/* ============================================================
+   5. 全站统一可交互玻璃状态 & 统一下拉展开选中态
+   ------------------------------------------------------------
+   ① 悬停:白玻璃交互件在玻璃底上叠 state-hover,保留 0.5px 边与 WPS 六层内高光;
+   ② 下拉展开 / 按下:所有带下拉菜单的按钮打开后统一进入清晰的 state-pressed
+      选中态(白玻璃钮叠 state-pressed 并收平外落影;幽灵/轻浅钮叠 state-pressed
+      与玻璃细边顶光),鼠标移入移出保持稳定不闪退;
+   ③ 卡片:悬停投影加深到 md、不上浮,按下收平至轻投影;
+   ④ 输入件:悬停边线由 10% 提亮至 12%,聚焦交回原生中性焦点描边;
+   ⑤ 禁用:清空玻璃外落影。
+   ============================================================ */
+
+/* 嵌套模糊守卫:含模糊面板/浮层内部弹出菜单时,外层让出模糊给内层(防 Chromium 裁剪) */
+:where(html:not([data-bk-glass="off"])) :is(
+  .bk-glass--panel,
+  .bk-glass--popover,
+  .bk-glass--blur,
+  .bk-dock
+):has(.bk-menu:not(:where(.bk-menu--dark)), .comment-popover) {
+  --bk-glass-blur: none;
+}
+
+/* 可交互卡片悬停 / 聚焦 / 激活:保留白玻璃底与内高光,投影加深到 md,不上浮 */
+:where(html:not([data-bk-glass="off"])) .bk-card:not(:disabled):not([aria-disabled='true']):where(:not(.bk-glass--vivid, .is-selected)):hover,
+:where(html:not([data-bk-glass="off"])) .bk-card:not(:disabled):not([aria-disabled='true']):where(:not(.bk-glass--vivid, .is-selected)):focus-visible,
+:where(html:not([data-bk-glass="off"])) .bk-card:where(:not(.bk-glass--vivid, .is-selected)).is-active,
+:where(html:not([data-bk-glass="off"])) .bk-card.bk-glass:where(:not(:disabled, .is-selected)):not([aria-disabled='true']):hover,
+:where(html:not([data-bk-glass="off"])) .bk-card.bk-glass:where(:not(:disabled, .is-selected)):not([aria-disabled='true']):focus-visible,
+:where(html:not([data-bk-glass="off"])) .bk-card.bk-glass:where(:not(.is-selected)).is-active {
+  background: var(--bk-glass-fill);
+  background-clip: var(--bk-glass-clip);
+  box-shadow: var(--bk-glass-highlight), var(--bk-shadow-md);
+  transform: none;
+}
+
+/* 可交互卡片按下:外落影收回到极淡贴地档 */
+:where(html:not([data-bk-glass="off"])) .bk-card:not(:disabled):not([aria-disabled='true']):where(:not(.bk-glass--vivid, .is-selected)):active,
+:where(html:not([data-bk-glass="off"])) .bk-card.bk-glass:where(:not(:disabled, .is-selected)):not([aria-disabled='true']):active {
+  background:
+    linear-gradient(var(--bk-color-state-hover), var(--bk-color-state-hover)),
+    var(--bk-glass-fill);
+  background-clip: var(--bk-glass-clip);
+  box-shadow: var(--bk-glass-highlight), var(--bk-glass-soft-drop);
+  transform: none;
+}
+
+/* 白玻璃按钮 / 下拉 / 轮廓图标钮 / 浮动操作胶囊 / 模型药丸:统一悬停态 */
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu:hover:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-floating-pill--interactive:hover:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-card__action-chip:hover:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger:hover:not(:disabled),
+html:not([data-bk-glass="off"]) .inline-switcher__chip:hover:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__footer-option:hover {
+  border-color: var(--bk-glass-line);
+  background:
+    linear-gradient(var(--bk-color-state-hover), var(--bk-color-state-hover)),
+    var(--bk-glass-fill);
+}
+
+/* 白玻璃按钮 / 下拉 / 轮廓与细边图标钮 / 模型药丸:统一下拉展开选中态与按下态(叠 state-pressed + 落影收平贴地) */
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary:active:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary.is-active:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary[aria-expanded='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary[aria-expanded='true']:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu.is-active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu[aria-expanded='true']:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu[aria-expanded='true']:hover:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline:active:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline[aria-expanded='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline[aria-expanded='true']:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline[aria-pressed='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline:active:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline[aria-expanded='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline[aria-expanded='true']:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline[aria-pressed='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-floating-pill--interactive:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-card__action-chip:active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .produced-file-download:active,
+:where(html:not([data-bk-glass="off"])) .chat-jump-btn:active:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger:active:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger.is-open,
+html:not([data-bk-glass="off"]) .home-hero__model-trigger.is-open:hover,
+html:not([data-bk-glass="off"]) .home-hero__model-trigger[aria-expanded='true']:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__model-trigger[aria-expanded='true']:hover:not(:disabled),
+html:not([data-bk-glass="off"]) .inline-switcher__chip:active:not(:disabled),
+html:not([data-bk-glass="off"]) .inline-switcher__chip[aria-expanded='true']:not(:disabled),
+html:not([data-bk-glass="off"]) .inline-switcher__chip[aria-expanded='true']:hover:not(:disabled),
+html:not([data-bk-glass="off"]) .home-hero__footer-option:active,
+html:not([data-bk-glass="off"]) .home-hero__footer-option.is-open,
+html:not([data-bk-glass="off"]) .home-hero__footer-option.is-open:hover {
+  border-color: var(--bk-glass-line);
+  background:
+    linear-gradient(var(--bk-color-state-pressed), var(--bk-color-state-pressed)),
+    var(--bk-glass-fill);
+  box-shadow: var(--bk-glass-highlight);
+}
+
+/* 幽灵 / 轻浅按钮(ghost 图标钮、ghost 按钮、权限/位置/设备/缩放/历史等下拉触发器):
+   打开下拉菜单或激活时统一呈现清晰的 state-pressed 玻璃选中态,避免白底上白叠白隐身 */
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn:not(.bk-icon-btn--outline):not(.bk-icon-btn--hairline)[aria-expanded='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn:not(.bk-icon-btn--outline):not(.bk-icon-btn--hairline)[aria-expanded='true']:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn:not(.bk-icon-btn--outline):not(.bk-icon-btn--hairline)[aria-pressed='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--ghost[aria-expanded='true']:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--ghost[aria-expanded='true']:hover:not(:disabled):not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .perm-pill.open .perm-pill-trigger,
+:where(html:not([data-bk-glass="off"])) .working-dir-pill.open .working-dir-pill-trigger,
+:where(html:not([data-bk-glass="off"])) .viewer-action[aria-expanded='true']:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .mei-variant-trigger[aria-expanded='true'],
+:where(html:not([data-bk-glass="off"])) .artifact-tool-menu-trigger[aria-expanded='true'],
+:where(html:not([data-bk-glass="off"])) .cc-token-btn[aria-expanded='true']:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .design-board__tokchip[aria-expanded='true'] {
+  background: var(--bk-color-state-pressed);
+  box-shadow:
+    inset 0 1px 0 var(--bk-glass-state-rim),
+    inset 0 0 0 0.5px var(--bk-glass-state-edge);
+}
+
+/* 键盘聚焦态守卫(CRAFT T5):确保展开/悬停态下聚焦仍清晰可见中性焦点环 */
+:where(html:not([data-bk-glass="off"])) .bk-button:focus-visible,
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn:focus-visible,
+html:not([data-bk-glass="off"]) .home-hero__model-trigger:focus-visible,
+html:not([data-bk-glass="off"]) .home-hero__model-trigger.is-open:focus-visible,
+html:not([data-bk-glass="off"]) .inline-switcher__chip:focus-visible,
+html:not([data-bk-glass="off"]) .inline-switcher__chip[aria-expanded='true']:focus-visible {
+  border-color: var(--bk-color-line-focus);
+  box-shadow: 0 0 0 3px var(--bk-color-state-focus);
+}
+
+/* 白玻璃交互钮与输入框禁用态:清空外落影 */
+:where(html:not([data-bk-glass="off"])) .bk-button--secondary:disabled:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-button--menu:disabled,
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--outline:disabled:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-icon-btn--hairline:disabled:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+:where(html:not([data-bk-glass="off"])) .bk-textfield:disabled,
+:where(html:not([data-bk-glass="off"])) .stg-input:disabled,
+:where(html:not([data-bk-glass="off"])) .stg-textarea:disabled,
+:where(html:not([data-bk-glass="off"])) .custom-instructions-input:disabled,
+:where(html:not([data-bk-glass="off"])) .project-instructions-input:disabled,
+:where(html:not([data-bk-glass="off"])) .library-import-input:disabled,
+:where(html:not([data-bk-glass="off"])) .bk-search:disabled,
+:where(html:not([data-bk-glass="off"])) .bk-code-input__cell:disabled,
+:where(html:not([data-bk-glass="off"])) .automation-modal__prompt:disabled,
+:where(html:not([data-bk-glass="off"])) .ds-picker-search:disabled {
+  --bk-glass-drop: 0 0 0 0 transparent;
+}
+
+/* 未选可点标签与聊天点选行:对齐同一套悬停 / 按下逻辑 */
+:where(html:not([data-bk-glass="off"])) .bk-chip--action:not(.is-active):not([aria-selected='true']):not(.active):hover:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-choice__item:not([aria-checked='true']):hover:not(:disabled) {
+  border-color: var(--bk-glass-edge-strong);
+  background:
+    linear-gradient(var(--bk-color-state-hover), var(--bk-color-state-hover)),
+    var(--bk-glass-fill);
+}
+:where(html:not([data-bk-glass="off"])) .bk-chip--action:not(.is-active):not([aria-selected='true']):not(.active):active:not(:disabled),
+:where(html:not([data-bk-glass="off"])) .bk-choice__item:not([aria-checked='true']):active:not(:disabled) {
+  border-color: var(--bk-glass-edge-strong);
+  background:
+    linear-gradient(var(--bk-color-state-pressed), var(--bk-color-state-pressed)),
+    var(--bk-glass-fill);
+}
+
+/* 输入 / 搜索类白玻璃控件悬停:细边由 10% 提亮到 12%,提示可输入 */
+:where(html:not([data-bk-glass="off"])) .bk-textfield:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .stg-input:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .stg-textarea:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .custom-instructions-input:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .project-instructions-input:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .library-import-input:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .app-sidebar__project-rename-input:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .bk-search:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .bk-search-box:hover:not(:focus-within),
+:where(html:not([data-bk-glass="off"])) .bk-code-input__cell:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .automation-modal__prompt:hover:not(:disabled):not(:focus),
+:where(html:not([data-bk-glass="off"])) .ds-picker-search:hover:not(:disabled):not(:focus) {
+  border-color: var(--bk-glass-edge-strong);
+}
+
+/* 输入 / 搜索类白玻璃控件聚焦态:复用指令框 .bk-composer:focus-within 样式
+   (0.5px 中性描边加深到 --bk-color-line-medium,完整保留白玻璃中档内高光与极淡落影) */
+:where(html:not([data-bk-glass="off"])) .bk-textfield:focus,
+:where(html:not([data-bk-glass="off"])) .stg-input:focus,
+:where(html:not([data-bk-glass="off"])) .stg-input:focus-visible,
+:where(html:not([data-bk-glass="off"])) .stg-textarea:focus,
+:where(html:not([data-bk-glass="off"])) .stg-textarea:focus-visible,
+:where(html:not([data-bk-glass="off"])) .custom-instructions-input:focus,
+:where(html:not([data-bk-glass="off"])) .project-instructions-input:focus,
+:where(html:not([data-bk-glass="off"])) .library-import-input:focus,
+:where(html:not([data-bk-glass="off"])) .app-sidebar__project-rename-input:focus,
+:where(html:not([data-bk-glass="off"])) .bk-search:focus,
+:where(html:not([data-bk-glass="off"])) .bk-search-box:focus-within,
+:where(html:not([data-bk-glass="off"])) .bk-code-input:not(.bk-code-input--invalid) .bk-code-input__cell:focus,
+:where(html:not([data-bk-glass="off"])) .automation-modal__prompt:focus,
+:where(html:not([data-bk-glass="off"])) .ds-picker-search:focus {
+  outline: none;
+  border-color: var(--bk-color-line-medium);
+  box-shadow: var(--bk-glass-highlight), var(--bk-glass-drop);
+}
+:where(html:not([data-bk-glass="off"])) .bk-code-input--invalid .bk-code-input__cell:focus {
+  box-shadow: var(--bk-glass-highlight), var(--bk-glass-drop);
+}
+
+/* ============================================================
+   6. 全局关闭开关(data-bk-glass="off")—— 零模糊、零半透明、还原原生平面
+   ============================================================ */
+html[data-bk-glass="off"] :is(
+  .bk-dialog-backdrop,
+  .staged-preview-modal,
+  .bk-dock,
+  .bk-card__action-chip,
+  .settings-sidebar,
+  .settings-autosave,
+  .chat-header-glass > span,
+  .chat-header-glass > span:nth-child(n),
+  .chat-queued-send-panel,
+  .chat-header-status,
+  .home-hero__footer-select-search input,
+  .plugins-home__overlay-featured,
+  .plugins-home__overlay-tag,
+  .plugins-home__action--secondary,
+  .plugin-trust-badge--overlay,
+  .prompt-template-thumb-provider,
+  .ds-source-upload-loading
+) {
+  backdrop-filter: none;
+}
+
+html[data-bk-glass="off"] .settings-sidebar,
+html[data-bk-glass="off"] .chat-header-status,
+html[data-bk-glass="off"] .settings-autosave,
+html[data-bk-glass="off"] .home-hero__footer-select-search input {
+  background: var(--bk-color-background-middle);
+}
+html[data-bk-glass="off"] .chat-queued-send-panel {
+  background: var(--bk-color-background-group);
+}
+html[data-bk-glass="off"] .chat-header-glass {
+  background: linear-gradient(to bottom, var(--bk-color-background-plate) 55%, transparent);
+}
+html[data-bk-glass="off"] .ds-source-upload-loading {
+  background: var(--bk-color-background-plate);
+}
+
+/* ============================================================
+   7. 系统无障碍偏好(prefers-reduced-transparency: reduce)
+   ============================================================ */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --bk-glass-blur-panel: none;
+  }
+  :where(html:not([data-bk-glass="off"])) :is(
+    .bk-glass,
+    .bk-glass--card,
+    .bk-glass--panel,
+    .bk-glass--popover,
+    .bk-glass--control,
+    .bk-card:not(:where(.bk-glass--vivid)),
+    .bk-panel:not(:where(.bk-panel--inset)),
+    .bk-notice,
+    .stg-card:not(:where(.bk-glass--vivid)),
+    .settings-section-card:not(:where(.bk-glass--vivid)),
+    .stg-codebox,
+    .md-code-block,
+    .bk-step-panel,
+    .bk-webgen-panel,
+    .op-card,
+    .dstep-card,
+    .welcome-flow__sheet,
+    .skill-network-approval__command,
+    .bk-menu:not(:where(.bk-menu--dark)),
+    .bk-tooltip-bubble,
+    .bk-toast,
+    .bk-dock:not(:where(.bk-dock--dark)),
+    .bk-floating-pill,
+    .bk-segmentedcontrol__thumb,
+    .bk-button--secondary:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+    .bk-button--menu,
+    .bk-icon-btn--outline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+    .bk-icon-btn--hairline:not(:where(.bk-menu--dark *, .bk-dock--dark *)),
+    .comment-popover,
+    .chat-history-menu,
+    .chat-jump-btn,
+    .qs-palette,
+    .palette-tweaks,
+    .produced-file,
+    .produced-file-download,
+    .engineered-build-toast,
+    .welcome-flow__pager,
+    .bk-card__action-chip,
+    .chat-header-status,
+    .settings-autosave,
+    .bk-textfield,
+    .stg-input,
+    .stg-textarea,
+    .custom-instructions-input,
+    .project-instructions-input,
+    .library-import-input,
+    .app-sidebar__project-rename-input,
+    .bk-search,
+    .bk-search-box,
+    .bk-code-input__cell,
+    .automation-modal__prompt,
+    .ds-picker-search
+  ),
+  html:not([data-bk-glass="off"]) .home-hero__model-trigger,
+  html:not([data-bk-glass="off"]) .inline-switcher__chip,
+  html:not([data-bk-glass="off"]) .home-hero__footer-option {
+    --bk-glass-fill: var(--bk-glass-tint);
+    --bk-glass-blur: none;
+  }
+  :is(
+    .bk-dialog-backdrop,
+    .staged-preview-modal,
+    .bk-dock,
+    .bk-card__action-chip,
+    .settings-sidebar,
+    .settings-autosave,
+    .chat-header-glass > span,
+    .chat-header-glass > span:nth-child(n),
+    .chat-queued-send-panel,
+    .chat-header-status,
+    .home-hero__footer-select-search input,
+    .plugins-home__overlay-featured,
+    .plugins-home__overlay-tag,
+    .plugins-home__action--secondary,
+    .plugin-trust-badge--overlay,
+    .prompt-template-thumb-provider,
+    .ds-source-upload-loading
+  ) {
+    backdrop-filter: none;
+  }
+}
+
+/* ============================================================
+   8. WebGL2 Liquid Glass 宿主交接态(就绪后让位给共享 WebGL2 画布)
+   ------------------------------------------------------------
+   纯材质交接(绝不碰圆角/内距/外距/尺寸):
+   - 当宿主挂载 WebGL2(data-glass-host)时,阻断 Section 6 的悬停/按下线性渐变叠加,
+     避免 glass-layer.tsx 在 hover 采样底色时被 background-image 判为 unpaintable;
+   - 当 engine.ts 绘出首帧并标上 data-glass-ready 后,宿主让出背景、描边与
+     CSS backdrop-filter 给底层 WebGL2 画布(以双属性特异度稳压交互规则,零 !important);
+   - 阴影由着色器绘制的控件(无 data-glass-keep-shadow)同时让出 CSS box-shadow;
+   - 键盘焦点(:focus-visible)保留中性焦点环(CRAFT T5);
+   - 关闭开关(data-bk-glass="off")或无 WebGL2 时该规则不生效,无闪动退回实心面。
+   ============================================================ */
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host]:is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within, :focus-visible) {
+  background-image: none;
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready],
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within, :focus-visible),
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready],
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on) {
+  background: transparent;
+  border-color: transparent;
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-live-backdrop]),
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-live-backdrop]):is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within, :focus-visible),
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready],
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on) {
+  backdrop-filter: none;
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-keep-shadow]):not(:focus-visible):not(.is-selected):not(.is-focused):not(.is-design-system-project),
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-keep-shadow]):is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within):not(:focus-visible):not(.is-selected):not(.is-focused):not(.is-design-system-project),
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:not(:focus-visible),
+html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on):not(:focus-visible) {
+  box-shadow: none;
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-keep-shadow]:not(:focus-visible),
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-keep-shadow]:is(:hover, :active, .is-active, :focus-within):not(:focus-visible) {
+  box-shadow: var(--bk-shadow-md);
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-card-surface]:not(:focus-visible) {
+  box-shadow: 0 16.5px 36px rgba(var(--bk-color-black), 0.06), 0 26.4px 55.9px rgba(var(--bk-color-black), 0.05);
+  transform: none;
+}
+html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-card-surface]:hover:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
+  box-shadow: 0 18px 40px rgba(var(--bk-color-black), 0.09), 0 28px 60px rgba(var(--bk-color-black), 0.07);
+  transform: none;
+}
+html:not([data-bk-glass="off"]) .bk-dialog[data-glass-host][data-glass-host][data-glass-ready][data-glass-keep-shadow] {
+  box-shadow: var(--bk-shadow-lg);
+}

@@ -1,0 +1,51 @@
+/* 动态IP头像:用户截图定义的 56px 正圆、上半身裁切;原片不变形。
+   四段六秒片;交接 2 × slow(440ms),背景始终不透明以免渐隐时闪白。 */
+.bk-dynamic-avatar {
+  --bk-dynamic-avatar-size: 56px;
+  width: var(--bk-dynamic-avatar-size);
+  height: var(--bk-dynamic-avatar-size);
+  position: relative;
+  overflow: hidden;
+  border-radius: 50%;
+  isolation: isolate;
+  background: var(--bk-color-background-paper);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--bk-color-text-primary) 7%, transparent);
+  pointer-events: none;
+}
+.bk-dynamic-avatar__layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity calc(var(--bk-motion-slow) * 2) ease;
+}
+.bk-dynamic-avatar__layer.is-visible { opacity: 1; }
+.bk-dynamic-avatar__media {
+  position: absolute;
+  width: 130%;
+  height: 130%;
+  max-width: none;
+  left: -15%;
+  top: -4%;
+  object-fit: cover;
+}
+/* 电脑款略向左取景,同时保留视线、双手和屏幕。 */
+.bk-dynamic-avatar__layer--typing .bk-dynamic-avatar__media {
+  width: 124%;
+  height: 124%;
+  left: -14%;
+  top: -2%;
+}
+/* 桌面前景随敲键盘层一起渐隐；覆盖桌下身体，保留电脑底座与双手。 */
+.bk-dynamic-avatar__layer--typing::after {
+  content: '';
+  position: absolute;
+  inset: 83% 0 0;
+  background: linear-gradient(to bottom, transparent, #bbb5b5 30%, #c6c0c0);
+  pointer-events: none;
+}
+.bk-dynamic-avatar__video { opacity: 0; }
+.bk-dynamic-avatar__video.is-ready { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .bk-dynamic-avatar__layer { transition: none; }
+}

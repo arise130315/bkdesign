@@ -1,0 +1,345 @@
+/* ============================================================
+   Blink 通用卡片 .bk-card / .bk-card-file
+   ------------------------------------------------------------
+   .bk-card        卡片"外壳":圆角 / 底色 + hover/focus/
+                   pending 态。任何"边框+圆角+hover 抬升"的可点条目卡
+                   都可复用这层外壳,内部布局由各自的类负责。
+   .bk-card-file   = .bk-card + 文件/模版卡的内部布局
+                   (预览区 132 高 + 标题单行 + 描述两行)。
+   标准来源:首页「预设模版」卡。配套组件 components/BkCardFile.tsx。
+
+   分工:外壳与内部结构在此;外层的定位/宽度(如横向滚动条里的固定宽、
+   scroll-snap、网格列宽)由各场景容器类负责。
+   ============================================================ */
+
+/* ---------- 外壳 ---------- */
+.bk-card {
+  appearance: none;
+  position: relative;
+  /* 2026-09-25 去边框感:常规 / 悬停都无外描边,卡片靠 plate 页底与白卡的底色差分层;
+     描边宽度留着(透明)只为键盘聚焦与语义状态(错误红框等)换色时不跳版 */
+  border: 0.6px solid transparent;
+  border-radius: var(--bk-round-surface-lg);
+  corner-shape: var(--bk-corner);
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  /* 白卡里的次级按钮 / 搜索 / 输入框改走浅灰填充,否则白叠白看不见 */
+  --bk-control-fill: var(--bk-color-background-plate);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.bk-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.68;
+}
+
+.bk-card[aria-disabled='true'],
+.bk-card--static {
+  cursor: default;
+}
+
+.bk-card:not(:disabled):not([aria-disabled='true']):not(.bk-card--static):hover,
+.bk-card:not(:disabled):not([aria-disabled='true']):not(.bk-card--static):focus-visible,
+.bk-card.is-active {
+  outline: none;
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-text-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--bk-shadow-md);
+}
+
+/* 键盘聚焦保留描边提示(鼠标悬停不出) */
+.bk-card:not(:disabled):not([aria-disabled='true']):not(.bk-card--static):focus-visible {
+  border-color: var(--bk-color-line-medium);
+}
+
+.bk-card.is-pending {
+  opacity: 0.8;
+}
+
+/* ---------- 文件 / 模版卡(预览 + 标题 + 描述) ---------- */
+.bk-card-file {
+  display: grid;
+  grid-template-rows: 132px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 12px 0;
+}
+
+/* 预览区:固定圆角 + 浅底,内容(图片 / iframe / 文本面)铺满。 */
+.bk-card-file__preview {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: calc((var(--bk-radius-surface-lg) - 12px) * var(--bk-smooth));
+  corner-shape: var(--bk-corner); /* 同心:卡片圆角 − 内距 12 */
+  background: var(--bk-color-background-base);
+  border: none;
+}
+
+.bk-card-file__preview .plugins-home__preview,
+.bk-card-file__preview .plugins-home__media,
+.bk-card-file__preview .plugins-home__html,
+.bk-card-file__preview .plugins-home__text-surface {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.bk-card-file__preview .plugins-home__html {
+  padding: 0;
+}
+
+.bk-card-file__preview .plugins-home__html-iframe {
+  transform: scale(var(--thumb-scale, 0.135));
+}
+
+/* 正文:标题单行省略 + 描述两行截断。 */
+.bk-card-file__body {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+  padding: 0 0 12px;
+}
+
+.bk-card-file__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--bk-color-text-primary);
+}
+
+/* 标题 + 类型徽章并排:标题文字可省略,徽章固定不缩(用于「实时」等标识)。 */
+.bk-card-file__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bk-card-file__title-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 沿用 .bk-chip--static 配色,尺寸压到与 13px 标题协调,且不被标题挤压。 */
+.bk-card-file__title-badge {
+  flex: none;
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+.bk-card-file__desc {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--bk-color-text-secondary);
+}
+
+/* ---------- 封面卡共享内层(2026-08-27 批6 立) ----------
+   「封面 + 标题行 + 元信息行」的共享排版层,统一全部设计 / 设计风格 /
+   最近项目三家的字号与摆法;各家的特性件(文件夹占位图形、iframe 缩放、
+   色板脚注、状态圆点)留在各自的修饰类里,只许补内容、不许改这里的几何。 */
+.bk-card-cover {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-12);
+  padding: var(--bk-space-12) var(--bk-space-12) 0;
+}
+/* 封面容器三档:--inset 内嵌(圆角 8,走卡内距)/ --bleed 出血(顶到卡边)/
+   由使用方叠 aspect-ratio(2:1 / 3:2 属产品拍板,不在此定死)。 */
+.bk-card-cover__media {
+  /* 只管几何外壳;内容摆法归各家 —— 缩放型 iframe 需要块级顶左流,
+     居中需求(文件夹图形/首字母)由各家自己加(2026-08-27 修复缩略图错位)。 */
+  position: relative;
+  overflow: hidden;
+  background: var(--bk-color-background-base);
+  border-radius: calc((var(--bk-radius-surface-lg) - 12px) * var(--bk-smooth));
+  corner-shape: var(--bk-corner); /* 同心:卡片圆角 − 内距 12 */
+}
+.bk-card-cover--bleed {
+  gap: var(--bk-space-16);
+  padding: var(--bk-space-16) var(--bk-space-16) 0;
+}
+.bk-card-cover--bleed > .bk-card-cover__media {
+  width: calc(100% + 32px);
+  margin: -16px -16px 0;
+  border-radius: 0;
+}
+.bk-card-cover__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+  padding: 0 0 var(--bk-space-12);
+}
+.bk-card-cover__title {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--bk-color-text-primary);
+}
+.bk-card-cover__meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--bk-space-6);
+  min-width: 0;
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  color: var(--bk-color-text-secondary);
+}
+
+/* ---------- 图文操作行卡(2026-08-27 批6 立) ----------
+   「左图标/logo + 中间标题+描述 + 右操作区」的无封面条目卡内层;
+   网格摆放(技能库/连接器)与整行摆放(自动化/消息通道)通用。 */
+.bk-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--bk-space-12);
+  padding: var(--bk-space-16);
+}
+.bk-card-row__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bk-card-row__copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--bk-space-2);
+}
+.bk-card-row__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 22px;
+  font-weight: 500;
+  color: var(--bk-color-text-primary);
+}
+/* 标题档(2026-11-17,新的对话页任务推荐):标题字号走 title 档 14,行高 22 与基础档相同,
+   卡高不变。同 .bk-empty--heading 的做法——要换档在组件本体加修饰,业务 CSS 不覆写字号。 */
+.bk-card-row--title .bk-card-row__title {
+  font-size: var(--bk-type-title-size);
+  line-height: var(--bk-type-title-line);
+}
+.bk-card-row__desc {
+  font-size: var(--bk-type-compact-size);
+  line-height: var(--bk-type-compact-line);
+  color: var(--bk-color-text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.bk-card-row__actions {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-6);
+}
+
+/* ---------- 卡面悬浮操作层(2026-08-27 批6 收编自 template-card-actions) ----------
+   宿主契约:.bk-card-hover-host 自带定位锚(操作层/独立胶囊都锚到宿主)。 */
+.bk-card-hover-host {
+  position: relative;
+}
+/* ----------
+   卡右上角 hover/键盘聚焦才显形的操作钮层。因 .bk-card 多为 <button>,操作钮
+   必须挂在**包一层的宿主**上 —— 宿主标 .bk-card-hover-host(position 由宿主
+   自己保证非 static)。显形只认 :hover 与 :focus-visible(经 :has 上卷),
+   普通点击焦点不常驻。 */
+.bk-card__hover-actions {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--bk-space-8);
+}
+.bk-card__action-chip {
+  /* 独立使用时钉卡右上;放进 __hover-actions 容器时由容器摆位(下面归零)。 */
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px; /* 图标与字的光学间隙,收编自 template-preview-chip 原值 */
+  height: 28px;
+  padding: 0 var(--bk-space-10);
+  border: 0.6px solid transparent;
+  border-radius: var(--bk-radius-pill);
+  background: var(--bk-color-background-middle);
+  color: var(--bk-color-text-primary);
+  box-shadow: var(--bk-shadow-md);
+  backdrop-filter: blur(8px);
+  font-size: var(--bk-type-compact-size);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-2px) scale(0.98);
+  transition:
+    opacity var(--bk-motion-fast) ease,
+    visibility var(--bk-motion-fast) ease,
+    background-color var(--bk-motion-fast) ease,
+    border-color var(--bk-motion-fast) ease,
+    color var(--bk-motion-fast) ease,
+    transform var(--bk-motion-fast) ease,
+    box-shadow var(--bk-motion-fast) ease;
+}
+.bk-card__hover-actions > .bk-card__action-chip {
+  position: static;
+}
+.bk-card-hover-host:hover .bk-card__action-chip,
+.bk-card-hover-host:has(:focus-visible) .bk-card__action-chip {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.bk-card__action-chip:hover {
+  box-shadow: var(--bk-shadow-lg);
+}
+/* 图标钮形态:同层里放 BkIconBtn 时沿用同一显形节奏 */
+.bk-card-hover-host .bk-card__hover-actions .bk-icon-btn {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--bk-motion-fast) ease, visibility var(--bk-motion-fast) ease;
+}
+.bk-card-hover-host:hover .bk-card__hover-actions .bk-icon-btn,
+.bk-card-hover-host:has(:focus-visible) .bk-card__hover-actions .bk-icon-btn {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}

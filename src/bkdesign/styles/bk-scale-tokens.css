@@ -1,0 +1,109 @@
+/*
+ * Blink 尺度 Token —— 字号/行高/间距/圆角/动效(2026-08-25 拍板)
+ *
+ * 与 blink-color-tokens.css 并列的第二真源;档位依据与迁移纪律见
+ * .claude/skills/bkdesign/DESIGN.md。规则:
+ *   排版成对取用(字号+行高一起);间距是 2px 栅格 8 档;圆角 6 档 + pill;
+ *   动效 2 档时长 + 2 条曲线。尺寸类令牌不随主题翻转,无暗色块。
+ *
+ * 遗留映射(tokens.css 只读不新增,逐批迁来):
+ *   --radius-sm → --bk-radius-8   --radius   → --bk-radius-12
+ *   --radius-lg → --bk-radius-16  --radius-pill → --bk-radius-pill
+ *   --radius-md(从未定义过的幽灵名)→ --bk-radius-8
+ */
+
+:root {
+  /* ---------- 排版:字号/行高成对 ---------- */
+  --bk-type-micro-size: 10px;    --bk-type-micro-line: 14px;   /* 极小徽标、代码行号 */
+  --bk-type-caption-size: 11px;  --bk-type-caption-line: 16px; /* 辅助说明、时间戳、tooltip */
+  --bk-type-compact-size: 12px;  --bk-type-compact-line: 20px; /* 密集正文、标签、次级按钮 */
+  --bk-type-body-size: 13px;     --bk-type-body-line: 20px;    /* 默认正文(=全局基准) */
+  --bk-type-title-size: 14px;    --bk-type-title-line: 22px;   /* 标题、强调正文 */
+  --bk-type-heading-size: 16px;  --bk-type-heading-line: 24px; /* 弹窗标题、区块标题 */
+  --bk-type-display-size: 20px;  --bk-type-display-line: 28px; /* 页面大标题 */
+
+  /* ---------- 间距:2px 栅格 8 档 ---------- */
+  --bk-space-2: 2px;
+  --bk-space-4: 4px;
+  --bk-space-6: 6px;
+  --bk-space-8: 8px;
+  --bk-space-10: 10px;
+  --bk-space-12: 12px;
+  --bk-space-16: 16px;
+  --bk-space-24: 24px;
+
+  /* ---------- 圆角:9 档 + pill(2026-11-24 本人定 B 方案:控件 高度÷3 向上取偶数,容器提一档,嵌套同心)---------- */
+  --bk-radius-4: 4px;
+  --bk-radius-6: 6px;
+  --bk-radius-8: 8px;
+  --bk-radius-10: 10px;
+  --bk-radius-12: 12px;
+  --bk-radius-14: 14px;
+  --bk-radius-16: 16px;
+  --bk-radius-20: 20px;
+  --bk-radius-24: 24px;
+  --bk-radius-pill: 999px;
+
+  /* 用途别名:组件只认这一层,想整体更圆 / 更方只改这里(DESIGN.md §5)。
+     控件按高度:24 / 28 / 32 / 40 → 高度÷3 向上取偶数。 */
+  --bk-radius-control-xs: var(--bk-radius-8);   /* 24 高:xs 按钮、标签、悬浮提示 */
+  --bk-radius-control-sm: var(--bk-radius-10);  /* 28 高 */
+  --bk-radius-control-md: var(--bk-radius-12);  /* 32 高:默认按钮、输入框、菜单项 */
+  --bk-radius-control-lg: var(--bk-radius-14);  /* 40 高 */
+  /* 容器按面积;内部元素用「外圆角 − 内距」派生(同心)。 */
+  --bk-radius-surface-sm: var(--bk-radius-12);  /* 轻提示、缩略图瓦片 */
+  --bk-radius-surface-md: var(--bk-radius-16);  /* 底部工具条 */
+  --bk-radius-surface-lg: var(--bk-radius-20);  /* 卡片、菜单、提醒卡、弹窗 */
+  --bk-radius-surface-xl: var(--bk-radius-24);  /* 指令输入条 */
+
+  /* 平滑圆角(2026-11-24 本人定,照笔记 demo 方案,对齐 Figma「平滑 60%」/ iOS):
+     上面是「设计值」;实际画的时候半径放大 1.6 倍、用超椭圆曲线收角,45° 处与设计值的圆弧同一点。
+     控件放不下 1.6 倍时封顶到半高、曲线自动减弱(每档的倍数 / 曲线由 demo 公式算好)。
+     默认退回普通圆角,只在支持 corner-shape 的内核里开启(见文件末 @supports),Safari / Firefox 不会变圆。
+     用法:border-radius 取 --bk-round-*,同一条规则里配 corner-shape 取对应的 --bk-corner-*;
+     派生值写 calc((设计值 − 内距) * var(--bk-smooth)) + corner-shape: var(--bk-corner)。 */
+  --bk-smooth: 1;
+  --bk-corner: round;
+  --bk-smooth-control-xs: 1;
+  --bk-smooth-control-sm: 1;
+  --bk-smooth-control-md: 1;
+  --bk-smooth-control-lg: 1;
+  --bk-corner-control-xs: round;
+  --bk-corner-control-sm: round;
+  --bk-corner-control-md: round;
+  --bk-corner-control-lg: round;
+  --bk-round-control-xs: calc(var(--bk-radius-control-xs) * var(--bk-smooth-control-xs));
+  --bk-round-control-sm: calc(var(--bk-radius-control-sm) * var(--bk-smooth-control-sm));
+  --bk-round-control-md: calc(var(--bk-radius-control-md) * var(--bk-smooth-control-md));
+  --bk-round-control-lg: calc(var(--bk-radius-control-lg) * var(--bk-smooth-control-lg));
+  --bk-round-surface-sm: calc(var(--bk-radius-surface-sm) * var(--bk-smooth));
+  --bk-round-surface-md: calc(var(--bk-radius-surface-md) * var(--bk-smooth));
+  --bk-round-surface-lg: calc(var(--bk-radius-surface-lg) * var(--bk-smooth));
+  --bk-round-surface-xl: calc(var(--bk-radius-surface-xl) * var(--bk-smooth));
+
+  /* ---------- 动效:2 档时长 + 2 条曲线 ---------- */
+  --bk-motion-fast: 120ms;                        /* 状态反馈:底色/描边/透明度 */
+  --bk-motion-slow: 220ms;                        /* 位移与浮层:菜单/弹窗/滑块 */
+  --bk-ease: ease;                                /* 默认 */
+  --bk-ease-out: cubic-bezier(0.23, 1, 0.32, 1);  /* 入场减速:浮层出现、滑块归位 */
+}
+
+/* 平滑圆角开关:内核支持 corner-shape 才放大半径、换超椭圆曲线(数值由笔记 demo 公式算出,
+   策划稿汇总/笔记demo-平滑圆角-方案对比-20261124.html)。
+   2026-11-24 暂停:Chromium 146 里 corner-shape 与 backdrop-filter(毛玻璃)叠在一起会掉帧(滚动 2 秒 241 帧 → 166–194 帧)、
+   侧栏悬停频闪、产物卡片空白、顶栏渐隐模糊变成硬边灰带;单开任一项都正常。默认关,
+   只有 <html data-bk-smooth-corners="on"> 时才开启,供排查与后续按件放开。 */
+@supports (corner-shape: superellipse(2)) {
+  :root[data-bk-smooth-corners="on"] {
+    --bk-smooth: 1.6;                              /* 空间够:半径 ×1.6,曲线 1.78 */
+    --bk-corner: superellipse(1.78);
+    --bk-smooth-control-xs: 1.5;                   /* 24 高:设计 8 → 画 12(封顶半高) */
+    --bk-smooth-control-sm: 1.4;                   /* 28 高:设计 10 → 画 14 */
+    --bk-smooth-control-md: calc(16 / 12);         /* 32 高:设计 12 → 画 16 */
+    --bk-smooth-control-lg: calc(20 / 14);         /* 40 高:设计 14 → 画 20 */
+    --bk-corner-control-xs: superellipse(1.67);
+    --bk-corner-control-sm: superellipse(1.56);
+    --bk-corner-control-md: superellipse(1.48);
+    --bk-corner-control-lg: superellipse(1.6);
+  }
+}

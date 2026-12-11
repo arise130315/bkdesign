@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
+    <title>BKDesign — Blink 设计系统与 WebGL2 液态玻璃组件库</title>
+    <meta name="description" content="BKDesign 是 Blink 的开源设计系统与 WebGL2 液态玻璃 React 组件库：真实折射、弹簧物理、81 色双层语义令牌与无障碍 CSS 降级。" />
+    <meta property="og:site_name" content="BKDesign" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" />
+    <script>
+      (function () {
+        try {
+          var q = new URLSearchParams(window.location.search);
+          var redir = q.get('__bk_route');
+          if (redir) {
+            window.history.replaceState(null, '', redir);
+          }
+          var t = localStorage.getItem('bkdesign-theme');
+          if (t !== 'light' && t !== 'dark') {
+            t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          document.documentElement.setAttribute('data-theme', t);
+          document.documentElement.style.colorScheme = t;
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) {
+            metas[i].setAttribute('content', t === 'dark' ? '#08090a' : '#fbfbfc');
+          }
+          if (sessionStorage.getItem('bkdesign-entered')) {
+            document.documentElement.setAttribute('data-entered', '');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
