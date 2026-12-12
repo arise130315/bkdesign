@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.8.3",
+    "date": "2026-12-12",
+    "blinkCommit": "fba8d186-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (fba8d186-dirty) 同步 3 项组件与令牌更新。",
+      "en": "Synced 3 component and token updates from Blink (fba8d186-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "split-action",
+        "text": {
+          "zh": "同步更新 `BkGlassSplitAction.tsx`。",
+          "en": "Synced updates to `BkGlassSplitAction.tsx` from Blink (fba8d186-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `engine.ts`。",
+          "en": "Synced updates to `engine.ts` from Blink (fba8d186-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button",
+        "text": {
+          "zh": "同步更新 `glass-layer.tsx`。",
+          "en": "Synced updates to `glass-layer.tsx` from Blink (fba8d186-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.8.2",
     "date": "2026-12-12",
     "blinkCommit": "fba8d186-dirty",

@@ -2426,11 +2426,16 @@ function createEngine(): GlassEngine | null {
       if (v.button !== true || !v.visible) continue
       const host = hostOf(v)
       if (!host) continue
+      const budWrap = host.closest<HTMLElement>('.bk-glass-split__buds')
+      if (budWrap?.style.visibility === 'hidden') continue
+      const budOp = budWrap
+        ? budWrap.style.opacity !== ''
+          ? Number(budWrap.style.opacity)
+          : Number(getComputedStyle(budWrap).opacity)
+        : 1
+      if (budOp < 0.05) continue
       const hs = getComputedStyle(host)
       if (hs.visibility === 'hidden' || Number(hs.opacity) < 0.05) continue
-      const budWrap = host.closest('.bk-glass-split__buds')
-      const budOp = budWrap ? Number(getComputedStyle(budWrap).opacity) : 1
-      if (budOp < 0.05) continue
       showing.add(v)
       let m = lensOf.get(v)
       if (m === undefined) lensOf.set(v, (m = v.lens(false)))
@@ -2439,9 +2444,10 @@ function createEngine(): GlassEngine | null {
         layers.set(at.host, layerOfHost(at.host))
         const splitEl = at.host.closest<HTMLElement>('[data-bk-liquid-split="moving"]')
         splitGroups.set(at.host, splitEl)
+        // Missing blend attribute defaults to 0 (never 1) so settling can never flash a full bridge.
         const rawBlend = splitEl?.dataset.bkLiquidSplitBlend
-        const parsedBlend = rawBlend !== undefined ? Number(rawBlend) : 1
-        splitBlends.set(at.host, Number.isFinite(parsedBlend) ? clamp(parsedBlend) : 1)
+        const parsedBlend = rawBlend !== undefined ? Number(rawBlend) : 0
+        splitBlends.set(at.host, Number.isFinite(parsedBlend) ? clamp(parsedBlend) : 0)
         splitOpacities.set(at.host, budOp)
         pool.push(at)
       }
@@ -2696,8 +2702,12 @@ function createEngine(): GlassEngine | null {
       const aw = Math.max(2, Math.ceil((m.width + 2 * reach) * AROUND_SCALE))
       const ah = Math.max(2, Math.ceil((m.height + 2 * reach) * AROUND_SCALE))
       const now = performance.now()
+      const splitMoving = !!hostOf(v)?.closest('[data-bk-liquid-split="moving"]')
       if (refresh || (f.live && repaint) || a.w !== aw || a.h !== ah || a.reach !== reach) a.due = true
-      if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
+      if (a.due && splitMoving && !f.live) {
+        // Defer full-DOM surrounding reflection walk until the split spring settles.
+        a.busy = true
+      } else if (a.due && a.w && busy && !f.live && now - a.at < AROUND_WAIT) {
         // It waits for all to be still (see AROUND_WAIT): the picture it has is kept meanwhile.
         a.busy = true
       } else if (a.due && a.w && now - a.at < AROUND_EVERY) {
@@ -2732,9 +2742,15 @@ function createEngine(): GlassEngine | null {
         pictured.push(a)
         fresh = false
       }
-      set('uAroundBox', (a.left - m.left - a.reach) / unit, (a.top - m.top - a.reach) / unit, a.w / AROUND_SCALE / unit, a.h / AROUND_SCALE / unit)
-      set('uAroundScale', AROUND_SCALE * unit)
-      set('uReach', reach / unit)
+      if (a.w > 0 && a.h > 0) {
+        set('uAroundBox', (a.left - m.left - a.reach) / unit, (a.top - m.top - a.reach) / unit, a.w / AROUND_SCALE / unit, a.h / AROUND_SCALE / unit)
+        set('uAroundScale', AROUND_SCALE * unit)
+        set('uReach', reach / unit)
+      } else {
+        set('uAroundBox', 0, 0, 1, 1)
+        set('uAroundScale', 1)
+        set('uReach', 0)
+      }
     } else {
       set('uAroundBox', 0, 0, 1, 1)
       set('uAroundScale', 1)

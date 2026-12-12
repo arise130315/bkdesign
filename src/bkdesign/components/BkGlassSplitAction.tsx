@@ -27,8 +27,8 @@ export interface BkGlassSplitActionProps {
   'aria-label'?: string;
 }
 
-const SPLIT_SPRING = { omega: 12.5, zeta: 0.78 } as const;
-const MERGE_SPRING = { omega: 14, zeta: 0.92 } as const;
+const SPLIT_SPRING = { omega: 13.5, zeta: 0.82 } as const;
+const MERGE_SPRING = { omega: 15, zeta: 0.92 } as const;
 const REST_GAP_PX = 8;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
@@ -146,6 +146,7 @@ export function BkGlassSplitAction({
     // Anchor width when collapsed (x = 0) vs expanded (x = 1)
     const anchorW0 = expanded ? prevAnchorW : nextAnchorW;
     const anchorW1 = expanded ? nextAnchorW : prevAnchorW;
+    const anchorPeakW = Math.ceil(Math.max(anchorW0, anchorW1));
     const dir = direction === 'left' ? 1 : -1;
     const fallbackDelta = Math.max(24, Math.round(naturalBudsW * 0.56) + REST_GAP_PX) * dir;
 
@@ -164,10 +165,15 @@ export function BkGlassSplitAction({
     const target = expanded ? 1 : 0;
     const tune = expanded ? SPLIT_SPRING : MERGE_SPRING;
 
-    const notifyMoved = (resizeAnchor: boolean) => {
+    // Synchronously mark moving & peak anchor width BEFORE frame 0 so engine.ts & glass-layer.tsx
+    // never depend on async React state commit timing or reallocate anchor's canvas mid-flight.
+    root.dataset.bkLiquidSplit = 'moving';
+    if (anchorPeakW > 0) root.dataset.bkLiquidSplitAnchorPeak = `${anchorPeakW}`;
+
+    const notifyMoved = (fullMeasure = false) => {
       const hosts = root.querySelectorAll<HTMLElement>('[data-glass-host]');
       for (const h of hosts) {
-        if (resizeAnchor && h === anchorEl) {
+        if (fullMeasure && h === anchorEl) {
           h.dispatchEvent(new Event('glass-measure'));
         } else {
           h.dispatchEvent(new Event('glass-move'));
@@ -177,6 +183,7 @@ export function BkGlassSplitAction({
 
     const clearInline = () => {
       delete root.dataset.bkLiquidSplitBlend;
+      delete root.dataset.bkLiquidSplitAnchorPeak;
       root.style.gap = '';
       buds.style.width = '';
       buds.style.transform = '';
@@ -188,10 +195,9 @@ export function BkGlassSplitAction({
 
     const applyFrame = (x: number) => {
       const t = clamp(x);
-      // Continuous liquid cohesion pinch: thick metaball neck while emerging/merging (x < 0.42),
-      // smoothly thinning to 0 by x = 0.88 so droplets detach gracefully BEFORE coming to rest
-      // (eliminates the freeze-with-bridge -> 1-frame snap artifact at settle).
-      const cohesionBlend = 1 - smoothstep(0.42, 0.88, t);
+      // Continuous liquid cohesion pinch: thick metaball neck while emerging/merging (x < 0.36),
+      // smoothly thinning to 0 by x = 0.84 so droplets detach gracefully BEFORE coming to rest.
+      const cohesionBlend = 1 - smoothstep(0.36, 0.84, t);
       root.dataset.bkLiquidSplitBlend = cohesionBlend.toFixed(3);
 
       // Smoothly morph anchor pill width (`批量选择` ↔ `取消`) so its edge never snaps
@@ -206,7 +212,7 @@ export function BkGlassSplitAction({
       root.style.gap = `${(t * REST_GAP_PX).toFixed(2)}px`;
 
       // Keep opacity on `.bk-glass-split__buds` so `engine.ts` reads `budOp` for WebGL2 cohesion fade
-      const alpha = expanded ? clamp((x - 0.04) / 0.42) : clamp((x - 0.06) / 0.56);
+      const alpha = expanded ? clamp((x - 0.04) / 0.38) : clamp((x - 0.06) / 0.52);
       buds.style.opacity = alpha.toFixed(3);
 
       if (budEls.length > 0) {
@@ -220,7 +226,8 @@ export function BkGlassSplitAction({
         buds.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
       }
 
-      notifyMoved(Math.abs(anchorW1 - anchorW0) > 0.5);
+      // Use lightweight `glass-move` per frame (updates width without full getComputedStyle/DOM walks).
+      notifyMoved(false);
     };
 
     // Lock frame 0 synchronously before browser paints — guarantees 0-frame jump
@@ -231,9 +238,12 @@ export function BkGlassSplitAction({
       stepSpring(s, target, tune, dt);
       applyFrame(s.x);
       if (expanded) {
-        if (Math.abs(1 - s.x) < 0.008 && Math.abs(s.v) < 0.04) {
+        if (Math.abs(1 - s.x) < 0.01 && Math.abs(s.v) < 0.05) {
           s.x = 1;
           s.v = 0;
+          // Synchronously flip to idle BEFORE clearing inline attrs so the current engine frame
+          // can NEVER see `data-bk-liquid-split="moving"` with a deleted blend attribute.
+          root.dataset.bkLiquidSplit = 'idle';
           clearInline();
           if (anchorEl) anchorWidthRef.current = anchorEl.offsetWidth;
           notifyMoved(true);
@@ -245,8 +255,9 @@ export function BkGlassSplitAction({
       if (s.x <= 0.015) {
         s.x = 0;
         s.v = 0;
-        // Hide buds & restore resting anchor width before React unmounts buds
+        root.dataset.bkLiquidSplit = 'idle';
         delete root.dataset.bkLiquidSplitBlend;
+        delete root.dataset.bkLiquidSplitAnchorPeak;
         root.style.gap = '';
         buds.style.width = '0px';
         buds.style.opacity = '0';
@@ -266,6 +277,7 @@ export function BkGlassSplitAction({
     return () => {
       stop();
       if (expandedRef.current) {
+        root.dataset.bkLiquidSplit = 'idle';
         clearInline();
         if (anchorEl) {
           anchorWidthRef.current = anchorEl.offsetWidth;

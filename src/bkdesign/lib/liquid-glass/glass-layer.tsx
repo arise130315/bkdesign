@@ -552,9 +552,13 @@ export function attachGlassLayer(
   const material = options.material ?? 'clear'
   const backdrop = options.backdrop
   const live = options.live ?? false
-  const roomX = options.roomX ?? 0
+  // Buttons inside BkGlassSplitAction slide horizontally across a static backdrop: automatically
+  // grant horizontal sliding-window slack so clear buds & anchor capture ONE backdrop strip and
+  // blit from cache in <0.2ms per frame instead of walking document.body on every animation frame.
+  const inSplit = !!host.closest('.bk-glass-split')
+  const roomX = options.roomX || (inSplit && material === 'clear' ? 280 : 0)
   const roomY = options.roomY ?? 0
-  const fixedWidth = options.fixedWidth ?? false
+  const fixedWidth = options.fixedWidth ?? (inSplit && !options.roomX)
   const except = options.except
   const trigger = options.trigger
   const swell = options.swell ?? true
@@ -912,8 +916,20 @@ export function attachGlassLayer(
         const padBottom = Math.max(!cast ? above : Math.round(sh * Math.max(0.8, below + 0.08) + 4) + (beside ? 8 : 0), outward)
         // Glass that grows keeps its canvas to steps of GROW: the rest of a step is spare room above it.
         const padTop = above + (roomX > 0 || roomY > 0 ? (GROW - ((Math.ceil(h) + above + padBottom) % GROW)) % GROW : 0)
+        // While a BkGlassSplitAction anchor morphs width (e.g. 110 -> 80px), keep its backing
+        // canvas at its peak width so neither the 2D canvas nor its WebGL texture reallocates mid-flight.
+        const splitHostGroup = inSplit ? host.closest<HTMLElement>('.bk-glass-split') : null
+        const splitAnchorPeak =
+          splitHostGroup?.dataset.bkLiquidSplit === 'moving' && host.closest('.bk-glass-split__anchor')
+            ? Number(splitHostGroup.dataset.bkLiquidSplitAnchorPeak || 0)
+            : 0
         // Glass that grows sideways keeps its canvas's width to steps of GROW_WIDE: the rest of a step is spare room past its right edge.
-        const spare = roomX > 0 && !fixedWidth ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE : 0
+        const spare =
+          splitAnchorPeak > w
+            ? Math.ceil(splitAnchorPeak - w)
+            : roomX > 0 && !fixedWidth
+              ? (GROW_WIDE - ((Math.ceil(w) + 2 * padX) % GROW_WIDE)) % GROW_WIDE
+              : 0
         const origin = `${padX + w / 2}px ${padTop + h / 2}px`
         const undo = px === 1 && py === 1 ? '' : `${(1 / px).toFixed(6)} ${(1 / py).toFixed(6)}`
         if (undo !== unstretched || (undo && origin !== unstretchedAt)) {
@@ -1045,7 +1061,7 @@ export function attachGlassLayer(
                 skip: (el) =>
                   el === host ||
                   el.hasAttribute('data-glass-skip') ||
-                  (!!splitGroup && el.classList.contains('bk-glass-split__buds') && splitGroup.contains(el)) ||
+                  (!!splitGroup && el === splitGroup) ||
                   (!!except && el.matches(except)),
                 onStale: dirty,
               })
@@ -1108,22 +1124,20 @@ export function attachGlassLayer(
                     dy + h + padBottom < page.box.bottom + 0.05
                   const byScroll = page.scrolled
                   page.scrolled = false
-                  const splitGroup = host.closest('.bk-glass-split')
-                  const splitAnchorMoving =
-                    splitGroup?.getAttribute('data-bk-liquid-split') === 'moving' &&
-                    !!host.closest('.bk-glass-split__anchor') &&
-                    page.canvas.width > 0 &&
-                    !recoloured
+                  const splitGroup = inSplit ? host.closest('.bk-glass-split') : null
+                  const splitMoving = splitGroup?.getAttribute('data-bk-liquid-split') === 'moving'
+                  const splitCachedMoving = splitMoving && page.canvas.width > 0 && !recoloured && holds
                   // Glass this one melts into (COHESION) is the same body now: the picture leaves it out.
-                  // A stationary split anchor never snapshots its sibling buds, so regrouping needs no drawDom.
+                  // Split siblings already exclude the whole `.bk-glass-split` group from their backdrop
+                  // snapshot, so COHESION regrouping never invalidates their cached backdrop strip.
                   if (page.near !== view.near) {
                     page.near = view.near
-                    if (!splitAnchorMoving) page.stale = true
+                    if (!splitGroup) page.stale = true
                   }
                   const aged = now - page.at > (live ? 12 : 120)
                   const carried = rides && byScroll
                   const again =
-                    !splitAnchorMoving &&
+                    !splitCachedMoving &&
                     !!page.ctx &&
                     (page.stale || recoloured || (!holds && ((moved && !rides) || (aged && !carried))))
                   clearTimeout(page.timer)
@@ -1167,7 +1181,7 @@ export function attachGlassLayer(
                         el === host ||
                         el.hasAttribute('data-glass-skip') ||
                         !!view.near?.includes(el) ||
-                        (!!splitGroup && el.classList.contains('bk-glass-split__buds') && splitGroup.contains(el)) ||
+                        (!!splitGroup && el === splitGroup) ||
                         (!!except && el.matches(except)),
                       onStale: () => {
                         page.stale = true
@@ -1305,25 +1319,61 @@ export function attachGlassLayer(
     target.addEventListener('pointercancel', onUp)
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
+    // Synchronously seed visibility when mounted on screen (critical for dynamically mounted
+    // BkGlassSplitAction buds so WebGL2 renders Frame 0 instead of waiting 1–2 frames for IO).
+    if (inSplit) {
+      const ir = host.getBoundingClientRect()
+      if (ir.width > 0 && ir.height > 0 && ir.bottom > 0 && ir.top < window.innerHeight && ir.right > 0 && ir.left < window.innerWidth) {
+        view.visible = true
+      }
+    }
     const io = new IntersectionObserver(([entry]) => {
       if (!entry) return
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      if (inSplit && sampled && next === view.visible) return
+      view.visible = next
       dirty()
     })
     io.observe(host)
-    const ro = new ResizeObserver(dirty)
-    ro.observe(host)
-    // The host's owner resized it by hand and says so (see the top of this file).
-    host.addEventListener('glass-measure', dirty)
-    // Pure position change (e.g. BkGlassSplitAction spring flight): repaint on GPU without
-    // toggling data-glass-ready or forcing synchronous getComputedStyle reflows.
+    // Pure position / split-width change (e.g. BkGlassSplitAction spring flight): update width
+    // and repaint on GPU without forcing synchronous getComputedStyle / surfaceColorOf reflows.
     const onMove = () => {
+      if (!sampled) {
+        dirty()
+        return
+      }
+      if (inSplit) {
+        const nw = host.offsetWidth
+        if (nw > 1 && nw !== w) w = nw
+      }
       view.repaint = true
       engine.wake()
     }
+    const ro = new ResizeObserver(() => {
+      if (inSplit && sampled && host.closest('[data-bk-liquid-split="moving"]')) {
+        onMove()
+        return
+      }
+      dirty()
+    })
+    ro.observe(host)
+    // The host's owner resized it by hand and says so (see the top of this file).
+    host.addEventListener('glass-measure', dirty)
     host.addEventListener('glass-move', onMove)
     // Content changes (label, selected state) re-check the droplet and colours.
-    const mo = new MutationObserver(dirty)
+    // Skip redundant refresh during BkGlassSplitAction flight when BkGlassSwap cleans up old spans.
+    const mo = new MutationObserver((records) => {
+      if (
+        inSplit &&
+        sampled &&
+        host.closest('[data-bk-liquid-split="moving"]') &&
+        records.every((rec) => rec.type === 'childList')
+      ) {
+        onMove()
+        return
+      }
+      dirty()
+    })
     mo.observe(host, {
       childList: true,
       attributes: true,
