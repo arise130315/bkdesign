@@ -31,6 +31,11 @@ const SPLIT_SPRING = { omega: 12.5, zeta: 0.78 } as const;
 const MERGE_SPRING = { omega: 14, zeta: 0.92 } as const;
 const REST_GAP_PX = 8;
 
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const u = clamp((x - edge0) / (edge1 - edge0));
+  return u * u * (3 - 2 * u);
+}
+
 /**
  * BkGlassSplitAction — 1 按钮 ↔ 多按钮液态水滴分裂合拢容器(Split / Coalesce 动词)。
  *
@@ -171,6 +176,7 @@ export function BkGlassSplitAction({
     };
 
     const clearInline = () => {
+      delete root.dataset.bkLiquidSplitBlend;
       root.style.gap = '';
       buds.style.width = '';
       buds.style.transform = '';
@@ -182,6 +188,12 @@ export function BkGlassSplitAction({
 
     const applyFrame = (x: number) => {
       const t = clamp(x);
+      // Continuous liquid cohesion pinch: thick metaball neck while emerging/merging (x < 0.42),
+      // smoothly thinning to 0 by x = 0.88 so droplets detach gracefully BEFORE coming to rest
+      // (eliminates the freeze-with-bridge -> 1-frame snap artifact at settle).
+      const cohesionBlend = 1 - smoothstep(0.42, 0.88, t);
+      root.dataset.bkLiquidSplitBlend = cohesionBlend.toFixed(3);
+
       // Smoothly morph anchor pill width (`批量选择` ↔ `取消`) so its edge never snaps
       const curAnchorW = anchorW0 + (anchorW1 - anchorW0) * t;
       anchorWidthRef.current = curAnchorW;
@@ -219,7 +231,7 @@ export function BkGlassSplitAction({
       stepSpring(s, target, tune, dt);
       applyFrame(s.x);
       if (expanded) {
-        if (Math.abs(1 - s.x) < 0.004 && Math.abs(s.v) < 0.02) {
+        if (Math.abs(1 - s.x) < 0.008 && Math.abs(s.v) < 0.04) {
           s.x = 1;
           s.v = 0;
           clearInline();
@@ -234,6 +246,7 @@ export function BkGlassSplitAction({
         s.x = 0;
         s.v = 0;
         // Hide buds & restore resting anchor width before React unmounts buds
+        delete root.dataset.bkLiquidSplitBlend;
         root.style.gap = '';
         buds.style.width = '0px';
         buds.style.opacity = '0';

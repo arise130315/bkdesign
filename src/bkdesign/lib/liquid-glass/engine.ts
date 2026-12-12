@@ -2419,8 +2419,9 @@ function createEngine(): GlassEngine | null {
     const pool: Melt[] = []
     const showing = new Set<GlassView>()
     const layers = new Map<Element, Element | null>()
-    const splitGroups = new Map<Element, Element | null>()
+    const splitGroups = new Map<Element, HTMLElement | null>()
     const splitOpacities = new Map<Element, number>()
+    const splitBlends = new Map<Element, number>()
     for (const v of views) {
       if (v.button !== true || !v.visible) continue
       const host = hostOf(v)
@@ -2436,7 +2437,11 @@ function createEngine(): GlassEngine | null {
       const at = measure(v, m)
       if (at) {
         layers.set(at.host, layerOfHost(at.host))
-        splitGroups.set(at.host, at.host.closest('[data-bk-liquid-split="moving"]'))
+        const splitEl = at.host.closest<HTMLElement>('[data-bk-liquid-split="moving"]')
+        splitGroups.set(at.host, splitEl)
+        const rawBlend = splitEl?.dataset.bkLiquidSplitBlend
+        const parsedBlend = rawBlend !== undefined ? Number(rawBlend) : 1
+        splitBlends.set(at.host, Number.isFinite(parsedBlend) ? clamp(parsedBlend) : 1)
         splitOpacities.set(at.host, budOp)
         pool.push(at)
       }
@@ -2455,7 +2460,10 @@ function createEngine(): GlassEngine | null {
         const minRest = Math.min(a.rest, b.rest)
         const activeSplit = !!aSplit && aSplit === (splitGroups.get(b.host) ?? null)
         const pairOp = Math.min(aOp, splitOpacities.get(b.host) ?? 1)
-        const soft = activeSplit ? Math.max(cohesionSoftness(minRest), minRest * 0.48) * pairOp : cohesionSoftness(minRest)
+        const baseSoft = cohesionSoftness(minRest)
+        const pairBlend = activeSplit ? Math.min(splitBlends.get(a.host) ?? 0, splitBlends.get(b.host) ?? 0) : 0
+        const extraSoft = Math.max(0, minRest * 0.48 - baseSoft) * pairBlend * pairOp
+        const soft = baseSoft + extraSoft
         if (soft <= 0) continue
         const gap = Math.max(Math.abs(b.x - a.x) - a.hx - b.hx, Math.abs(b.y - a.y) - a.hy - b.hy)
         // The bridge eases in as they near each other: none at `soft` apart, all of it at half that.
