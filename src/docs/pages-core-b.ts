@@ -282,7 +282,7 @@ export function SlugInput() {
         bi('破坏性操作传 `alert` 开启窄幅警示模式（点击背景遮罩不误关）。', 'Destructive confirmations with `alert={true}` so backdrop clicks cannot dismiss accidentally.'),
       ],
       avoid: [
-        bi('无需打断用户心流的操作成功反馈，请改用右上角轻提示 `bkGlassToast`。', 'Non-blocking status feedback—use `bkGlassToast` instead.'),
+        bi('无需打断用户心流的操作成功反馈，请改用应用容器居中上方轻提示 `bkGlassToast`。', 'Non-blocking status feedback—use top-center `bkGlassToast` instead.'),
       ],
       usage: `import { useState } from 'react'
 import { BkGlassButton, BkGlassDialog } from '@/bkdesign'
@@ -394,12 +394,12 @@ export function FeaturePills() {
     name: 'BkGlassToaster',
     verb: bi('抵达 · Arrive', 'Arrive'),
     description: bi(
-      '统一采用单行紧凑布局与精简文案的全局轻提示，严格对齐 Blink 语义色系液态玻璃（默认清透液态玻璃、成功绿色系、信息/加载蓝色系、警告橙色系、错误红色系）。',
-      'Single-line concise notifications rendered in Blink semantic-tinted Liquid Glass (clear default, green success, blue info/loading, amber warning, rose error).',
+      '默认显示在应用容器居中上方、统一采用单行紧凑布局与精简文案的全局轻提示，严格对齐 Blink 语义色系液态玻璃（默认清透液态玻璃、成功绿色系、信息/加载蓝色系、警告橙色系、错误红色系）。',
+      'Top-center single-line concise notifications rendered in Blink semantic-tinted Liquid Glass (clear default, green success, blue info/loading, amber warning, rose error).',
     ),
     signature: bi(
-      '36px 单行横条自适应文案宽度，抵达时带动页面局部汇聚涟漪，多条通知自动叠放并支持展开「收起 / 清空」与横滑关闭。',
-      'Compact 36px content-hugging single-line bars with `gatherPage` arrival ripple, depth stacking, expandable queue and swipe dismissal.',
+      '默认停靠在应用容器居中上方（top-center），36px 单行横条自适应文案宽度，抵达时带动页面局部汇聚涟漪，多条通知自动叠放并支持展开「收起 / 清空」与横滑关闭。',
+      'Anchored at the top-center of the application container by default: compact 36px content-hugging single-line bars with `gatherPage` arrival ripple, depth stacking, expandable queue and swipe dismissal.',
     ),
     hero: 'bk-toast-basic',
     blocks: componentBlocks({
@@ -422,18 +422,19 @@ export function SaveAction() {
 }`,
       notes: [
         bi(
-          '**语义色系液态玻璃与单行净化：** 所有提示条统一为单行 36px 液态玻璃横条（`default` 清透玻璃、`success` 绿色系液态玻璃、`info`/`loading` 蓝色系液态玻璃、`warning` 橙色系液态玻璃、`error` 红色系液态玻璃），且自动去除末尾中文句号。',
-          '**Semantic Liquid Glass & single-line copy:** Every toast bar renders as a 36px single-line semantic Liquid Glass capsule and strips trailing full stops automatically.',
+          '**应用容器居中上方定位与五色语义液态玻璃：** `<BkGlassToaster />` 默认固定在应用视口居中上方（`position="top-center"`），嵌套在局部相对定位应用容器内时可传 `withinContainer`；所有提示条统一为单行 36px 液态玻璃横条（`default` 清透玻璃、`success` 绿色系、`info`/`loading` 蓝色系、`warning` 橙色系、`error` 红色系），且自动去除末尾中文句号。',
+          '**Top-center container placement & semantic Liquid Glass:** `<BkGlassToaster />` anchors at the top-center of the application container by default (`position="top-center"`, or scoped via `withinContainer`), rendering every toast as a 36px single-line semantic Liquid Glass capsule.',
         ),
       ],
       props: [
-        { name: 'bkGlassToast.show / success / info / warning / error / loading', type: '(title: string) => string', description: bi('按语义色系弹出单行液态玻璃轻提示并返回唯一 `id`。', 'Pushes a single-line semantic Liquid Glass toast and returns its `id`.') },
+        { name: 'bkGlassToast.show / success / info / warning / error / loading', type: '(title: string) => string', description: bi('在应用容器居中上方按语义色系弹出单行液态玻璃轻提示并返回唯一 `id`。', 'Pushes a top-center single-line semantic Liquid Glass toast and returns its `id`.') },
         { name: 'bkGlassToast.promise', type: '(task: Promise<T>, messages) => Promise<T>', description: bi('自动跟踪 Promise 从蓝色系 `loading` 原位平滑过渡至绿色系 `success` 或红色系 `error`。', 'Transitions a toast in-place from `loading` to `success` or `error`.') },
-        { name: 'position (BkGlassToaster)', type: "'top-right' | 'top-center' | 'bottom-right' | 'bottom-center'", default: "'top-right'", description: bi('全局挂载宿主在视口的停靠方位。', 'Viewport anchor position for `<BkGlassToaster />`.') },
+        { name: 'position (BkGlassToaster)', type: "'top-center' | 'top-right' | 'bottom-center' | 'bottom-right'", default: "'top-center'", description: bi('在应用容器内的停靠方位，默认居中上方（`top-center`）。', 'Anchor position inside the application container; defaults to `top-center`.') },
+        { name: 'withinContainer (BkGlassToaster)', type: 'boolean', default: 'false', description: bi('设为 `true` 时以 `position: absolute` 锚定在最近相对定位的应用容器居中上方；默认固定在应用视口居中上方。', 'When `true`, anchors with `position: absolute` inside the nearest positioned application container.') },
         { name: 'gather (BkGlassToaster)', type: 'boolean', default: 'true', description: bi('新通知抵达时是否触发 `gatherPage` 页面轻倾与色散波纹。', 'Plays the `gatherPage` page lean and ripple when a toast lands.') },
       ],
       a11y: bi(
-        '错误通知采用 `role="alert"` 立即播报，其余采用 `role="status"` 礼貌播报；支持左右滑动或悬停点击左上角关闭钮移除。',
+        '错误通知采用 `role="alert"` 立即播报，其余采用 `role="status"` 礼貌播报；支持左右滑动或悬停点击右上角关闭钮移除。',
         'Uses `role="alert"` for errors and `role="status"` for routine updates, supporting swipe dismissal and keyboard-focusable close controls.',
       ),
     }),

@@ -81,7 +81,7 @@ export const CURATED_RELEASES: Release[] = [
     version: '1.6.1',
     date: '2026-12-10',
     title: bi(
-      '精修 iOS 26 光学参数与 1.24× 指针跟随流光，打磨右上角叠放通知手势。',
+      '精修 iOS 26 光学参数与 1.24× 指针跟随流光，打磨居中上方叠放通知手势。',
       'Refined iOS 26 optical presets, 1.24× pointer-following shimmer and stacked toast gestures.',
     ),
     changes: [
@@ -98,8 +98,8 @@ export const CURATED_RELEASES: Release[] = [
         kind: 'improved',
         page: 'toast',
         text: bi(
-          '`BkGlassToaster` 支持右上角多卡叠放、点击展开头部「收起 / 清空」栏、横向滑走关闭与句末全角句号自动净化。',
-          '`BkGlassToaster` adds top-right card piling, expandable “Show less / Clear” header, swipe-to-dismiss and full-stop cleanup.',
+          '`BkGlassToaster` 支持应用容器居中上方多卡叠放、点击展开头部「收起 / 清空」栏、横向滑走关闭与句末全角句号自动净化。',
+          '`BkGlassToaster` adds top-center card piling, expandable “Show less / Clear” header, swipe-to-dismiss and full-stop cleanup.',
         ),
       },
       {

@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.7.3",
+    "date": "2026-12-12",
+    "blinkCommit": "5fea0487-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (5fea0487-dirty) 同步 3 项组件与令牌更新。",
+      "en": "Synced 3 component and token updates from Blink (5fea0487-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "ai",
+        "text": {
+          "zh": "同步更新 `COMPONENTS.md`。",
+          "en": "Synced updates to `COMPONENTS.md` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "toast",
+        "text": {
+          "zh": "同步更新 `BkGlassToaster.tsx、Toast.tsx`。",
+          "en": "Synced updates to `BkGlassToaster.tsx, Toast.tsx` from Blink (5fea0487-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bk-liquid-glass.css`。",
+          "en": "Synced updates to `bk-liquid-glass.css` from Blink (5fea0487-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.7.2",
     "date": "2026-12-11",
     "blinkCommit": "5fea0487-dirty",

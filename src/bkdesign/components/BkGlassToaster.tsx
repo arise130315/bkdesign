@@ -449,7 +449,7 @@ function ToastHead({
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [shown]);
 
   const haze = useMemo(() => hazeLayers(PANE_BLUR, cut), [cut]);
 
@@ -728,8 +728,10 @@ function ToastCard({
 }
 
 export interface BkGlassToasterProps {
-  /** 停靠方位：默认 top-right。 */
-  position?: 'top-right' | 'bottom-right' | 'top-center' | 'bottom-center';
+  /** 停靠方位：默认 top-center（应用容器居中上方）。 */
+  position?: 'top-center' | 'top-right' | 'bottom-center' | 'bottom-right';
+  /** 设为 true 时以 position: absolute 锚定在最近相对定位的应用容器居中上方；默认固定在应用视口居中上方。 */
+  withinContainer?: boolean;
   /** 开启页面汇聚倾入 + 色散波纹（gatherPage，默认 true）。 */
   gather?: boolean;
   /** 展开列表顶部标题。 */
@@ -738,12 +740,13 @@ export interface BkGlassToasterProps {
 }
 
 /**
- * BkGlassToaster — 单行液态玻璃全局轻提示栈（Arrive 动词）。
+ * BkGlassToaster — 单行液态玻璃全局轻提示栈（Arrive 动词），默认停靠在应用容器的居中上方（`top-center`）。
  * 布局与图标严格对齐 Figma 节点 `1089:5997`（单行 36px 紧凑横条、12px 圆角、16px 语义填充图标、13px/20px 精简文案），
  * 材质全面对齐 Blink 语义色系液态玻璃（默认=清透液态玻璃；成功=绿色系液态玻璃；信息/加载=蓝色系液态玻璃；警告=橙色系液态玻璃；错误=红色系液态玻璃）。
  */
 export function BkGlassToaster({
-  position = 'top-right',
+  position = 'top-center',
+  withinContainer = false,
   gather = true,
   title = '通知',
   labels,
@@ -780,10 +783,14 @@ export function BkGlassToaster({
   const frontBox = boxes[visible[0]!.id] ?? { w: 0, h: DEFAULT_BAR_H };
   const offsets: number[] = [];
   let acc = 0;
+  let maxCardW = frontBox.w;
   for (const item of visible) {
     offsets.push(acc);
-    acc += (boxes[item.id]?.h ?? DEFAULT_BAR_H) + GAP;
+    const box = boxes[item.id];
+    acc += (box?.h ?? DEFAULT_BAR_H) + GAP;
+    if (box && box.w > maxCardW) maxCardW = box.w;
   }
+  const stackWidth = Math.max(200, maxCardW);
 
   const totalHeight = open
     ? Math.max(frontBox.h, acc - GAP + HEAD)
@@ -801,8 +808,14 @@ export function BkGlassToaster({
       ref={regionRef}
       data-glass-skip=""
       data-listed={open ? '' : undefined}
-      className={`bk-glass-toaster bk-glass-toaster--${position}`}
-      style={{ height: `${totalHeight}px` }}
+      className={[
+        'bk-glass-toaster',
+        `bk-glass-toaster--${position}`,
+        withinContainer ? 'bk-glass-toaster--in-container' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ height: `${totalHeight}px`, '--bk-toast-stack-w': `${stackWidth}px` } as CSSProperties}
       onPointerDown={(e) => {
         downPos.current = { x: e.clientX, y: e.clientY };
       }}

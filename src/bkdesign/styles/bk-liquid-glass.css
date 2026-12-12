@@ -1927,14 +1927,20 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   pointer-events: none;
 }
 
-/* —— BkGlassToaster (Arrive — 单行 Figma 1089:5997 布局 + Blink 语义色系液态玻璃) —— */
+/* —— BkGlassToaster (Arrive — 应用容器居中上方单行 Figma 1089:5997 布局 + Blink 语义色系液态玻璃) —— */
 .bk-glass-toaster {
+  --bk-toast-stack-w: 220px;
   position: fixed;
   z-index: 2147483000;
-  width: min(264px, calc(100vw - 32px));
+  width: min(440px, calc(100vw - 32px));
   pointer-events: none;
   contain: layout;
   transition: height 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bk-glass-toaster--in-container {
+  position: absolute;
+  z-index: 60;
+  width: min(440px, calc(100% - 32px));
 }
 .bk-glass-toaster--top-right {
   top: var(--bk-space-16);
@@ -1972,8 +1978,21 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
 }
 .bk-glass-toast-head.is-shown {
   pointer-events: auto;
+  -webkit-app-region: no-drag;
   opacity: 1;
   translate: 0 0;
+}
+.bk-glass-toaster--top-center .bk-glass-toast-head,
+.bk-glass-toaster--bottom-center .bk-glass-toast-head {
+  inset-inline: auto;
+  left: 50%;
+  width: var(--bk-toast-stack-w);
+  max-width: 100%;
+  translate: -50% 6px;
+}
+.bk-glass-toaster--top-center .bk-glass-toast-head.is-shown,
+.bk-glass-toaster--bottom-center .bk-glass-toast-head.is-shown {
+  translate: -50% 0;
 }
 .bk-glass-toast-head__haze {
   position: absolute;
@@ -2015,6 +2034,7 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   width: max-content;
   max-width: 100%;
   pointer-events: auto;
+  -webkit-app-region: no-drag;
   border: 1px solid var(--bk-color-line-light);
   border-radius: var(--bk-round-surface-sm);
   corner-shape: var(--bk-corner);
@@ -2092,6 +2112,14 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
 }
 .bk-glass-toast[data-ending-style][data-swipe-direction="left"] {
   translate: -110% var(--bk-toast-y, 0px);
+}
+.bk-glass-toaster--top-center .bk-glass-toast[data-ending-style][data-swipe-direction="right"],
+.bk-glass-toaster--bottom-center .bk-glass-toast[data-ending-style][data-swipe-direction="right"] {
+  translate: calc(-50% + 120%) var(--bk-toast-y, 0px);
+}
+.bk-glass-toaster--top-center .bk-glass-toast[data-ending-style][data-swipe-direction="left"],
+.bk-glass-toaster--bottom-center .bk-glass-toast[data-ending-style][data-swipe-direction="left"] {
+  translate: calc(-50% - 120%) var(--bk-toast-y, 0px);
 }
 .bk-glass-toast__shadow {
   position: absolute;
@@ -2239,6 +2267,11 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   opacity: 0;
   cursor: pointer;
   transition: opacity 150ms ease, scale 150ms ease, color 150ms ease;
+}
+.bk-glass-toaster--top-center .bk-glass-toast__corner-close,
+.bk-glass-toaster--bottom-center .bk-glass-toast__corner-close {
+  left: auto;
+  right: -6px;
 }
 .bk-glass-toast__corner-close svg {
   display: block;

@@ -52,7 +52,7 @@ export default function BkToastBasicDemo() {
           </BkGlassButton>
         </div>
         <p className="text-center text-caption text-muted-foreground">
-          连点多条可叠成右上角液态玻璃通知堆，点击卡片堆展开完整列表，亦支持横滑关闭
+          轻提示默认显示在应用容器的居中上方；连点多条可叠成液态玻璃通知堆，点击展开完整列表，亦支持横滑关闭
         </p>
       </div>
     </GridBackdrop>

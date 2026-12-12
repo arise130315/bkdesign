@@ -1734,7 +1734,7 @@ export default function BkDialogBasicDemo() {
 
 **不适用场景**
 
-- 无需打断用户心流的操作成功反馈，请改用右上角轻提示 `bkGlassToast`。
+- 无需打断用户心流的操作成功反馈，请改用应用容器居中上方轻提示 `bkGlassToast`。
 
 ## 安装
 
@@ -2009,7 +2009,7 @@ Source: https://arise130315.github.io/bkdesign/docs/accordion
 
 # 轻提示 (BkGlassToaster)
 
-> 统一采用单行紧凑布局与精简文案的全局轻提示，严格对齐 Blink 语义色系液态玻璃（默认清透液态玻璃、成功绿色系、信息/加载蓝色系、警告橙色系、错误红色系）。
+> 默认显示在应用容器居中上方、统一采用单行紧凑布局与精简文案的全局轻提示，严格对齐 Blink 语义色系液态玻璃（默认清透液态玻璃、成功绿色系、信息/加载蓝色系、警告橙色系、错误红色系）。
 
 ```tsx
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
@@ -2066,7 +2066,7 @@ export default function BkToastBasicDemo() {
           </BkGlassButton>
         </div>
         <p className="text-center text-caption text-muted-foreground">
-          连点多条可叠成右上角液态玻璃通知堆，点击卡片堆展开完整列表，亦支持横滑关闭
+          轻提示默认显示在应用容器的居中上方；连点多条可叠成液态玻璃通知堆，点击展开完整列表，亦支持横滑关闭
         </p>
       </div>
     </GridBackdrop>
@@ -2103,20 +2103,21 @@ export function SaveAction() {
 }
 ```
 
-> **语义色系液态玻璃与单行净化：** 所有提示条统一为单行 36px 液态玻璃横条（`default` 清透玻璃、`success` 绿色系液态玻璃、`info`/`loading` 蓝色系液态玻璃、`warning` 橙色系液态玻璃、`error` 红色系液态玻璃），且自动去除末尾中文句号。
+> **应用容器居中上方定位与五色语义液态玻璃：** `<BkGlassToaster />` 默认固定在应用视口居中上方（`position="top-center"`），嵌套在局部相对定位应用容器内时可传 `withinContainer`；所有提示条统一为单行 36px 液态玻璃横条（`default` 清透玻璃、`success` 绿色系、`info`/`loading` 蓝色系、`warning` 橙色系、`error` 红色系），且自动去除末尾中文句号。
 
 ## API 参考
 
 | 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `bkGlassToast.show / success / info / warning / error / loading` | `(title: string) => string` | — | 按语义色系弹出单行液态玻璃轻提示并返回唯一 `id`。 |
+| `bkGlassToast.show / success / info / warning / error / loading` | `(title: string) => string` | — | 在应用容器居中上方按语义色系弹出单行液态玻璃轻提示并返回唯一 `id`。 |
 | `bkGlassToast.promise` | `(task: Promise<T>, messages) => Promise<T>` | — | 自动跟踪 Promise 从蓝色系 `loading` 原位平滑过渡至绿色系 `success` 或红色系 `error`。 |
-| `position (BkGlassToaster)` | `'top-right' \| 'top-center' \| 'bottom-right' \| 'bottom-center'` | `'top-right'` | 全局挂载宿主在视口的停靠方位。 |
+| `position (BkGlassToaster)` | `'top-center' \| 'top-right' \| 'bottom-center' \| 'bottom-right'` | `'top-center'` | 在应用容器内的停靠方位，默认居中上方（`top-center`）。 |
+| `withinContainer (BkGlassToaster)` | `boolean` | `false` | 设为 `true` 时以 `position: absolute` 锚定在最近相对定位的应用容器居中上方；默认固定在应用视口居中上方。 |
 | `gather (BkGlassToaster)` | `boolean` | `true` | 新通知抵达时是否触发 `gatherPage` 页面轻倾与色散波纹。 |
 
 ## 无障碍与降级
 
-错误通知采用 `role="alert"` 立即播报，其余采用 `role="status"` 礼貌播报；支持左右滑动或悬停点击左上角关闭钮移除。
+错误通知采用 `role="alert"` 立即播报，其余采用 `role="status"` 礼貌播报；支持左右滑动或悬停点击右上角关闭钮移除。
 
 Source: https://arise130315.github.io/bkdesign/docs/toast
 
@@ -3349,7 +3350,7 @@ export default function BkFloatingPillBasicDemo() {
 
 **不适用场景**
 
-- 常规页面主操作按钮请用 `BkGlassButton`；右上角瞬态全局通知请用 `bkGlassToast`。
+- 常规页面主操作按钮请用 `BkGlassButton`；应用容器居中上方瞬态全局通知请用 `bkGlassToast`。
 
 ## 安装
 

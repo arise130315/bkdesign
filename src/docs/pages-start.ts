@@ -142,7 +142,7 @@ export function App() {
             '**Controls & navigation (Clear / Tinted):** For pill navbars, segmented controls, buttons, icon buttons and `.bk-dock` toolbars, emphasizing rim refraction and cursor shimmer.',
           ),
           bi(
-            '**浮层面板层（Pane 10.25px 磨砂）：** 用于下拉菜单、气泡面板、搜索结果、对话框与右上角轻提示，压暗或柔化底层干扰，保证多行正文阅读对比度。',
+            '**浮层面板层（Pane 10.25px 磨砂）：** 用于下拉菜单、气泡面板、搜索结果、对话框与居中上方轻提示，压暗或柔化底层干扰，保证多行正文阅读对比度。',
             '**Overlay panes (10.25px frosted Pane):** For dropdowns, popovers, search results, dialogs and toasts—softening busy backdrops so multi-line copy stays effortless to read.',
           ),
           bi(

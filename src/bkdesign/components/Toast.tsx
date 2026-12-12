@@ -1,7 +1,7 @@
 // Lightweight transient toast unified with Liquid Glass BkGlassToaster (Arrive verb).
 // Preserves full legacy Toast API (message, details, code, ttlMs, onDismiss, action, role, placement).
 // When WebGL2 Liquid Glass is enabled in a real browser and no multi-line `code` block is attached,
-// delegates directly to the global top-right BkGlassToaster (page lean-in + chromatic ripple +
+// delegates directly to the global top-center BkGlassToaster (page lean-in + chromatic ripple +
 // stacked pile + swipe-to-dismiss). In jsdom / glass-off / code-block mode, renders inline `.bk-toast`.
 
 import { useEffect, useRef } from 'react';

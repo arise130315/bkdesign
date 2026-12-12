@@ -483,7 +483,7 @@ export function AttachmentRow() {
         bi('长对话流底部「回到最新消息 ↓」悬浮钮、画布角落实时同步/离线状态小胶囊。', '“Jump to latest ↓” scroll pills and corner sync/offline canvas status capsules.'),
       ],
       avoid: [
-        bi('常规页面主操作按钮请用 `BkGlassButton`；右上角瞬态全局通知请用 `bkGlassToast`。', 'Primary page buttons (`BkGlassButton`) or transient top-right notifications (`bkGlassToast`).'),
+        bi('常规页面主操作按钮请用 `BkGlassButton`；应用容器居中上方瞬态全局通知请用 `bkGlassToast`。', 'Primary page buttons (`BkGlassButton`) or transient top-center notifications (`bkGlassToast`).'),
       ],
       usage: `<button type="button" className="bk-floating-pill bk-floating-pill--interactive">
   回到最新消息 ↓
