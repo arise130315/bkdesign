@@ -139,7 +139,7 @@ const COMPONENT_ENTRIES: Record<string, string[]> = {
   dialog: [bkComp('BkGlassDialog.tsx'), bkStyle('bk-dialog.css')],
   accordion: [bkComp('BkGlassAccordion.tsx')],
   toast: [bkComp('BkGlassToaster.tsx'), bkComp('Toast.tsx'), bkStyle('bk-toast.css')],
-  'date-reel': [bkComp('BkGlassDateReel.tsx')],
+  'date-reel': [bkComp('BkGlassDateReel.tsx'), bkLib('date-reel-model.ts')],
   sweep: [bkLib('glass-sweep.ts'), bkLib('glass-gather.ts')],
   carousel: ['src/components/BkGlassCarousel.tsx'],
   'split-action': [bkComp('BkGlassSplitAction.tsx')],

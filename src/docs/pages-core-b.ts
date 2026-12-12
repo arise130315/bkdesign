@@ -446,37 +446,60 @@ export function SaveAction() {
     name: 'BkGlassDateReel',
     verb: bi('旋转 · Spin', 'Spin'),
     description: bi(
-      '年、月、日三列独立惯性拖拽与滚轮步进的日期选择器，中央横贯清透放大液态玻璃选定条。',
-      'A 3-column year, month and day wheel picker with rubber-band drag physics and a central magnifying Liquid Glass selection band.',
+      '如圆柱滚筒般转动的 3D 日期与时间选择器：轻甩滑行并精准吸附整格，拖过尽头带橡皮筋回弹；支持纯日期、纯时间与日期时间三模式，完整支持键盘步进、数字直输与外部控制器联动。',
+      'A 3D cylindrical drum picker for date and time. Flick to glide and snap onto an entry, drag past bounds for rubber-band stretch, and control via keyboard, typing, or an external controller.',
     ),
     signature: bi(
-      '上下拖拽超出边界时具备 0.28× 阻尼橡皮筋手感，松手自动吸附最近刻度并联动修正闰年与大小月天数。',
-      'Features 0.28× rubber-band overscroll damping, snap-to-row settling and automatic days-in-month clamping.',
+      '每行绕圆柱旋转 20° 并随透视渐窄渐隐（cos^1.5）；月/日/时/分首尾无限循环，年份与上下午到端橡皮筋回弹；中央一条克制的扁平高亮带叠加锐利文字层，零第三方 UI 库依赖。',
+      '20° per row cylindrical perspective with cos^1.5 falloff, cyclic month/day/hour/minute wheels, rubber-band bounded year & AM/PM, a quiet flat band with a crisp overlay window, and zero third-party UI dependencies.',
     ),
     hero: 'bk-date-reel-basic',
     blocks: componentBlocks({
       item: 'date-reel',
       use: [
-        bi('定时自动化任务日期设定、里程碑复盘回溯、移动端与桌面端一致的紧凑滚轮选日。', 'Scheduled automation dates, milestone pickers and touch-friendly date selection.'),
+        bi('近期定时任务与提醒排期（如 Blink 定时任务排程弹窗）、预约时段选择，以及配合 `mode="time"` 与 `minuteStep` 快速选整刻时间。', 'Near-term scheduled tasks, reminders (used in Blink AutomationEditModal), and time-only pickers with `mode="time"` and `minuteStep`.'),
+        bi('触控板与移动端手势操作，轻甩滚轮比逐位敲数字更顺手。', 'Trackpad and touch screens where flicking a wheel is quicker than typing digits.'),
       ],
       avoid: [
-        bi('跨度几十年的出生年月日快速录入，提供可直接敲数字的 `BkGlassInput` 往往更快。', 'Birthdate entry spanning many decades where typing digits directly into `BkGlassInput` is faster.'),
+        bi('跨度几十年的出生年月日快速录入，直接用 `BkGlassInput` 键入更快。', 'Far-off dates like birthdays where typing directly is faster.'),
+        bi('需要直观对照星期几与整月格局的跨周排期，更适合日历网格视图。', 'Choosing a date by its position in a month grid—a calendar shows that better.'),
       ],
       usage: `import { useState } from 'react'
-import { BkGlassDateReel } from '@/bkdesign'
+import { BkGlassButton, BkGlassDateReel, createDateReelController } from '@/bkdesign'
 
-export function ScheduleDate() {
-  const [date, setDate] = useState({ year: 2026, month: 12, day: 11 })
-  return <BkGlassDateReel value={date} onChange={setDate} />
+export function SchedulePicker() {
+  const [ctl] = useState(() => createDateReelController())
+  const [value, setValue] = useState<string | null>('2026-12-13T09:00')
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <BkGlassDateReel
+        controller={ctl}
+        defaultValue="2026-12-13T09:00"
+        minuteStep={5}
+        onValueChange={setValue}
+      />
+      <BkGlassButton size="sm" onClick={() => ctl.setValue('2026-12-14T09:00')}>
+        明天 9:00
+      </BkGlassButton>
+    </div>
+  )
 }`,
       props: [
-        { name: 'value / defaultValue', type: '{ year: number; month: number; day: number }', description: bi('受控或非受控年月日对象（`month` 为 `1`–`12`）。', 'Controlled or uncontrolled `{ year, month, day }` value (`month` is `1`–`12`).') },
-        { name: 'onChange', type: '(value: BkGlassDateValue) => void', description: bi('任一滚轮吸附新刻度后触发。', 'Called whenever any wheel column settles on a new value.') },
-        { name: 'minYear / maxYear', type: 'number', default: '1970 / 2036', description: bi('年份滚轮起止范围。', 'Minimum and maximum selectable year.') },
+        { name: 'mode', type: "'datetime' | 'date' | 'time'", default: "'datetime'", description: bi('展示列组合：日期+时间、纯日期或纯时间。', 'Which wheels to show: date & time, date only, or time only.') },
+        { name: 'value / defaultValue / onValueChange', type: 'string | null', description: bi('受控或非受控 ISO 字符串（`"2026-12-13T09:00"` / `"2026-12-13"` / `"09:00"`），滚轮落定或键盘修改时触发回调。', 'Controlled or uncontrolled ISO value (`YYYY-MM-DDTHH:mm`, `YYYY-MM-DD`, or `HH:mm`); `onValueChange` fires when a wheel lands or on key input.') },
+        { name: 'min / max', type: 'string', description: bi('最早与最晚有效 ISO 值；超出范围时中央高亮带文字变红（`data-invalid`），同时限定年份滚轮起止范围。', 'Earliest and latest valid ISO values; out-of-range values tint the active band text red and bound the year reel.') },
+        { name: 'minuteStep', type: '1 | 5 | 10 | 15 | 30', default: '1', description: bi('分钟滚轮的刻度步进，方向键与数字输入会自动对齐最近步进刻度。', 'Minute wheel interval; arrow keys and typed digits snap to the nearest step.') },
+        { name: 'hourCycle', type: '12 | 24', description: bi('强制 12 小时或 24 小时制；缺省时自动跟随语言环境（中文默认 24h、英文默认 12h 带 AM/PM）。', 'Force 12-hour or 24-hour clock; defaults to the active locale.') },
+        { name: 'locale', type: 'string', description: bi('语言环境（控制列顺序、月份名称与时段文案），缺省跟随页面 `<html lang>`。', 'BCP-47 locale controlling wheel order, month labels, and dayPeriod.') },
+        { name: 'size', type: "'md' | 'sm'", default: "'md'", description: bi('滚筒尺寸档位：`md`（36px 行高，标准展示）与 `sm`（30px 行高，适合紧凑气泡弹窗）。', 'Drum density: `md` (36px row) or `sm` (30px compact popover row).') },
+        { name: 'intro', type: 'boolean', default: 'true', description: bi('首次进入视口时各列是否依次交错滚入亮相；气泡弹窗等即时场景建议传 `false`。', 'Play staggered wheel entrance on first viewport intersection; pass `false` inside quick popovers.') },
+        { name: 'controller', type: 'DateReelController', description: bi('由 `createDateReelController()` 创建的外部控制器，调用 `setValue()` 时各列按 70ms 交错平滑滚至目标值。', 'External controller from `createDateReelController()`; `setValue()` rolls every changed wheel in staggered sequence.') },
+        { name: 'name / form / disabled / readOnly', type: 'Form props', description: bi('支持隐藏表单字段同步提交 ISO 字符串与禁用/只读态。', 'Optional hidden input form submission plus disabled and readOnly states.') },
       ],
       a11y: bi(
-        '年、月、日三列均具备独立 `role="spinbutton"`、`aria-valuenow` 与中文读屏值，支持键盘上下方向键逐行步进与鼠标滚轮调节。',
-        'Each wheel exposes `role="spinbutton"` with `aria-valuenow` and `aria-valuetext`, supporting Up/Down arrow keys, mouse wheel and pointer drag.',
+        '每列独立提供 `role="spinbutton"`、`aria-valuenow` 与语义读屏值：`Tab` 切换列，`ArrowUp`/`ArrowDown` 与 `PageUp`/`PageDown`/`Home`/`End` 步进，支持直接键入数字（及 `a`/`p` 切换上下午）；开启 `prefers-reduced-motion` 时立即到位不做晃动。',
+        'Each wheel exposes `role="spinbutton"` with `aria-valuenow` and `aria-valuetext`. Tab moves across wheels; arrows, PageUp/PageDown, Home/End, and direct digit typing adjust values; `prefers-reduced-motion` snaps immediately.',
       ),
     }),
   },

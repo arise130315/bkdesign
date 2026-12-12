@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.8.4",
+    "date": "2026-12-12",
+    "blinkCommit": "fba8d186-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (fba8d186-dirty) 同步 3 项组件与令牌更新。",
+      "en": "Synced 3 component and token updates from Blink (fba8d186-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "ai",
+        "text": {
+          "zh": "同步更新 `COMPONENTS.md`。",
+          "en": "Synced updates to `COMPONENTS.md` from Blink (fba8d186-dirty)."
+        }
+      },
+      {
+        "kind": "new",
+        "page": "date-reel",
+        "text": {
+          "zh": "新增并同步 `BkGlassDateReel.tsx、date-reel-model.ts`。",
+          "en": "Added and synced `BkGlassDateReel.tsx, date-reel-model.ts` from Blink (fba8d186-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `index.ts、bk-liquid-glass.css`。",
+          "en": "Synced updates to `index.ts, bk-liquid-glass.css` from Blink (fba8d186-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.8.3",
     "date": "2026-12-12",
     "blinkCommit": "fba8d186-dirty",

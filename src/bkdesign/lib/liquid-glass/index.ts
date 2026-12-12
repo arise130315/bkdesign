@@ -63,6 +63,7 @@ export {
   clamp,
   lerp,
   smooth,
+  rubberBand,
   stepSpring,
   mixRgb,
   rgbCss,
@@ -185,3 +186,18 @@ export {
 } from './controls/glass/physics'
 export { roundRect, fontFamily, drawTrack, drawLabel, drawIcon, scaleOptics } from './controls/glass/draw'
 export type { GlassViewSpec, GlassViewHandle, GlassViewStats } from './controls/glass/runtime'
+export {
+  DATE_REEL,
+  createDateReelController,
+  formatIsoValue,
+  parseIsoValue,
+  nowIsoValue,
+  isIsoOutOfRange,
+  resolveReelLayout,
+  type BkDateReelMode,
+  type BkDateReelMinuteStep,
+  type BkDateReelSegmentType,
+  type BkDateReelSize,
+  type DateReelParts,
+  type DateReelController,
+} from './date-reel-model'

@@ -1804,74 +1804,106 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   filter: blur(2px);
 }
 
-/* —— BkGlassDateReel (Spin) —— */
+/* —— BkGlassDateReel (Spin — 3D 圆柱滚筒日期时间选择器) —— */
 .bk-glass-reel {
   position: relative;
   display: inline-flex;
   align-items: stretch;
-  gap: var(--bk-space-4);
-  padding: var(--bk-space-10) var(--bk-space-12);
-  border: 1px solid var(--bk-color-line-light);
-  border-radius: var(--bk-round-surface-lg);
-  corner-shape: var(--bk-corner);
-  background: color-mix(in srgb, var(--bk-color-background-middle) 82%, transparent);
-  box-shadow: var(--bk-shadow-md);
-  user-select: none;
   isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.bk-glass-reel[data-dragging] {
+  cursor: grabbing;
+}
+.bk-glass-reel[data-disabled] {
+  opacity: 0.5;
 }
 .bk-glass-reel__band {
   position: absolute;
-  left: var(--bk-space-10);
-  right: var(--bk-space-10);
-  top: 50%;
-  height: 36px;
-  transform: translateY(-50%);
-  border-radius: var(--bk-round-control-sm);
-  corner-shape: var(--bk-corner-control-sm);
-  border: 1px solid var(--bk-color-line-regular);
-  background: color-mix(in srgb, var(--bk-color-background-middle) 52%, transparent);
+  inset-inline: 0;
+  z-index: 1;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  background: var(--bk-color-state-hover);
   pointer-events: none;
-  z-index: 2;
 }
 .bk-glass-reel__col {
   position: relative;
-  z-index: 1;
-  width: 68px;
-  height: 180px;
-  overflow: hidden;
-  cursor: ns-resize;
+  cursor: grab;
   touch-action: none;
-  outline: none;
-  mask-image: linear-gradient(to bottom, transparent, var(--bk-color-text-primary) 26%, var(--bk-color-text-primary) 74%, transparent);
+  padding-inline: var(--bk-space-8);
+  font-size: var(--bk-type-heading-size);
+  font-variant-numeric: tabular-nums;
 }
-.bk-glass-reel__col--wide {
-  width: 88px;
+.bk-glass-reel--sm .bk-glass-reel__col {
+  padding-inline: var(--bk-space-6);
+  font-size: var(--bk-type-title-size);
 }
-.bk-glass-reel__col:focus-visible {
-  outline: 2px solid var(--bk-color-line-focus);
-  border-radius: var(--bk-round-control-sm);
-  corner-shape: var(--bk-corner-control-sm);
+.bk-glass-reel[data-dragging] .bk-glass-reel__col {
+  cursor: grabbing;
 }
-.bk-glass-reel__track {
+.bk-glass-reel[data-disabled] .bk-glass-reel__col {
+  cursor: default;
+}
+.bk-glass-reel__sizer {
+  display: grid;
+  visibility: hidden;
+  font-weight: 500;
+}
+.bk-glass-reel__sizer-item {
+  grid-column-start: 1;
+  grid-row-start: 1;
+  white-space: nowrap;
+}
+.bk-glass-reel__drum {
+  pointer-events: none;
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 72px;
+  inset-inline: var(--bk-space-8);
+  inset-block: 0;
+  z-index: 0;
+  color: var(--bk-color-text-tertiary);
+}
+.bk-glass-reel--sm .bk-glass-reel__drum,
+.bk-glass-reel--sm .bk-glass-reel__window {
+  inset-inline: var(--bk-space-6);
+}
+.bk-glass-reel[data-reel-intro] .bk-glass-reel__drum,
+.bk-glass-reel[data-reel-intro] .bk-glass-reel__window {
+  opacity: 0;
+}
+.bk-glass-reel__window {
+  pointer-events: none;
+  position: absolute;
+  inset-inline: var(--bk-space-8);
+  z-index: 2;
+  overflow: hidden;
+  font-weight: 500;
+  color: var(--bk-color-text-primary);
+}
+.bk-glass-reel[data-invalid] .bk-glass-reel__window {
+  color: rgb(var(--bk-color-error-normal));
+}
+.bk-glass-reel__item {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  text-align: center;
+  white-space: nowrap;
   will-change: transform;
 }
-.bk-glass-reel__cell {
-  height: 36px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--bk-type-body-size);
-  font-variant-numeric: tabular-nums;
-  color: var(--bk-color-text-tertiary);
-  transition: color 120ms ease, font-weight 120ms ease;
+.bk-glass-reel__hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: var(--bk-round-control-md);
+  corner-shape: var(--bk-corner-control-md);
+  cursor: inherit;
+  outline: none;
 }
-.bk-glass-reel__cell--active {
-  color: var(--bk-color-text-primary);
-  font-weight: 600;
+.bk-glass-reel__hit:focus-visible:not([data-pressed]) {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: -2px;
 }
 
 /* —— BkGlassButtonGroup 嵌套分簇与横向分割线 —— */
@@ -2336,7 +2368,6 @@ html[data-bk-glass="off"] .bk-glass-trigger,
 html[data-bk-glass="off"] .bk-glass-popup-panel,
 html[data-bk-glass="off"] .bk-glass-dialog,
 html[data-bk-glass="off"] .bk-glass-accordion__item,
-html[data-bk-glass="off"] .bk-glass-reel,
 html[data-bk-glass="off"] .bk-glass-toast--default {
   background: var(--bk-color-background-middle);
   backdrop-filter: none;
@@ -2370,7 +2401,6 @@ html[data-bk-glass="off"] .bk-glass-toast--error {
   .bk-glass-popup-panel,
   .bk-glass-dialog,
   .bk-glass-accordion__item,
-  .bk-glass-reel,
   .bk-glass-toast--default {
     background: var(--bk-color-background-middle);
     backdrop-filter: none;
