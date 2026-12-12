@@ -28,8 +28,8 @@ export interface BkGlassSplitActionProps {
   'aria-label'?: string;
 }
 
-const SPLIT_SPRING = { omega: 22, zeta: 0.78 } as const;
-const MERGE_SPRING = { omega: 28, zeta: 0.94 } as const;
+const SPLIT_SPRING = { omega: 13, zeta: 0.78 } as const;
+const MERGE_SPRING = { omega: 15, zeta: 0.92 } as const;
 
 /**
  * BkGlassSplitAction — 1 按钮 ↔ 多按钮液态水滴分裂合拢容器(Split / Coalesce 动词)。
@@ -114,11 +114,26 @@ export function BkGlassSplitAction({
       return;
     }
 
-    const anchorHost = anchorWrapRef.current?.querySelector<HTMLElement>('[data-glass-host]') ?? null;
+    const anchorWrap = anchorWrapRef.current;
+    const anchorHost = anchorWrap?.querySelector<HTMLElement>('[data-glass-host]') ?? null;
+    const budEls = Array.from(buds.children).filter((n): n is HTMLElement => n instanceof HTMLElement);
 
-    // Pure GPU translation from anchor edge to resting slot (no non-uniform scale distortion)
+    // Measure true resting-slot distance from each bud center to anchor center (zero far-side overshoot)
+    buds.style.transform = '';
+    buds.style.opacity = '';
+    for (const el of budEls) {
+      el.style.transform = '';
+    }
+    const anchorRect = anchorWrap?.getBoundingClientRect() ?? null;
+    const anchorCenterX = anchorRect ? anchorRect.left + anchorRect.width / 2 : 0;
     const dir = direction === 'left' ? 1 : -1;
-    const travel = Math.max(24, Math.round(buds.offsetWidth * 0.72) + 8);
+    const fallbackTravel = Math.max(24, Math.round(buds.offsetWidth * 0.56) + 8) * dir;
+    const deltas = budEls.map((el) => {
+      if (!anchorRect) return fallbackTravel;
+      const r = el.getBoundingClientRect();
+      return anchorCenterX - (r.left + r.width / 2);
+    });
+
     const target = expanded ? 1 : 0;
     const tune = expanded ? SPLIT_SPRING : MERGE_SPRING;
 
@@ -129,12 +144,30 @@ export function BkGlassSplitAction({
       for (const h of hosts) h.dispatchEvent(new Event('glass-move'));
     };
 
+    const clearInline = () => {
+      buds.style.transform = '';
+      buds.style.opacity = '';
+      buds.style.visibility = '';
+      for (const el of budEls) {
+        el.style.transform = '';
+      }
+    };
+
     const applyFrame = (x: number) => {
-      const offsetX = dir * (1 - x) * travel;
-      // Asymmetric fade: emerge swiftly on split, dissolve cleanly before overlapping anchor center on collapse
-      const alpha = expanded ? clamp((x - 0.04) / 0.36) : clamp((x - 0.14) / 0.56);
-      buds.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+      // Smooth liquid emergence & clean dissolve back into anchor center without peeking out far side.
+      // Keep opacity on `.bk-glass-split__buds` so `engine.ts` reads `budOp` for WebGL2 cohesion fade.
+      const alpha = expanded ? clamp((x - 0.05) / 0.42) : clamp((x - 0.08) / 0.58);
       buds.style.opacity = alpha.toFixed(3);
+      if (budEls.length > 0) {
+        for (let i = 0; i < budEls.length; i++) {
+          const el = budEls[i]!;
+          const offsetX = (1 - x) * (deltas[i] ?? fallbackTravel);
+          el.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+        }
+      } else {
+        const offsetX = (1 - x) * fallbackTravel;
+        buds.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
+      }
       notifyMoved();
     };
 
@@ -148,19 +181,17 @@ export function BkGlassSplitAction({
         if (Math.abs(1 - s.x) < 0.004 && Math.abs(s.v) < 0.025) {
           s.x = 1;
           s.v = 0;
-          buds.style.transform = '';
-          buds.style.opacity = '';
-          buds.style.visibility = '';
+          clearInline();
           notifyMoved();
           setMoving(false);
           return false;
         }
         return true;
       }
-      if (s.x <= 0.06) {
+      if (s.x <= 0.02) {
         s.x = 0;
         s.v = 0;
-        // Keep hidden until React unmounts `mounted = false` — prevents 1-frame red phantom teleport flash
+        // Keep hidden until React unmounts `mounted = false` — prevents 1-frame phantom teleport flash
         buds.style.opacity = '0';
         buds.style.visibility = 'hidden';
         if (anchorHost) {
@@ -177,9 +208,7 @@ export function BkGlassSplitAction({
       stop();
       // Only clear inline transform/opacity if staying expanded; keep hidden when collapsing/unmounting
       if (expandedRef.current) {
-        buds.style.transform = '';
-        buds.style.opacity = '';
-        buds.style.visibility = '';
+        clearInline();
       }
     };
   }, [moving, mounted, expanded, direction, glassEnabled]);

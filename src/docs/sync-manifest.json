@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "blinkVersion": "1.8.0",
-  "latestSiteVersion": "1.7.3",
-  "blinkCommit": "fba8d186",
-  "sourceTreeState": "clean",
-  "syncedAt": "2026-12-12T08:35:44.265Z",
+  "latestSiteVersion": "1.8.0",
+  "blinkCommit": "fba8d186-dirty",
+  "sourceTreeState": "dirty",
+  "syncedAt": "2026-12-12T08:38:14.906Z",
   "files": {
     "public/blink-logo.png": "e32e631ffe2d81c3cbd8a4a51c7f5217a21e1f43b45345060a0e1f8cf00e48d8",
     "public/blink-wordmark.svg": "5042d717b7f3995e25a9d5942346eeb75d5279e1bf39582e4b29e346ddcb0fd9",
@@ -63,7 +63,7 @@
     "src/bkdesign/components/BkGlassSearch.tsx": "16d4833610d56da3122c3fab6c01781982737f0ebf32ff7352ef151909048c60",
     "src/bkdesign/components/BkGlassSelect.tsx": "455adc6b5bb3cc4835358e1d379a1fd16a2fc61f66405a7666f5f5f90a9af1ad",
     "src/bkdesign/components/BkGlassSlideToConfirm.tsx": "d22eb4b40d98f08e7a8aab97ed044d678295827572ada067f4a6cac4413aa679",
-    "src/bkdesign/components/BkGlassSplitAction.tsx": "0bcdbf190112f295826dc007d9d8cf394fcaa2f3254653fbd725b8d1d1611115",
+    "src/bkdesign/components/BkGlassSplitAction.tsx": "363a9849ec28f045159c1385c7354a73d96f0af00019db4838b191d831329f78",
     "src/bkdesign/components/BkGlassToaster.tsx": "ef323c70d837e80f6d495dcd8219fc8cfd184e77daa85a45634ffbe9cac3effc",
     "src/bkdesign/components/BkIconBtn.tsx": "44b7214af6a8104435245d0bd5000137e2d5d111d7a9c990104c060a9ad11347",
     "src/bkdesign/components/BkLoading.tsx": "676761641cb4ee3a5ce21695e0bd76103f350b306ab80abbbca11c15429030fe",
