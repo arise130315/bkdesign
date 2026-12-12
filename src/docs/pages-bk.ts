@@ -22,7 +22,7 @@ export const BK_EXCLUSIVE_PAGES: DocPage[] = [
         bi('项目列表右上角「批量选择」原地分裂为「归档 + 删除所选 + 取消」，或行内二次确认。', 'Toolbar “Batch Select” splitting into “Archive + Delete + Cancel” in place.'),
       ],
       avoid: [
-        bi('主动作加右侧下拉目标箭头的常驻合体按钮，请使用独立的 `BkSplitButton`（见「分裂按钮」）。', 'Primary action paired with a target-picker chevron—use `BkSplitButton` instead.'),
+        bi('主动作加右侧下拉菜单的触发组合，请直接使用 `BkGlassDropdownMenu` 或 `BkGlassButtonGroup` 组合。', 'Primary action paired with a dropdown menu—compose `BkGlassDropdownMenu` or `BkGlassButtonGroup` instead.'),
         bi('静态常驻的普通并排按钮组，请直接用 `BkGlassButtonGroup`。', 'Always-visible static button rows—use `BkGlassButtonGroup`.'),
       ],
       usage: `import { useState } from 'react'
@@ -52,59 +52,6 @@ export function BatchSelectBar() {
       a11y: bi(
         '收起卸载前自动锁定隐藏防止 1 帧残影，且卸载后不留隐藏可聚焦节点，键盘 Tab 顺序始终干净准确。',
         'Unmounts hidden buds cleanly after coalescing so keyboard Tab order never lands on invisible buttons.',
-      ),
-    }),
-  },
-  {
-    slug: 'split-button',
-    group: 'components',
-    title: bi('分裂按钮', 'Split Button'),
-    name: 'BkSplitButton',
-    verb: bi('分流 · Branch', 'Branch'),
-    description: bi(
-      '左侧高频主动作与右侧下拉目标切换箭头合为一体的双区按钮组件。',
-      'A dual-zone button pairing a high-frequency primary action on the left with a target-switching menu chevron on the right.',
-    ),
-    signature: bi(
-      '主动作禁用时右侧箭头仍可独立点开切换目标，按 `Escape` 只收起下拉菜单而不误关外层弹窗。',
-      'Keeps the target chevron operable even when the primary action is disabled, and scopes `Escape` cleanly to its menu.',
-    ),
-    hero: 'bk-split-button-basic',
-    blocks: componentBlocks({
-      item: 'split-button',
-      use: [
-        bi('具备默认发布/导出目标，同时允许点右侧箭头切换「线上正式版 / 测试版 / 本地预览」的主行动按钮。', 'Deploy, export or send buttons with a default target and a secondary target-picker menu.'),
-      ],
-      avoid: [
-        bi('无默认主动作、每次点击都必须先展开菜单挑选时，请直接用 `BkGlassDropdownMenu`。', 'Menus without a default primary click action—use `BkGlassDropdownMenu` instead.'),
-      ],
-      usage: `import { BkSplitButton } from '@/bkdesign'
-
-export function PublishSplit() {
-  return (
-    <BkSplitButton
-      variant="primary"
-      menuLabel="切换发布环境"
-      onClick={() => console.log('发布')}
-      renderMenu={(close) => (
-        <div className="bk-menu" role="menu">
-          <button className="bk-menu__item" onClick={close}>线上正式版</button>
-        </div>
-      )}
-    >
-      发布至线上
-    </BkSplitButton>
-  )
-}`,
-      props: [
-        { name: 'variant', type: "'primary' | 'secondary'", default: "'primary'", description: bi('整颗分裂按钮的语义层级档位。', 'Visual prominence tier of the split button.') },
-        { name: 'onClick', type: '() => void', description: bi('点击左侧主操作区触发的回调。', 'Invoked when the primary left zone is clicked.') },
-        { name: 'menuLabel', type: 'string', description: bi('右侧下拉箭头按钮的无障碍读屏名称。', 'Accessible label for the trailing menu trigger button.') },
-        { name: 'renderMenu', type: '(close: () => void) => ReactNode', description: bi('自适应定位浮层菜单渲染函数。', 'Render function for the adaptive dropdown menu.') },
-      ],
-      a11y: bi(
-        '左右两区分别为两个独立原生 `<button>`，右侧触发钮自动维护 `aria-haspopup="menu"` 与 `aria-expanded` 状态。',
-        'Renders two distinct native `<button>` elements with `aria-haspopup="menu"` and `aria-expanded` on the chevron.',
       ),
     }),
   },
@@ -165,8 +112,8 @@ export function OtpForm() {
     name: 'BkPromptEditor',
     verb: bi('交代 · Compose', 'Compose'),
     description: bi(
-      'Blink 首页与对话流共用的多行富文本指令输入框（`.bk-composer` + `BkPromptEditor`），原生支持 `@` 原子引用标签与填空槽位。',
-      'Blink’s rich multi-line prompt composer (`.bk-composer` + `BkPromptEditor`) with CJK IME-safe `@` atomic reference pills and template slots.',
+      '完全对齐 Blink 首页与对话流的多行富文本指令输入条（`.bk-composer.bk-glass--panel` + `BkPromptEditor`），含 `15px/28px` 两行呼吸正文、带图标 `@` 原子引用标签、左下 `32px` 附件与技能圆钮、模型选择与右下 `32px` 墨黑实心发送/转圈/停止圆钮。',
+      'Blink’s multi-line rich prompt composer (`.bk-composer.bk-glass--panel` + `BkPromptEditor`) with 15/28px CJK IME-safe editor, icon-badged `@` atomic pills, 32px glass attach/skill triggers, model selector and 32px ink circular send/loading/stop button.',
     ),
     signature: bi(
       '以纯文本 `value` 为唯一真源命令式维护 DOM：中文输入法合成零打断，`@模版` / `@技能` 作为整体原子删除与划选。',
@@ -342,43 +289,6 @@ export function AttachmentRow() {
       a11y: bi(
         '配合原生 `<label htmlFor>` 与错误行 `role="alert"`，让所有表单控件都具备明确的读屏名称与即时校验反馈。',
         'Pairs with native `<label htmlFor>` and `role="alert"` error lines for accessible form validation.',
-      ),
-    }),
-  },
-  {
-    slug: 'chip',
-    group: 'components',
-    title: bi('筛选药丸', 'Filter Chip'),
-    name: 'bk-chip / bk-ref-tag',
-    verb: bi('筛选 · Filter', 'Filter'),
-    description: bi(
-      '模版库与技能画廊顶部的可交互分类筛选药丸（`.bk-chip`）及富文本内联品牌色引用胶囊（`.bk-ref-tag`）。',
-      'Interactive category filter pills (`.bk-chip`) and inline brand-tinted `@` reference capsules (`.bk-ref-tag`).',
-    ),
-    signature: bi(
-      '32px 无描边药丸在选中时高对比度反色高亮，暗色主题悬停经过特异性加固绝不发生对比度丢失。',
-      '32px borderless filter pills invert cleanly when active, with protected dark-mode hover contrast.',
-    ),
-    hero: 'bk-chip-basic',
-    blocks: componentBlocks({
-      item: 'chip',
-      use: [
-        bi('画廊/列表顶部分类筛选条（`.bk-chip--action`）、卡片只读分类小标签（`.bk-chip--static`）与正文 `@` 引用胶囊（`.bk-ref-tag`）。', 'Gallery filter bars (`.bk-chip--action`), static category tags (`.bk-chip--static`) and `@` mention pills (`.bk-ref-tag`).'),
-      ],
-      avoid: [
-        bi('表达「成功 / 警告 / 报错」等运行状态请用 `BkStatus`（见「徽章」）；键盘快捷键请用 `.bk-kbd`（见「快捷键键帽」）。', 'Health/status indicators (`BkStatus`) or keyboard shortcut hints (`.bk-kbd`).'),
-      ],
-      usage: `<button type="button" aria-selected="true" className="bk-chip bk-chip--action is-active">
-  液态玻璃
-</button>`,
-      props: [
-        { name: '.bk-chip--action', type: '32px Interactive Pill', description: bi('可点击筛选药丸，配合 `aria-selected="true"` 或 `.is-active` 高亮当前分类。', '32px interactive filter pill with high-contrast active state.') },
-        { name: '.bk-chip--static / --compact', type: '24px / 20px Tag', description: bi('只读分类展示标签与紧凑超椭圆小标签。', 'Read-only metadata tag in 24px default or 20px compact height.') },
-        { name: '.bk-ref-tag', type: '24px Inline Capsule', description: bi('内联品牌色引用胶囊，明暗主题下自动通过 `color-mix` 保持可读对比度。', '24px inline brand-tinted reference capsule.') },
-      ],
-      a11y: bi(
-        '可交互筛选药丸使用原生 `<button aria-selected>`，完整支持键盘 Tab 巡航与空格/回车切换分类。',
-        'Interactive filter pills use native `<button aria-selected>` elements with full keyboard activation.',
       ),
     }),
   },
@@ -633,35 +543,46 @@ export function AuthWarning() {
     name: 'BkLoading',
     verb: bi('等待 · Blink', 'Blink'),
     description: bi(
-      'Blink 标志性的双眼眨动加载指示器 `BkLoading`，按所在承载面底色提供浅灰底、白卡底与深色底三档瞳孔对比。',
-      'Blink’s signature blinking-eyes loading indicator (`BkLoading`) calibrated across gray, white-card and dark surface tones.',
+      'Blink 完整加载体系：标志性双眼眨动加载器（`BkLoading`）、黑色圆环转圈加载器（`Spinner` / `CenteredLoader`）以及 32px 墨黑圆形转圈加载按钮（`.bk-loading-circle-btn`）。',
+      'Blink’s loading system: signature blinking-eyes `BkLoading`, monochrome black `Spinner` / `CenteredLoader`, and the 32px solid-ink circular loading button.',
     ),
     signature: bi(
-      '34px 整页档与 24px 局部 `sm` 档同名对齐，白卡上传 `tone="white"` 自动补浅灰眼白轮廓防止融底。',
-      'Offers 34px page-level and 24px `sm` panel sizes, with `tone="white"` and `tone="dark"` eye-contrast presets.',
+      '整页/卡片用双眼眨动加载，云端面板与弹窗行内用黑色圆环转圈（暗色自动反白），输入条发送/执行中用 32px 墨黑圆钮转圈。',
+      'Blinking eyes for page/panel loads, crisp monochrome `Spinner` for cloud/inline waits (auto-inverting in dark mode), and a 32px ink circular spinner button for active sends.',
     ),
     hero: 'bk-loading-basic',
     blocks: componentBlocks({
       item: 'loading',
       use: [
         bi('工作区初始化、弹窗或卡片局部异步数据读取（白卡内传 `size="sm" tone="white"`）。', 'Workspace startup and panel/card data loading (`size="sm" tone="white"` on white cards).'),
+        bi('云端对话加载、技能运行环境准备弹窗与行内紧凑等待（`<Spinner size={16 | 24} />` 或 `<CenteredLoader variant="spinner" />`）。', 'Cloud pane loading, skill prep modals and compact inline waits via `<Spinner />` or `<CenteredLoader variant="spinner" />`.'),
+        bi('指令发送中或运行态的 32px 墨黑圆钮转圈与停止切换（`.bk-loading-circle-btn` + `SendGlyph`）。', '32px solid-ink circular send/loading/stop button in prompt composers (`.bk-loading-circle-btn` + `SendGlyph`).'),
       ],
       avoid: [
-        bi('按钮点击后的提交等待请用 `BkGlassActionButton`；智能体对话流的多步执行明细请用 `StepBar`（见「过程步骤条」）。', 'Button-scoped async submits (`BkGlassActionButton`) or multi-step AI tool logs (`StepBar`).'),
+        bi('需要水滴融合微交互的普通提交按钮请用 `BkGlassActionButton`；智能体对话流的多步执行明细请用 `StepBar`（见「过程步骤条」）。', 'Droplet-merging async buttons (`BkGlassActionButton`) or multi-step AI tool logs (`StepBar`).'),
       ],
-      usage: `import { BkLoading } from '@/bkdesign'
+      usage: `import { BkLoading, Spinner, CenteredLoader } from '@/bkdesign'
 
-export function PanelLoader() {
-  return <BkLoading label="正在读取配置…" size="sm" tone="white" />
+export function Loaders() {
+  return (
+    <div className="flex items-center gap-6">
+      <BkLoading label="正在读取配置…" size="sm" tone="white" />
+      <span className="bk-loading-spinner">
+        <Spinner size={24} />
+      </span>
+      <CenteredLoader variant="spinner" label="正在打开云端预览…" />
+    </div>
+  )
 }`,
       props: [
-        { name: 'label', type: 'string', description: bi('双眼图标右侧可选的简短状态文案。', 'Optional concise status label beside the blinking eyes.') },
-        { name: 'size', type: "'sm' | undefined", description: bi('默认 34px（整页/大区域）；`sm` 24px（卡片、侧栏局部加载）。', '34px default or 24px `sm` for bounded containers.') },
-        { name: 'tone', type: "'white' | 'dark' | undefined", description: bi('承载面底色适配：白底卡片传 `white`，深色画布传 `dark`。', 'Surface contrast preset (`white` on white cards, `dark` on dark surfaces).') },
+        { name: 'label / size / tone (BkLoading)', type: "string / 'sm' / 'white' | 'dark'", description: bi('双眼眨动加载器文案、34px/24px 尺寸档与浅灰/白卡/深色底对比预设。', 'Label, 34px/24px size and surface contrast presets for `BkLoading`.') },
+        { name: 'size (Spinner)', type: 'number', default: '14', description: bi('黑色圆环转圈加载器的像素尺寸（常用 `14`、`16`、`18`、`24`），自动跟随主题主色翻转。', 'Pixel diameter (`14`/`16`/`18`/`24`) of the monochrome spinning ring, auto-inverting in dark mode.') },
+        { name: 'variant / delayMs (CenteredLoader)', type: "'eyes' | 'spinner' / number", default: "'eyes' / 1000", description: bi('延时显形防快请求闪烁的居中加载器，支持 `eyes` 双眼与 `spinner` 黑色转圈两档。', 'Delayed centered overlay loader switching between `eyes` and monochrome `spinner`.') },
+        { name: '.bk-loading-circle-btn / SendGlyph', type: '32px Circular Button', description: bi('Blink 标志性 32px 墨黑圆形发送/加载/停止按钮，发送中延时 0.6s 转为白色转圈。', 'Blink’s 32px solid-ink circular send/loading/stop button switching to a white spinner after 600ms.') },
       ],
       a11y: bi(
-        '根节点自带 `role="status"` 与 `aria-live="polite"`；系统开启 `prefers-reduced-motion` 时眨眼动画自动放缓停驻。',
-        'Exposes `role="status"` with `aria-live="polite"` and respects `prefers-reduced-motion`.',
+        '加载器自带 `role="status"` 与 `aria-live="polite"`，圆钮在加载中标 `aria-busy="true"`；系统开启 `prefers-reduced-motion` 时旋转与眨眼动画自动停驻。',
+        'Exposes `role="status"`, `aria-live="polite"` and `aria-busy`, automatically pausing spin/blink under `prefers-reduced-motion`.',
       ),
     }),
   },
@@ -732,7 +653,7 @@ export function AgentStep() {
         bi('设置分组容器（`.bk-panel`）、弹窗内次级信息块（`.bk-panel--inset`）、等宽命令块（`.bk-panel--code`）与分区头（`.bk-section-head`）。', 'Settings groups (`.bk-panel`), inset sub-blocks (`--inset`), command snippets (`--code`) and section headers (`.bk-section-head`).'),
       ],
       avoid: [
-        bi('叠加在彩色背景上的折射焦点卡请用 `BkGlassCard`；画布底部悬浮图标坞请用 `.bk-dock`（见「浮动工具坞」）。', 'Refractive focal cards (`BkGlassCard`) or floating canvas icon toolbars (`.bk-dock`).'),
+        bi('叠加在彩色背景上的折射焦点卡请用 `BkGlassCard`；画布底部悬浮图标工具条统一使用 `BkGlassButtonGroup`（见「按钮组」）。', 'Refractive focal cards (`BkGlassCard`) or floating canvas icon toolbars (`BkGlassButtonGroup`).'),
       ],
       usage: `<div className="bk-panel">
   <div className="bk-panel__head">
@@ -749,45 +670,6 @@ export function AgentStep() {
       a11y: bi(
         '保持语义 `<section>` 与标题层级（`h2`/`h3`），内嵌代码面板保留高对比度文本选区与键盘横向滚动可读性。',
         'Preserves semantic `<section>` and heading hierarchy while maintaining AA/AAA nested control contrast.',
-      ),
-    }),
-  },
-  {
-    slug: 'dock',
-    group: 'components',
-    title: bi('浮动工具坞', 'Floating Dock'),
-    name: 'bk-dock',
-    verb: bi('驻留 · Dock', 'Dock'),
-    description: bi(
-      '悬浮在网页可视化精修或流程画布底部的同心超椭圆图标工具坞（`.bk-dock`），开启液态玻璃时自动具备实时折射底纹能力。',
-      'A concentric-superellipse floating icon toolbar (`.bk-dock`) anchored over visual editing canvases and upgraded by `BkGlassBridge`.',
-    ),
-    signature: bi(
-      '严格遵循同心圆角公式（外高 40px = 4px 内距 + 32px `BkIconBtn`，外圆角 16px = 4px + 内圆角 12px），支持深色地面专用档 `--dark`。',
-      'Follows concentric geometry (40px height = 4px padding + 32px `BkIconBtn`, 16px outer radius = 4 + 12) with a `--dark` canvas preset.',
-    ),
-    hero: 'bk-dock-basic',
-    blocks: componentBlocks({
-      item: 'dock',
-      use: [
-        bi('画布底部居中工具切换条（点选 / 绘制 / 居中 / 属性滑块精修）与全屏预览悬浮控制条。', 'Centered bottom canvas toolbars (Select / Draw / Fit / Inspector) and fullscreen preview controls.'),
-      ],
-      avoid: [
-        bi('常规顶栏内的紧凑按钮簇请用 `BkGlassButtonGroup`（见「按钮组」）。', 'Standard inline header button clusters—use `BkGlassButtonGroup` instead.'),
-      ],
-      usage: `<div className="bk-dock" role="toolbar" aria-label="画布工具">
-  <BkIconBtn size="md" variant="ghost" icon="cursor" aria-label="点选" tooltip="点选" aria-pressed="true" />
-  <span className="bk-dock__divider" aria-hidden />
-  <BkIconBtn size="md" variant="ghost" icon="sliders" aria-label="精修" tooltip="精修" />
-</div>`,
-      props: [
-        { name: '.bk-dock', type: '40px Floating Toolbar', description: bi('容纳 `size="md" variant="ghost"` 图标按钮的毛玻璃浮动工具坞。', '40px floating toolbar housing `md` ghost `BkIconBtn` items.') },
-        { name: '.bk-dock--dark', type: 'CSS Modifier', description: bi('压在深黑或网格画布地面上的固定深色悬浮档。', 'Fixed dark-chrome variant for dark canvas grounds.') },
-        { name: '.bk-dock__divider', type: 'CSS Element', description: bi('工具分组之间的 1px 柔和竖向分隔线。', 'Subtle 1px vertical group divider inside the dock.') },
-      ],
-      a11y: bi(
-        '外层声明 `role="toolbar"` 与 `aria-label`，内部每颗 `BkIconBtn` 均带 `aria-pressed` 激活态与全局防裁切悬浮提示。',
-        'Pairs `role="toolbar"` with `aria-pressed` states and viewport-clamped tooltips on every tool icon.',
       ),
     }),
   },
@@ -882,59 +764,6 @@ export function AssistantHeader({ running }: { running: boolean }) {
       a11y: bi(
         '标签页切到后台（`document.hidden`）或系统开启 `prefers-reduced-motion: reduce` 时，`BkDynamicAvatar` 自动暂停全部 `<video>` 解码并静帧回落到高清 `.webp` 海报图，零后台电量消耗。',
         'Automatically pauses all `<video>` decoding when the tab is hidden or under `prefers-reduced-motion`, falling back cleanly to static `.webp` posters.',
-      ),
-    }),
-  },
-  {
-    slug: 'glass-tokens',
-    group: 'components',
-    title: bi('材质桥接与语义令牌', 'Glass Bridge & Tokens'),
-    name: 'BkGlassBridge',
-    verb: bi('赋面 · Materialize', 'Materialize'),
-    description: bi(
-      '把全站 CSS 类名组件自动接入共享 WebGL2 光学引擎的 `<BkGlassBridge />`，以及 81 色 `--bk-color-*` 语义令牌与圆角阶梯。',
-      '`<BkGlassBridge />` automatic DOM-to-WebGL2 material bridge, 81 `--bk-color-*` semantic tokens, superellipse radii and one-switch CSS fallback.',
-    ),
-    signature: bi(
-      '应用根部挂载一次 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-dock`、`.bk-menu` 等纯 CSS 组件即刻获得真实边缘折射，且可一键无损关停。',
-      'Mount `<BkGlassBridge />` once at the root to upgrade `.bk-*` CSS surfaces to WebGL2 refraction—and flip `data-bk-glass="off"` anytime for zero-GPU CSS.',
-    ),
-    hero: 'bk-glass-tokens-basic',
-    blocks: componentBlocks({
-      item: 'glass-tokens',
-      use: [
-        bi('在应用根组件挂载 `<BkGlassBridge />` 并提供「设置 → 外观 → 液态玻璃质感」用户开关（`useBkGlassEnabled`）。', 'Root mounting of `<BkGlassBridge />` and wiring an Appearance → Liquid Glass user preference toggle.'),
-        bi('查阅与校验 `--bk-color-text-*`、`background-*`、`line-*`、`state-*` 语义令牌及 `--bk-round-*` 圆角阶梯。', 'Referencing `--bk-color-*` semantic color tokens and `--bk-round-*` superellipse tiers.'),
-      ],
-      avoid: [
-        bi('严禁在业务样式里写 `#fff`、`rgba(...)` 硬编码色值或自造未登记的色阶变量。', 'Hardcoding `#hex` / `rgba()` values or inventing ad-hoc color scales in feature CSS.'),
-      ],
-      usage: `import { BkGlassBridge, useBkGlassEnabled } from '@/bkdesign'
-
-export function AppearanceSetting() {
-  const glass = useBkGlassEnabled()
-  const toggle = () => {
-    if (glass) document.documentElement.setAttribute('data-bk-glass', 'off')
-    else document.documentElement.removeAttribute('data-bk-glass')
-  }
-  return (
-    <>
-      <BkGlassBridge />
-      <button onClick={toggle}>
-        液态玻璃：{glass ? '已开启' : '已关闭 (纯 CSS)'}
-      </button>
-    </>
-  )
-}`,
-      props: [
-        { name: 'BkGlassBridge', type: '() => null', description: bi('全局无 UI 桥接组件：通过 `MutationObserver` 自动为匹配 `.bk-*` 选择器的表面挂载共享 WebGL2 折射画布。', 'Headless root bridge attaching shared WebGL2 refraction canvases to matching `.bk-*` surfaces.') },
-        { name: 'useBkGlassEnabled()', type: '() => boolean', description: bi('订阅当前全站液态玻璃开关与系统透明度无障碍偏好的 React Hook。', 'React hook subscribing to `html[data-bk-glass="off"]` and OS reduced-transparency.') },
-        { name: 'html[data-bk-glass="off"]', type: 'HTML Attribute', description: bi('在 `<html>` 上切换该属性即可实时启停全站 WebGL2 玻璃折射并切回纯 CSS 令牌外观。', 'Toggle on `<html>` to switch all surfaces between WebGL2 refraction and zero-GPU CSS.') },
-        { name: '--bk-color-*', type: '81 CSS Custom Properties', description: bi('覆盖文字（`text-*`）、图标（`icon-*`）、背景（`background-*`）、线条（`line-*`）与语义状态（`success/warning/error/info`）。', '81 semantic CSS variables across text, icon, background, line and status roles.') },
-      ],
-      a11y: bi(
-        '当用户关闭液态玻璃开关、设备不支持 WebGL2 或处于自动化测试环境时，`html[data-bk-glass="off"]` 让全部组件保持 1:1 几何尺寸与高对比度纯 CSS 令牌外观。',
-        'Setting `html[data-bk-glass="off"]` or running without WebGL2 preserves 1:1 geometry and AA/AAA semantic token contrast across every component.',
       ),
     }),
   },

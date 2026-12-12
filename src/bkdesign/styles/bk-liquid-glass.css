@@ -1900,7 +1900,7 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   display: inline-flex;
   align-items: center;
   gap: var(--bk-space-8);
-  --glass-swap-time: 180ms;
+  --glass-swap-time: 220ms;
 }
 .bk-glass-split--right {
   flex-direction: row-reverse;
@@ -1910,21 +1910,34 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   z-index: 2;
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
 }
 .bk-glass-split__buds {
   position: relative;
   z-index: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--bk-space-8);
+  flex: 0 0 auto;
+  overflow: visible;
   transform-origin: right center;
-  will-change: transform, opacity;
+  will-change: transform, opacity, width;
+}
+.bk-glass-split__buds > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .bk-glass-split--right .bk-glass-split__buds {
+  justify-content: flex-start;
   transform-origin: left center;
 }
 .bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__buds {
   pointer-events: none;
+}
+.bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__anchor > * {
+  min-width: 0;
+  white-space: nowrap;
 }
 
 /* —— BkGlassToaster (Arrive — 应用容器居中上方单行 Figma 1089:5997 布局 + Blink 语义色系液态玻璃) —— */

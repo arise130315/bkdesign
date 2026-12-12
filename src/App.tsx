@@ -17,11 +17,14 @@ import { UI } from './site/ui'
 
 const LEGACY_SLUG_ALIASES: Record<string, string> = {
   'icon-button': 'button',
+  'split-button': 'dropdown-menu',
   'choice-field': 'choice',
-  'chip-kbd': 'chip',
+  chip: 'badge',
+  'chip-kbd': 'badge',
   'tooltip-pill': 'tooltip',
   'notice-empty': 'notice',
   'loading-step': 'loading',
+  dock: 'button-group',
   'panel-dock': 'panel',
 }
 

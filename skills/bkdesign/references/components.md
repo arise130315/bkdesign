@@ -40,7 +40,7 @@ export default function BkButtonClearDemo() {
 **适用场景**
 
 - 需要承载真实光学焦点的主行动点、悬浮播放钮、带前置/后置图标按钮（`BkGlassButton`）。
-- 纯图标快捷按钮（`BkIconBtn`，内置防裁切悬浮提示，独立为圆形液态玻璃、入组自动去嵌套）及常规工作区 `.bk-button`。
+- 纯图标快捷按钮（`BkIconBtn`，内置防裁切悬浮提示，独立为圆形液态玻璃、入组自动去嵌套）、分类筛选切换条（`BkGlassButton` 切 `clear` ↔ `tinted`）及常规工作区 `.bk-button`。
 
 **不适用场景**
 
@@ -75,11 +75,13 @@ export function Example() {
 ### 每个属性，并排摆放
 
 ```tsx
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
 import { BkIconBtn } from '@/bkdesign/components/BkIconBtn'
 import { Icon } from '@/bkdesign/components/Icon'
+
+const FILTER_TAGS = ['全部', '液态玻璃', '表单输入', '反馈状态'] as const
 
 function Row({ prop, children }: { prop: string; children: ReactNode }) {
   return (
@@ -91,6 +93,8 @@ function Row({ prop, children }: { prop: string; children: ReactNode }) {
 }
 
 export default function BkButtonPropsDemo() {
+  const [activeFilter, setActiveFilter] = useState<(typeof FILTER_TAGS)[number]>('液态玻璃')
+
   return (
     <div className="flex w-full max-w-xl flex-col gap-9">
       <Row prop="material">
@@ -163,6 +167,23 @@ export default function BkButtonPropsDemo() {
         <BkIconBtn size="lg" pill icon="sliders" aria-label="光学参数" tooltip="光学参数" />
         <BkIconBtn size="lg" pill icon="copy-16" aria-label="复制代码" tooltip="复制代码" />
         <BkIconBtn size="lg" pill icon="close" aria-label="关闭面板" tooltip="关闭面板" />
+      </Row>
+
+      <Row prop="filter">
+        {FILTER_TAGS.map((tag) => {
+          const selected = activeFilter === tag
+          return (
+            <BkGlassButton
+              key={tag}
+              size="md"
+              material={selected ? 'tinted' : 'clear'}
+              aria-pressed={selected}
+              onClick={() => setActiveFilter(tag)}
+            >
+              {tag}
+            </BkGlassButton>
+          )
+        })}
       </Row>
 
       <Row prop="pull">
@@ -455,32 +476,76 @@ Source: https://arise130315.github.io/bkdesign/docs/tabs
 
 ---
 
-# 徽章 (BkGlassBadge)
+# 徽章与标签 (BkGlassBadge)
 
-> 文字在弧面玻璃透镜底层持续折射流动的胶囊徽章，搭配 `BkStatus` 六色语义状态标签。
+> 统一归类的标识与标签家族：流光折射透镜徽章（`BkGlassBadge`）、六色语义状态标签（`BkStatus`）、静态/可移除信息标签（`.bk-chip`）及富文本内联引用标签（`.bk-ref-tag`）。
 
 ```tsx
+import { useState } from 'react'
+
 import { BkGlassBadge } from '@/bkdesign/components/BkGlassBadge'
 import { BkStatus } from '@/bkdesign/components/BkStatus'
+import { Icon } from '@/bkdesign/components/Icon'
 
 export default function BkBadgeBasicDemo() {
+  const [removableTags, setRemovableTags] = useState(['液态玻璃规范', '语义令牌'])
+
   return (
-    <div className="flex flex-col items-center gap-6">
+    <div className="flex w-full max-w-[560px] flex-col items-center gap-6">
+      {/* 1. 流光透镜徽章 */}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <BkGlassBadge style={{ background: '#6c5afb', color: '#ffffff' }}>
-          BKDESIGN · 液态玻璃引擎 v1.7
+          BKDESIGN · 液态玻璃引擎 v1.8
         </BkGlassBadge>
         <BkGlassBadge speed={0.55} style={{ background: '#0b7a5c', color: '#ffffff' }}>
           WEBGL2 · 实时边缘色散折射
         </BkGlassBadge>
       </div>
+
+      {/* 2. 六色语义状态标签 */}
       <div className="flex flex-wrap items-center justify-center gap-2">
         <BkStatus tone="success" dot>已通过守卫</BkStatus>
         <BkStatus tone="info" dot>同步就绪</BkStatus>
-        <BkStatus tone="brand">34 个组件</BkStatus>
+        <BkStatus tone="brand">开源组件库</BkStatus>
         <BkStatus tone="warning" dot>待验收</BkStatus>
         <BkStatus tone="error" dot>校验未通过</BkStatus>
         <BkStatus tone="neutral">草稿</BkStatus>
+      </div>
+
+      {/* 3. 静态信息标签、可移除标签与内联引用标签 */}
+      <div className="flex flex-wrap items-center justify-center gap-2 text-body-sm text-foreground">
+        <span className="bk-chip bk-chip--static">v1.8.0 稳定版</span>
+        <span className="bk-chip bk-chip--static bk-chip--compact">WebGL2</span>
+        {removableTags.map((tag) => (
+          <span key={tag} className="bk-chip bk-chip--removable">
+            <span className="bk-chip__label">{tag}</span>
+            <button
+              type="button"
+              className="bk-chip__remove"
+              aria-label={`移除 ${tag}`}
+              onClick={() => setRemovableTags((prev) => prev.filter((x) => x !== tag))}
+            >
+              <Icon name="close" size={12} />
+            </button>
+          </span>
+        ))}
+        {removableTags.length < 2 ? (
+          <button
+            type="button"
+            className="bk-chip bk-chip--static cursor-pointer"
+            onClick={() => setRemovableTags(['液态玻璃规范', '语义令牌'])}
+          >
+            恢复标签
+          </button>
+        ) : null}
+        <span className="bk-ref-tag">
+          <span className="bk-ref-tag__chip">
+            <span className="bk-ref-tag__icon">
+              <Icon name="skill-library" size={14} />
+            </span>
+            <span className="bk-ref-tag__label">@bkdesign 设计系统</span>
+          </span>
+        </span>
       </div>
     </div>
   )
@@ -491,10 +556,11 @@ export default function BkBadgeBasicDemo() {
 
 - 版本发布头条、Hero 顶部新特性公告条（`BkGlassBadge`）。
 - 列表中明确汇报「已通过 / 待验收 / 校验失败 / 数量标记」等语义事实（`BkStatus`）。
+- 只读版本号/能力标记（`.bk-chip--static` / `--compact`）、可移除上下文标签（`.bk-chip--removable`）与指令流 `@技能` 引用胶囊（`.bk-ref-tag`）。
 
 **不适用场景**
 
-- 可多选或可点击移除的分类筛选药丸，请改用 `.bk-chip--action`（见「筛选药丸与键帽」）。
+- 可点击切换分类的筛选条，请直接使用按钮家族（`BkGlassButton` 切换 `clear` ↔ `tinted`），避免与按钮重复造件。
 - 整段多行异常说明与操作入口，请改用块级提醒卡 `BkNotice`。
 
 ## 安装
@@ -508,13 +574,19 @@ pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/badge.json
 ```tsx
 import { BkGlassBadge, BkStatus } from '@/bkdesign'
 
-export function ReleaseHeader() {
+export function ReleaseTags() {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <BkGlassBadge style={{ background: '#6c5afb', color: '#fff' }}>
         BKDESIGN · 现已开源
       </BkGlassBadge>
       <BkStatus tone="success" dot>构建正常</BkStatus>
+      <span className="bk-chip bk-chip--static">v1.8.0 稳定版</span>
+      <span className="bk-ref-tag">
+        <span className="bk-ref-tag__chip">
+          <span className="bk-ref-tag__label">@bkdesign 设计系统</span>
+        </span>
+      </span>
     </div>
   )
 }
@@ -524,15 +596,15 @@ export function ReleaseHeader() {
 
 | 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `children` | `string` | — | `BkGlassBadge` 内循环流淌的纯文本内容（同时输出隐藏读屏节点避免重复朗读）。 |
-| `speed` | `number` | `0.4` | 静止态每秒滚动循环速率；指针悬停时自动平滑加速。 |
-| `tint` | `number` | `0.82` | 徽章底色染色浓度（`0`–`1`）。 |
-| `tone (BkStatus)` | `'success' \| 'info' \| 'warning' \| 'error' \| 'brand' \| 'neutral'` | — | `BkStatus` 的六档标准语义状态色。 |
-| `dot (BkStatus)` | `boolean` | `false` | 是否在状态文字前渲染同色语义圆点。 |
+| `children (BkGlassBadge)` | `string` | — | `BkGlassBadge` 内循环流淌的纯文本内容（同时输出隐藏读屏节点避免重复朗读）。 |
+| `speed (BkGlassBadge)` | `number` | `0.4` | 静止态每秒滚动循环速率；指针悬停时自动平滑加速。 |
+| `tone / dot (BkStatus)` | `'success' \| 'info' \| 'warning' \| 'error' \| 'brand' \| 'neutral'` | — | `BkStatus` 的六档标准语义状态色与可选前缀语义圆点。 |
+| `.bk-chip--static / --compact / --removable` | `CSS BEM Class` | — | 24px 只读标签、20px 超椭圆紧凑标签与带移除钮的上下文标签。 |
+| `.bk-ref-tag` | `CSS BEM Class` | — | 24px 高、8px 圆角的品牌浅蓝内联引用胶囊，供指令框与对话气泡复用。 |
 
 ## 无障碍与降级
 
-`BkGlassBadge` 将动画画布设为 `aria-hidden` 并提供单一静态 `.bk-sr-only` 文本供读屏器一次性朗读；系统开启 `prefers-reduced-motion` 时跑马灯自动定格。
+`BkGlassBadge` 将动画画布设为 `aria-hidden` 并提供单一静态 `.bk-sr-only` 文本；可移除标签的关闭按钮具备清晰 `aria-label` 与键盘焦点环，系统开启 `prefers-reduced-motion` 时跑马灯自动定格。
 
 Source: https://arise130315.github.io/bkdesign/docs/badge
 
@@ -1119,9 +1191,11 @@ Source: https://arise130315.github.io/bkdesign/docs/select
 
 # 按钮组 (BkGlassButtonGroup)
 
-> 将一组相关操作收纳进同一块液态玻璃胶囊，支持嵌套分簇、图标悬停展字与整组菜单锚定。
+> 将一组相关操作收纳进同一块无分割线液态玻璃胶囊，统一覆盖顶栏动作组与画布底部浮动工具条（原 `.bk-dock` 已收敛至此），支持单图标正圆、嵌套分簇、悬停展字与整组菜单锚定。
 
 ```tsx
+import { useState } from 'react'
+
 import {
   BkGlassButtonGroup,
   BkGlassButtonGroupItem,
@@ -1131,24 +1205,73 @@ import { Icon } from '@/bkdesign/components/Icon'
 import { GridBackdrop } from '@/docs/stage-grid'
 
 export default function BkButtonGroupBasicDemo() {
+  const [tool, setTool] = useState<'cursor' | 'draw' | 'locate' | 'sliders'>('cursor')
+
   return (
     <GridBackdrop>
-      <BkGlassButtonGroup aria-label="画布工具组">
-        <BkGlassButtonGroup>
-          <BkIconBtn pill icon="arrow-left" aria-label="返回" tooltip="返回上一级" />
+      <div className="flex flex-col items-center gap-5">
+        {/* 顶栏动作分簇：单图标正圆 + 共享玻璃胶囊（无分割线，悬停展字） */}
+        <BkGlassButtonGroup aria-label="顶栏操作组">
+          <BkGlassButtonGroup>
+            <BkIconBtn pill icon="arrow-left" aria-label="返回" tooltip="返回上一级" />
+          </BkGlassButtonGroup>
+          <BkGlassButtonGroup>
+            <BkGlassButtonGroupItem icon={<Icon name="copy-16" size={16} />} reveal="复制">
+              复制
+            </BkGlassButtonGroupItem>
+            <BkGlassButtonGroupItem icon={<Icon name="share" size={16} />} reveal="分享">
+              分享
+            </BkGlassButtonGroupItem>
+            <BkGlassButtonGroupItem icon={<Icon name="export-html" size={16} />} reveal="导出">
+              导出
+            </BkGlassButtonGroupItem>
+          </BkGlassButtonGroup>
         </BkGlassButtonGroup>
-        <BkGlassButtonGroup>
-          <BkGlassButtonGroupItem icon={<Icon name="copy-16" size={16} />} reveal="复制">
-            复制
-          </BkGlassButtonGroupItem>
-          <BkGlassButtonGroupItem icon={<Icon name="share" size={16} />} reveal="分享">
-            分享
-          </BkGlassButtonGroupItem>
-          <BkGlassButtonGroupItem icon={<Icon name="export-html" size={16} />} reveal="导出">
-            导出
-          </BkGlassButtonGroupItem>
+
+        {/* 画布底部浮动工具条（原 .bk-dock 统一收敛至 BkGlassButtonGroup，去竖线分组） */}
+        <BkGlassButtonGroup aria-label="画布底部工具条">
+          <BkGlassButtonGroup>
+            <BkIconBtn
+              size="md"
+              variant="ghost"
+              icon="cursor"
+              aria-label="点选元素"
+              aria-pressed={tool === 'cursor'}
+              tooltip="点选元素"
+              onClick={() => setTool('cursor')}
+            />
+            <BkIconBtn
+              size="md"
+              variant="ghost"
+              icon="draw"
+              aria-label="局部标注"
+              aria-pressed={tool === 'draw'}
+              tooltip="局部标注"
+              onClick={() => setTool('draw')}
+            />
+            <BkIconBtn
+              size="md"
+              variant="ghost"
+              icon="locate"
+              aria-label="居中画布"
+              aria-pressed={tool === 'locate'}
+              tooltip="居中画布"
+              onClick={() => setTool('locate')}
+            />
+          </BkGlassButtonGroup>
+          <BkGlassButtonGroup>
+            <BkIconBtn
+              size="md"
+              variant="ghost"
+              icon="sliders"
+              aria-label="属性精修"
+              aria-pressed={tool === 'sliders'}
+              tooltip="滑块精修"
+              onClick={() => setTool('sliders')}
+            />
+          </BkGlassButtonGroup>
         </BkGlassButtonGroup>
-      </BkGlassButtonGroup>
+      </div>
     </GridBackdrop>
   )
 }
@@ -1156,7 +1279,8 @@ export default function BkButtonGroupBasicDemo() {
 
 **适用场景**
 
-- 画布顶栏或浮层工具条中紧密关联的操作簇（如「返回」+「复制 | 分享 | 导出」）。
+- 顶栏紧密关联的操作簇（如单圆钮 `[←]` + 共享胶囊 `[复制 分享 导出]`）。
+- 画布/预览底部的浮动图标工具条（如 `[点选 标注 居中]` + `[精修]`，替代原独立 `.bk-dock` 实现统一维护）。
 - 与 `BkGlassDropdownMenu` 组合，让下拉菜单直接从整组按钮胶囊下方液态融合长出。
 
 **不适用场景**
@@ -2399,6 +2523,7 @@ import { useState } from 'react'
 
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
 import { BkGlassSplitAction } from '@/bkdesign/components/BkGlassSplitAction'
+import { BkGlassSwap } from '@/bkdesign/lib/liquid-glass'
 import { GridBackdrop } from '@/docs/stage-grid'
 
 export default function BkSplitActionBasicDemo() {
@@ -2406,25 +2531,23 @@ export default function BkSplitActionBasicDemo() {
 
   return (
     <GridBackdrop>
-      <div className="flex w-full max-w-[340px] items-center justify-end">
-        <BkGlassSplitAction
-          expanded={selecting}
-          direction="left"
-          aria-label="批量选择操作组"
-          anchor={
-            <BkGlassButton material="clear" size="lg" onClick={() => setSelecting((v) => !v)}>
-              {selecting ? '取消' : '批量选择'}
-            </BkGlassButton>
-          }
-        >
-          <BkGlassButton material="clear" size="lg" onClick={() => setSelecting(false)}>
-            归档 (3)
+      <BkGlassSplitAction
+        expanded={selecting}
+        direction="left"
+        aria-label="批量选择操作组"
+        anchor={
+          <BkGlassButton material="clear" size="lg" onClick={() => setSelecting((v) => !v)}>
+            <BkGlassSwap>{selecting ? '取消' : '批量选择'}</BkGlassSwap>
           </BkGlassButton>
-          <BkGlassButton material="tinted" tone="danger" size="lg" onClick={() => setSelecting(false)}>
-            删除所选
-          </BkGlassButton>
-        </BkGlassSplitAction>
-      </div>
+        }
+      >
+        <BkGlassButton material="clear" size="lg" onClick={() => setSelecting(false)}>
+          归档 (3)
+        </BkGlassButton>
+        <BkGlassButton material="tinted" tone="danger" size="lg" onClick={() => setSelecting(false)}>
+          删除所选
+        </BkGlassButton>
+      </BkGlassSplitAction>
     </GridBackdrop>
   )
 }
@@ -2436,7 +2559,7 @@ export default function BkSplitActionBasicDemo() {
 
 **不适用场景**
 
-- 主动作加右侧下拉目标箭头的常驻合体按钮，请使用独立的 `BkSplitButton`（见「分裂按钮」）。
+- 主动作加右侧下拉菜单的触发组合，请直接使用 `BkGlassDropdownMenu` 或 `BkGlassButtonGroup` 组合。
 - 静态常驻的普通并排按钮组，请直接用 `BkGlassButtonGroup`。
 
 ## 安装
@@ -2482,108 +2605,6 @@ export function BatchSelectBar() {
 收起卸载前自动锁定隐藏防止 1 帧残影，且卸载后不留隐藏可聚焦节点，键盘 Tab 顺序始终干净准确。
 
 Source: https://arise130315.github.io/bkdesign/docs/split-action
-
----
-
-# 分裂按钮 (BkSplitButton)
-
-> 左侧高频主动作与右侧下拉目标切换箭头合为一体的双区按钮组件。
-
-```tsx
-import { useState } from 'react'
-
-import { BkSplitButton } from '@/bkdesign/components/BkSplitButton'
-import { bkGlassToast } from '@/bkdesign/components/BkGlassToaster'
-import { GridBackdrop } from '@/docs/stage-grid'
-
-export default function BkSplitButtonBasicDemo() {
-  const [channel, setChannel] = useState('线上正式版')
-
-  return (
-    <GridBackdrop>
-      <div className="flex flex-wrap items-center justify-center gap-4">
-        <BkSplitButton
-          variant="primary"
-          menuLabel="切换发布目标"
-          onClick={() => bkGlassToast.success(`已发起发布 · ${channel}`)}
-          renderMenu={(close) => (
-            <div className="bk-menu" role="menu">
-              {['线上正式版', '客户端测试版', 'GitHub Pages 预览'].map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  role="menuitem"
-                  className={`bk-menu__item${item === channel ? ' is-selected' : ''}`}
-                  onClick={() => {
-                    setChannel(item)
-                    close()
-                  }}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-          )}
-        >
-          发布至 · {channel}
-        </BkSplitButton>
-      </div>
-    </GridBackdrop>
-  )
-}
-```
-
-**适用场景**
-
-- 具备默认发布/导出目标，同时允许点右侧箭头切换「线上正式版 / 测试版 / 本地预览」的主行动按钮。
-
-**不适用场景**
-
-- 无默认主动作、每次点击都必须先展开菜单挑选时，请直接用 `BkGlassDropdownMenu`。
-
-## 安装
-
-```bash
-pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/split-button.json
-```
-
-## 用法
-
-```tsx
-import { BkSplitButton } from '@/bkdesign'
-
-export function PublishSplit() {
-  return (
-    <BkSplitButton
-      variant="primary"
-      menuLabel="切换发布环境"
-      onClick={() => console.log('发布')}
-      renderMenu={(close) => (
-        <div className="bk-menu" role="menu">
-          <button className="bk-menu__item" onClick={close}>线上正式版</button>
-        </div>
-      )}
-    >
-      发布至线上
-    </BkSplitButton>
-  )
-}
-```
-
-## API 参考
-
-| 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `variant` | `'primary' \| 'secondary'` | `'primary'` | 整颗分裂按钮的语义层级档位。 |
-| `onClick` | `() => void` | — | 点击左侧主操作区触发的回调。 |
-| `menuLabel` | `string` | — | 右侧下拉箭头按钮的无障碍读屏名称。 |
-| `renderMenu` | `(close: () => void) => ReactNode` | — | 自适应定位浮层菜单渲染函数。 |
-
-## 无障碍与降级
-
-左右两区分别为两个独立原生 `<button>`，右侧触发钮自动维护 `aria-haspopup="menu"` 与 `aria-expanded` 状态。
-
-Source: https://arise130315.github.io/bkdesign/docs/split-button
 
 ---
 
@@ -2677,15 +2698,19 @@ Source: https://arise130315.github.io/bkdesign/docs/code-input
 
 # 指令编辑器 (BkPromptEditor)
 
-> Blink 首页与对话流共用的多行富文本指令输入框（`.bk-composer` + `BkPromptEditor`），原生支持 `@` 原子引用标签与填空槽位。
+> 完全对齐 Blink 首页与对话流的多行富文本指令输入条（`.bk-composer.bk-glass--panel` + `BkPromptEditor`），含 `15px/28px` 两行呼吸正文、带图标 `@` 原子引用标签、左下 `32px` 附件与技能圆钮、模型选择与右下 `32px` 墨黑实心发送/转圈/停止圆钮。
 
 ```tsx
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 
 import { BkIconBtn } from '@/bkdesign/components/BkIconBtn'
 import { BkPromptEditor, type EditorPart } from '@/bkdesign/components/BkPromptEditor'
+import { Icon } from '@/bkdesign/components/Icon'
+import { bkGlassToast } from '@/bkdesign/components/BkGlassToaster'
 
 const ATOM = '@bkdesign '
+const SKILL_ICON_SVG =
+  '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.33 1.33 2.67 9.33h4.66l-.66 5.34 6.66-8H8.67l.66-5.34Z"/></svg>'
 
 function parseParts(value: string): EditorPart[] {
   const idx = value.indexOf(ATOM)
@@ -2696,40 +2721,103 @@ function parseParts(value: string): EditorPart[] {
     kind: 'atom',
     token: ATOM,
     className: 'bk-ref-tag',
-    html: '<span class="bk-ref-tag__chip"><span class="bk-ref-tag__label">@bkdesign 设计系统</span></span>',
+    html: `<span class="bk-ref-tag__chip"><span class="bk-ref-tag__icon">${SKILL_ICON_SVG}</span><span class="bk-ref-tag__label">@bkdesign 设计系统</span></span>`,
   })
   const rest = value.slice(idx + ATOM.length)
   if (rest) out.push({ kind: 'text', text: rest })
   return out
 }
 
+type SendPhase = 'idle' | 'sending' | 'running'
+
 export default function BkPromptComposerBasicDemo() {
   const [text, setText] = useState('@bkdesign 帮我按液态玻璃规范生成组件预览面板')
+  const [phase, setPhase] = useState<SendPhase>('idle')
   const parts = useMemo(() => parseParts(text), [text])
+  const canSend = text.trim().length > 0
+
+  useEffect(() => {
+    if (phase !== 'sending') return
+    const timer = window.setTimeout(() => setPhase('running'), 1100)
+    return () => window.clearTimeout(timer)
+  }, [phase])
+
+  const handleSubmit = () => {
+    if (phase === 'running') {
+      setPhase('idle')
+      bkGlassToast.show('已停止本次生成')
+      return
+    }
+    if (!canSend || phase === 'sending') return
+    setPhase('sending')
+  }
 
   return (
-    <div className="bk-composer w-full max-w-[480px] p-3">
+    <div
+      className="bk-composer bk-glass bk-glass--panel flex w-full max-w-[540px] flex-col gap-3 p-3"
+      style={{ '--home-hero-prompt-line-height': '28px' } as CSSProperties}
+    >
       <BkPromptEditor
+        className="min-h-[56px] text-[15px] leading-[28px] text-foreground"
         ariaLabel="Blink 指令输入框"
         value={text}
         parts={parts}
         onChange={setText}
-        placeholder="输入一句话交代任务，支持 @原子引用…"
+        placeholder="输入一句话交代任务，支持 @ 引用技能与文件…"
       />
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
+
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
           <BkIconBtn
-            size="sm"
+            size="md"
+            pill
+            icon="plus-16"
+            aria-label="添加附件"
+            tooltip="添加本地文件或参考图"
+            onClick={() => bkGlassToast.info('支持本地文件、截图与粘贴导入')}
+          />
+          <BkIconBtn
+            size="md"
             pill
             icon="lightning"
-            aria-label="插入 @bkdesign 引用"
-            tooltip="插入 @bkdesign 原子标签"
+            aria-label="调用技能"
+            tooltip="插入 @bkdesign 原子引用"
             onClick={() => {
               if (!text.includes(ATOM)) setText(`${ATOM}${text}`)
             }}
           />
         </div>
-        <BkIconBtn size="sm" pill icon="arrow-up" aria-label="发送指令" tooltip="发送指令" />
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="bk-button bk-button--secondary inline-flex h-8 min-w-0 items-center gap-1.5 px-3 text-[12px]"
+            onClick={() => bkGlassToast.show('当前模型：Blink 官方模型')}
+          >
+            <span>Blink Pro</span>
+            <Icon name="chevron-down" size={12} />
+          </button>
+
+          <button
+            type="button"
+            className="bk-loading-circle-btn"
+            disabled={phase === 'idle' && !canSend}
+            aria-busy={phase === 'sending'}
+            aria-label={phase === 'running' ? '停止生成' : phase === 'sending' ? '发送中' : '发送指令'}
+            title={phase === 'running' ? '点击停止生成' : phase === 'sending' ? '正在发送…' : '发送指令'}
+            onClick={handleSubmit}
+          >
+            {phase === 'sending' ? (
+              <Icon name="spinner" size={16} />
+            ) : phase === 'running' ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden focusable="false">
+                <rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" />
+              </svg>
+            ) : (
+              <Icon name="hero-submit" size={16} />
+            )}
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -3075,90 +3163,6 @@ pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/field.json
 配合原生 `<label htmlFor>` 与错误行 `role="alert"`，让所有表单控件都具备明确的读屏名称与即时校验反馈。
 
 Source: https://arise130315.github.io/bkdesign/docs/field
-
----
-
-# 筛选药丸 (bk-chip / bk-ref-tag)
-
-> 模版库与技能画廊顶部的可交互分类筛选药丸（`.bk-chip`）及富文本内联品牌色引用胶囊（`.bk-ref-tag`）。
-
-```tsx
-import { useState } from 'react'
-
-import { Icon } from '@/bkdesign/components/Icon'
-
-const TAGS = ['全部', '液态玻璃', '表单输入', '反馈状态']
-
-export default function BkChipBasicDemo() {
-  const [active, setActive] = useState('液态玻璃')
-
-  return (
-    <div className="flex flex-col items-center gap-5">
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {TAGS.map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            aria-selected={active === tag}
-            className={`bk-chip bk-chip--action${active === tag ? ' is-active' : ''}`}
-            onClick={() => setActive(tag)}
-          >
-            {tag}
-          </button>
-        ))}
-        <span className="bk-chip bk-chip--static">v1.7.0 稳定版</span>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-center gap-2.5 text-body-sm text-foreground">
-        <span className="bk-ref-tag">
-          <span className="bk-ref-tag__chip">
-            <span className="bk-ref-tag__icon">
-              <Icon name="skill-library" size={14} />
-            </span>
-            <span className="bk-ref-tag__label">@bkdesign 设计系统</span>
-          </span>
-        </span>
-      </div>
-    </div>
-  )
-}
-```
-
-**适用场景**
-
-- 画廊/列表顶部分类筛选条（`.bk-chip--action`）、卡片只读分类小标签（`.bk-chip--static`）与正文 `@` 引用胶囊（`.bk-ref-tag`）。
-
-**不适用场景**
-
-- 表达「成功 / 警告 / 报错」等运行状态请用 `BkStatus`（见「徽章」）；键盘快捷键请用 `.bk-kbd`（见「快捷键键帽」）。
-
-## 安装
-
-```bash
-pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/chip.json
-```
-
-## 用法
-
-```tsx
-<button type="button" aria-selected="true" className="bk-chip bk-chip--action is-active">
-  液态玻璃
-</button>
-```
-
-## API 参考
-
-| 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `.bk-chip--action` | `32px Interactive Pill` | — | 可点击筛选药丸，配合 `aria-selected="true"` 或 `.is-active` 高亮当前分类。 |
-| `.bk-chip--static / --compact` | `24px / 20px Tag` | — | 只读分类展示标签与紧凑超椭圆小标签。 |
-| `.bk-ref-tag` | `24px Inline Capsule` | — | 内联品牌色引用胶囊，明暗主题下自动通过 `color-mix` 保持可读对比度。 |
-
-## 无障碍与降级
-
-可交互筛选药丸使用原生 `<button aria-selected>`，完整支持键盘 Tab 巡航与空格/回车切换分类。
-
-Source: https://arise130315.github.io/bkdesign/docs/chip
 
 ---
 
@@ -3616,22 +3620,78 @@ Source: https://arise130315.github.io/bkdesign/docs/empty
 
 # 加载指示器 (BkLoading)
 
-> Blink 标志性的双眼眨动加载指示器 `BkLoading`，按所在承载面底色提供浅灰底、白卡底与深色底三档瞳孔对比。
+> Blink 完整加载体系：标志性双眼眨动加载器（`BkLoading`）、黑色圆环转圈加载器（`Spinner` / `CenteredLoader`）以及 32px 墨黑圆形转圈加载按钮（`.bk-loading-circle-btn`）。
 
 ```tsx
+import { useState } from 'react'
+
 import { BkLoading } from '@/bkdesign/components/BkLoading'
+import { Icon } from '@/bkdesign/components/Icon'
+import { Spinner } from '@/bkdesign/components/Loading'
+
+type CircleBtnState = 'loading' | 'idle' | 'stop'
 
 export default function BkLoadingBasicDemo() {
+  const [btnState, setBtnState] = useState<CircleBtnState>('loading')
+
+  const cycleBtn = () => {
+    setBtnState((s) => (s === 'loading' ? 'stop' : s === 'stop' ? 'idle' : 'loading'))
+  }
+
   return (
-    <div className="flex flex-wrap items-center justify-center gap-6">
-      <div className="flex items-center justify-center rounded-2xl border border-border bg-background px-6 py-5">
-        <BkLoading label="正在编译着色器…" tone="white" />
+    <div className="flex w-full max-w-[560px] flex-col items-center gap-6">
+      {/* 1. Blink 标志性双眼眨动加载 */}
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex items-center justify-center rounded-2xl border border-border bg-background px-6 py-5">
+          <BkLoading label="正在编译着色器…" tone="white" />
+        </div>
+        <div className="flex items-center justify-center rounded-2xl border border-border bg-surface px-5 py-5">
+          <BkLoading label="同步清单" size="sm" tone="white" />
+        </div>
+        <div className="flex items-center justify-center rounded-2xl bg-neutral-900 px-5 py-5 text-white">
+          <BkLoading label="深色底加载" size="sm" tone="dark" />
+        </div>
       </div>
-      <div className="flex items-center justify-center rounded-2xl border border-border bg-surface px-5 py-5">
-        <BkLoading label="同步清单" size="sm" tone="white" />
-      </div>
-      <div className="flex items-center justify-center rounded-2xl bg-neutral-900 px-5 py-5 text-white">
-        <BkLoading label="深色底加载" size="sm" tone="dark" />
+
+      {/* 2. Blink 黑色转圈加载器与 32px 墨黑圆形加载按钮 */}
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
+          <span className="bk-loading-spinner">
+            <Spinner size={16} />
+          </span>
+          <span className="bk-loading-spinner">
+            <Spinner size={24} />
+          </span>
+          <span className="text-caption text-muted-foreground">黑色转圈加载器 (Spinner)</span>
+        </div>
+
+        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3">
+          <button
+            type="button"
+            className="bk-loading-circle-btn"
+            aria-busy={btnState === 'loading'}
+            aria-label={btnState === 'loading' ? '加载中' : btnState === 'stop' ? '停止' : '发送'}
+            title="点击切换：转圈加载 → 停止 → 待发送"
+            onClick={cycleBtn}
+          >
+            {btnState === 'loading' ? (
+              <Icon name="spinner" size={16} />
+            ) : btnState === 'stop' ? (
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden focusable="false">
+                <rect x="3" y="3" width="10" height="10" rx="2" fill="currentColor" />
+              </svg>
+            ) : (
+              <Icon name="hero-submit" size={16} />
+            )}
+          </button>
+          <span className="text-caption text-muted-foreground">
+            {btnState === 'loading'
+              ? '黑色圆钮 · 转圈加载中（点击切换）'
+              : btnState === 'stop'
+                ? '黑色圆钮 · 运行可停止（点击切换）'
+                : '黑色圆钮 · 待发送（点击切换）'}
+          </span>
+        </div>
       </div>
     </div>
   )
@@ -3641,10 +3701,12 @@ export default function BkLoadingBasicDemo() {
 **适用场景**
 
 - 工作区初始化、弹窗或卡片局部异步数据读取（白卡内传 `size="sm" tone="white"`）。
+- 云端对话加载、技能运行环境准备弹窗与行内紧凑等待（`<Spinner size={16 | 24} />` 或 `<CenteredLoader variant="spinner" />`）。
+- 指令发送中或运行态的 32px 墨黑圆钮转圈与停止切换（`.bk-loading-circle-btn` + `SendGlyph`）。
 
 **不适用场景**
 
-- 按钮点击后的提交等待请用 `BkGlassActionButton`；智能体对话流的多步执行明细请用 `StepBar`（见「过程步骤条」）。
+- 需要水滴融合微交互的普通提交按钮请用 `BkGlassActionButton`；智能体对话流的多步执行明细请用 `StepBar`（见「过程步骤条」）。
 
 ## 安装
 
@@ -3655,10 +3717,18 @@ pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/loading.json
 ## 用法
 
 ```tsx
-import { BkLoading } from '@/bkdesign'
+import { BkLoading, Spinner, CenteredLoader } from '@/bkdesign'
 
-export function PanelLoader() {
-  return <BkLoading label="正在读取配置…" size="sm" tone="white" />
+export function Loaders() {
+  return (
+    <div className="flex items-center gap-6">
+      <BkLoading label="正在读取配置…" size="sm" tone="white" />
+      <span className="bk-loading-spinner">
+        <Spinner size={24} />
+      </span>
+      <CenteredLoader variant="spinner" label="正在打开云端预览…" />
+    </div>
+  )
 }
 ```
 
@@ -3666,13 +3736,14 @@ export function PanelLoader() {
 
 | 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `label` | `string` | — | 双眼图标右侧可选的简短状态文案。 |
-| `size` | `'sm' \| undefined` | — | 默认 34px（整页/大区域）；`sm` 24px（卡片、侧栏局部加载）。 |
-| `tone` | `'white' \| 'dark' \| undefined` | — | 承载面底色适配：白底卡片传 `white`，深色画布传 `dark`。 |
+| `label / size / tone (BkLoading)` | `string / 'sm' / 'white' \| 'dark'` | — | 双眼眨动加载器文案、34px/24px 尺寸档与浅灰/白卡/深色底对比预设。 |
+| `size (Spinner)` | `number` | `14` | 黑色圆环转圈加载器的像素尺寸（常用 `14`、`16`、`18`、`24`），自动跟随主题主色翻转。 |
+| `variant / delayMs (CenteredLoader)` | `'eyes' \| 'spinner' / number` | `'eyes' / 1000` | 延时显形防快请求闪烁的居中加载器，支持 `eyes` 双眼与 `spinner` 黑色转圈两档。 |
+| `.bk-loading-circle-btn / SendGlyph` | `32px Circular Button` | — | Blink 标志性 32px 墨黑圆形发送/加载/停止按钮，发送中延时 0.6s 转为白色转圈。 |
 
 ## 无障碍与降级
 
-根节点自带 `role="status"` 与 `aria-live="polite"`；系统开启 `prefers-reduced-motion` 时眨眼动画自动放缓停驻。
+加载器自带 `role="status"` 与 `aria-live="polite"`，圆钮在加载中标 `aria-busy="true"`；系统开启 `prefers-reduced-motion` 时旋转与眨眼动画自动停驻。
 
 Source: https://arise130315.github.io/bkdesign/docs/loading
 
@@ -3803,7 +3874,7 @@ export default function BkPanelBasicDemo() {
 
 **不适用场景**
 
-- 叠加在彩色背景上的折射焦点卡请用 `BkGlassCard`；画布底部悬浮图标坞请用 `.bk-dock`（见「浮动工具坞」）。
+- 叠加在彩色背景上的折射焦点卡请用 `BkGlassCard`；画布底部悬浮图标工具条统一使用 `BkGlassButtonGroup`（见「按钮组」）。
 
 ## 安装
 
@@ -3836,105 +3907,6 @@ pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/panel.json
 保持语义 `<section>` 与标题层级（`h2`/`h3`），内嵌代码面板保留高对比度文本选区与键盘横向滚动可读性。
 
 Source: https://arise130315.github.io/bkdesign/docs/panel
-
----
-
-# 浮动工具坞 (bk-dock)
-
-> 悬浮在网页可视化精修或流程画布底部的同心超椭圆图标工具坞（`.bk-dock`），开启液态玻璃时自动具备实时折射底纹能力。
-
-```tsx
-import { useState } from 'react'
-
-import { BkIconBtn } from '@/bkdesign/components/BkIconBtn'
-import { GridBackdrop } from '@/docs/stage-grid'
-
-export default function BkDockBasicDemo() {
-  const [tool, setTool] = useState<'cursor' | 'draw' | 'sliders' | 'locate'>('cursor')
-
-  return (
-    <GridBackdrop>
-      <div className="bk-dock" role="toolbar" aria-label="画布底部浮动工具坞">
-        <BkIconBtn
-          size="md"
-          variant="ghost"
-          icon="cursor"
-          aria-label="点选元素"
-          aria-pressed={tool === 'cursor'}
-          tooltip="点选元素"
-          onClick={() => setTool('cursor')}
-        />
-        <BkIconBtn
-          size="md"
-          variant="ghost"
-          icon="draw"
-          aria-label="局部标注"
-          aria-pressed={tool === 'draw'}
-          tooltip="局部标注"
-          onClick={() => setTool('draw')}
-        />
-        <BkIconBtn
-          size="md"
-          variant="ghost"
-          icon="locate"
-          aria-label="居中画布"
-          aria-pressed={tool === 'locate'}
-          tooltip="居中画布"
-          onClick={() => setTool('locate')}
-        />
-        <span className="bk-dock__divider" aria-hidden />
-        <BkIconBtn
-          size="md"
-          variant="ghost"
-          icon="sliders"
-          aria-label="属性精修"
-          aria-pressed={tool === 'sliders'}
-          tooltip="滑块精修"
-          onClick={() => setTool('sliders')}
-        />
-      </div>
-    </GridBackdrop>
-  )
-}
-```
-
-**适用场景**
-
-- 画布底部居中工具切换条（点选 / 绘制 / 居中 / 属性滑块精修）与全屏预览悬浮控制条。
-
-**不适用场景**
-
-- 常规顶栏内的紧凑按钮簇请用 `BkGlassButtonGroup`（见「按钮组」）。
-
-## 安装
-
-```bash
-pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/dock.json
-```
-
-## 用法
-
-```tsx
-<div className="bk-dock" role="toolbar" aria-label="画布工具">
-  <BkIconBtn size="md" variant="ghost" icon="cursor" aria-label="点选" tooltip="点选" aria-pressed="true" />
-  <span className="bk-dock__divider" aria-hidden />
-  <BkIconBtn size="md" variant="ghost" icon="sliders" aria-label="精修" tooltip="精修" />
-</div>
-```
-
-## API 参考
-
-| 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `.bk-dock` | `40px Floating Toolbar` | — | 容纳 `size="md" variant="ghost"` 图标按钮的毛玻璃浮动工具坞。 |
-| `.bk-dock--dark` | `CSS Modifier` | — | 压在深黑或网格画布地面上的固定深色悬浮档。 |
-| `.bk-dock__divider` | `CSS Element` | — | 工具分组之间的 1px 柔和竖向分隔线。 |
-
-## 无障碍与降级
-
-外层声明 `role="toolbar"` 与 `aria-label`，内部每颗 `BkIconBtn` 均带 `aria-pressed` 激活态与全局防裁切悬浮提示。
-
-Source: https://arise130315.github.io/bkdesign/docs/dock
 
 ---
 
@@ -4136,130 +4108,3 @@ export function AssistantHeader({ running }: { running: boolean }) {
 标签页切到后台（`document.hidden`）或系统开启 `prefers-reduced-motion: reduce` 时，`BkDynamicAvatar` 自动暂停全部 `<video>` 解码并静帧回落到高清 `.webp` 海报图，零后台电量消耗。
 
 Source: https://arise130315.github.io/bkdesign/docs/dynamic-avatar
-
----
-
-# 材质桥接与语义令牌 (BkGlassBridge)
-
-> 把全站 CSS 类名组件自动接入共享 WebGL2 光学引擎的 `<BkGlassBridge />`，以及 81 色 `--bk-color-*` 语义令牌与圆角阶梯。
-
-```tsx
-import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
-import { BkSwitch } from '@/bkdesign/components/BkSwitch'
-import { useBkGlassEnabled } from '@/bkdesign/lib/liquid-glass'
-
-const SWATCHES = [
-  { label: 'text-primary', token: 'var(--bk-color-text-primary)' },
-  { label: 'background-middle', token: 'var(--bk-color-background-middle)' },
-  { label: 'line-regular', token: 'var(--bk-color-line-regular)' },
-  { label: 'success-normal', token: 'rgb(var(--bk-color-success-normal))' },
-  { label: 'warning-normal', token: 'rgb(var(--bk-color-warning-normal))' },
-  { label: 'error-normal', token: 'rgb(var(--bk-color-error-normal))' },
-]
-
-function toggleGlobalGlass(next: boolean) {
-  if (next) {
-    document.documentElement.removeAttribute('data-bk-glass')
-  } else {
-    document.documentElement.setAttribute('data-bk-glass', 'off')
-  }
-}
-
-export default function BkGlassTokensBasicDemo() {
-  const glassOn = useBkGlassEnabled()
-
-  return (
-    <div className="flex w-full max-w-[540px] flex-col gap-5">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-body-sm font-medium text-foreground">
-            全站液态玻璃总开关 (`BkGlassBridge`)
-          </span>
-          <span className="font-mono text-micro text-muted-foreground">
-            {glassOn ? '当前：WebGL2 实时折射已激活' : '当前：html[data-bk-glass="off"] 纯 CSS 降级态'}
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <BkGlassButton size="sm" material="clear">
-            实时对比样板
-          </BkGlassButton>
-          <BkSwitch
-            size="md"
-            aria-label="切换全站液态玻璃"
-            checked={glassOn}
-            onChange={toggleGlobalGlass}
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {SWATCHES.map((s) => (
-          <div
-            key={s.label}
-            className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-3 py-2"
-          >
-            <span
-              aria-hidden
-              className="size-5 shrink-0 rounded-md border border-border-strong"
-              style={{ background: s.token }}
-            />
-            <span className="truncate font-mono text-micro text-foreground">{s.label}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
-}
-```
-
-**适用场景**
-
-- 在应用根组件挂载 `<BkGlassBridge />` 并提供「设置 → 外观 → 液态玻璃质感」用户开关（`useBkGlassEnabled`）。
-- 查阅与校验 `--bk-color-text-*`、`background-*`、`line-*`、`state-*` 语义令牌及 `--bk-round-*` 圆角阶梯。
-
-**不适用场景**
-
-- 严禁在业务样式里写 `#fff`、`rgba(...)` 硬编码色值或自造未登记的色阶变量。
-
-## 安装
-
-```bash
-pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/glass-tokens.json
-```
-
-## 用法
-
-```tsx
-import { BkGlassBridge, useBkGlassEnabled } from '@/bkdesign'
-
-export function AppearanceSetting() {
-  const glass = useBkGlassEnabled()
-  const toggle = () => {
-    if (glass) document.documentElement.setAttribute('data-bk-glass', 'off')
-    else document.documentElement.removeAttribute('data-bk-glass')
-  }
-  return (
-    <>
-      <BkGlassBridge />
-      <button onClick={toggle}>
-        液态玻璃：{glass ? '已开启' : '已关闭 (纯 CSS)'}
-      </button>
-    </>
-  )
-}
-```
-
-## API 参考
-
-| 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `BkGlassBridge` | `() => null` | — | 全局无 UI 桥接组件：通过 `MutationObserver` 自动为匹配 `.bk-*` 选择器的表面挂载共享 WebGL2 折射画布。 |
-| `useBkGlassEnabled()` | `() => boolean` | — | 订阅当前全站液态玻璃开关与系统透明度无障碍偏好的 React Hook。 |
-| `html[data-bk-glass="off"]` | `HTML Attribute` | — | 在 `<html>` 上切换该属性即可实时启停全站 WebGL2 玻璃折射并切回纯 CSS 令牌外观。 |
-| `--bk-color-*` | `81 CSS Custom Properties` | — | 覆盖文字（`text-*`）、图标（`icon-*`）、背景（`background-*`）、线条（`line-*`）与语义状态（`success/warning/error/info`）。 |
-
-## 无障碍与降级
-
-当用户关闭液态玻璃开关、设备不支持 WebGL2 或处于自动化测试环境时，`html[data-bk-glass="off"]` 让全部组件保持 1:1 几何尺寸与高对比度纯 CSS 令牌外观。
-
-Source: https://arise130315.github.io/bkdesign/docs/glass-tokens

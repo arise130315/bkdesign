@@ -49,7 +49,7 @@ export const GROUPS: { id: DocGroup; title: L }[] = [
 ]
 
 const CURATED_COMPONENTS: DocPage[] = [...CORE_PAGES_A, ...CORE_PAGES_B, ...BK_EXCLUSIVE_PAGES]
-const curatedSlugs = new Set(CURATED_COMPONENTS.map((p) => p.slug))
+const curatedSlugs = new Set([...START_PAGES, ...CURATED_COMPONENTS].map((p) => p.slug))
 
 const autoComponents = (autoComponentsRaw as AutoComponentRecord[]).filter((c) => !curatedSlugs.has(c.slug))
 
@@ -117,14 +117,20 @@ const COMPONENT_ENTRIES: Record<string, string[]> = {
     bkStyle('bk-segmentedcontrol.css'),
     bkStyle('bk-tabwidget.css'),
   ],
-  badge: [bkComp('BkGlassBadge.tsx'), bkComp('BkStatus.tsx'), bkStyle('bk-status.css')],
+  badge: [
+    bkComp('BkGlassBadge.tsx'),
+    bkComp('BkStatus.tsx'),
+    bkStyle('bk-status.css'),
+    bkStyle('chip.css'),
+    bkStyle('bk-ref-tag.css'),
+  ],
   'slide-to-confirm': [bkComp('BkGlassSlideToConfirm.tsx')],
   card: [bkComp('BkGlassCard.tsx'), bkComp('BkCardFile.tsx'), bkStyle('card.css')],
   slider: [bkComp('BkSlider.tsx')],
   switch: [bkComp('BkSwitch.tsx'), bkStyle('bk-switch.css')],
   checkbox: [bkComp('BkCheckbox.tsx'), bkStyle('bk-checkbox.css')],
   select: [bkComp('BkGlassSelect.tsx'), bkStyle('bk-picker.css')],
-  'button-group': [bkComp('BkGlassButtonGroup.tsx')],
+  'button-group': [bkComp('BkGlassButtonGroup.tsx'), bkStyle('bk-dock.css')],
   'dropdown-menu': [bkComp('BkGlassMenu.tsx')],
   popover: [bkComp('BkGlassPopover.tsx')],
   menu: [bkComp('BkGlassMenu.tsx'), bkStyle('menu.css')],
@@ -137,27 +143,25 @@ const COMPONENT_ENTRIES: Record<string, string[]> = {
   sweep: [bkLib('glass-sweep.ts'), bkLib('glass-gather.ts')],
   carousel: ['src/components/BkGlassCarousel.tsx'],
   'split-action': [bkComp('BkGlassSplitAction.tsx')],
-  'split-button': [bkComp('BkSplitButton.tsx'), bkStyle('bk-split-button.css')],
   'code-input': [bkComp('BkCodeInput.tsx'), bkStyle('bk-code-input.css')],
   'prompt-composer': [
     bkComp('BkPromptEditor.tsx'),
+    bkComp('SendGlyph.tsx'),
     bkStyle('bk-composer.css'),
     bkStyle('bk-prompt-editor.css'),
   ],
   'attachment-tile': [bkComp('BkAttachmentTile.tsx'), bkStyle('bk-attachment-tile.css')],
   choice: [bkStyle('bk-choice.css')],
   field: [bkStyle('bk-field.css')],
-  chip: [bkStyle('chip.css'), bkStyle('bk-ref-tag.css')],
   kbd: [bkStyle('bk-kbd.css')],
   tooltip: [bkComp('BkTooltip.tsx'), bkStyle('bk-tooltip.css')],
   'floating-pill': [bkStyle('bk-floating-pill.css')],
   bubble: [bkStyle('bk-bubble.css')],
   notice: [bkComp('BkNotice.tsx'), bkStyle('bk-notice.css')],
   empty: [bkStyle('bk-empty.css')],
-  loading: [bkComp('BkLoading.tsx'), bkStyle('bk-loading.css')],
+  loading: [bkComp('BkLoading.tsx'), bkComp('Loading.tsx'), bkComp('SendGlyph.tsx'), bkStyle('bk-loading.css')],
   'step-bar': [bkComp('StepBar.tsx')],
   panel: [bkStyle('bk-panel.css'), bkStyle('bk-section-head.css')],
-  dock: [bkStyle('bk-dock.css')],
   'feature-banner': [bkComp('EntryFeatureBanner.tsx'), bkStyle('home/entry-feature-banner.css')],
   'dynamic-avatar': [
     bkComp('BkDynamicAvatar.tsx'),

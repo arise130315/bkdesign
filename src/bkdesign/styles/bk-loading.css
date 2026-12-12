@@ -80,3 +80,61 @@
     transform: scaleX(var(--s, 1)) rotate(360deg);
   }
 }
+
+/* —— 黑色转圈加载器(Spinner)与 32px 墨黑圆形加载/发送按钮 —— */
+@keyframes bk-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.bk-loading-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bk-color-icon-primary);
+}
+.bk-loading-spinner .icon-spin,
+.loading-spinner .icon-spin {
+  animation: bk-icon-spin 0.9s linear infinite;
+  transform-origin: center;
+}
+.bk-loading-circle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--bk-radius-pill);
+  background: rgb(var(--bk-color-public-normal));
+  color: rgb(var(--bk-color-public-light));
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background-color var(--bk-motion-fast) ease, transform var(--bk-motion-fast) ease, opacity var(--bk-motion-fast) ease;
+}
+.bk-loading-circle-btn svg {
+  display: block;
+}
+.bk-loading-circle-btn:hover:not(:disabled) {
+  background: rgb(var(--bk-color-public-pressed));
+  transform: translateY(-0.5px);
+}
+.bk-loading-circle-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+.bk-loading-circle-btn:focus-visible {
+  outline: 2px solid var(--bk-color-line-focus);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bk-loading-spinner .icon-spin,
+  .loading-spinner .icon-spin {
+    animation: none;
+  }
+}

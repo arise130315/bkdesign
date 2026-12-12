@@ -172,7 +172,7 @@ function Inspector({ locale }: { locale: Locale }) {
   )
 }
 
-const WIDE = new Set(['carousel', 'glass-tokens'])
+const WIDE = new Set(['carousel'])
 
 export function ComponentGrid({ locale }: { locale: Locale }) {
   const [first, ...rest] = CATALOG

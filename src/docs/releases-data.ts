@@ -12,10 +12,9 @@ export const CURATED_RELEASES: Release[] = [
       {
         kind: 'new',
         page: 'split-action',
-        also: ['split-button'],
         text: bi(
-          '新增 `BkGlassSplitAction` 1 按钮 ↔ 多按钮液态元球拉丝分裂与反向回融容器，并独立拆分 `BkSplitButton` 双区分裂按钮页。',
-          'Added `BkGlassSplitAction` metaball 1-to-many liquid droplet split and coalesce container alongside standalone `BkSplitButton`.',
+          '新增 `BkGlassSplitAction` 1 按钮 ↔ 多按钮液态元球拉丝分裂与反向回融容器。',
+          'Added `BkGlassSplitAction` metaball 1-to-many liquid droplet split and coalesce container.',
         ),
       },
       {

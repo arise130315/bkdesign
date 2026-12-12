@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react'
+
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
 import { BkSwitch } from '@/bkdesign/components/BkSwitch'
 import { useBkGlassEnabled } from '@/bkdesign/lib/liquid-glass'
@@ -11,24 +13,46 @@ const SWATCHES = [
   { label: 'error-normal', token: 'rgb(var(--bk-color-error-normal))' },
 ]
 
-function toggleGlobalGlass(next: boolean) {
-  if (next) {
-    document.documentElement.removeAttribute('data-bk-glass')
-  } else {
-    document.documentElement.setAttribute('data-bk-glass', 'off')
-  }
-}
-
 export default function BkGlassTokensBasicDemo() {
   const glassOn = useBkGlassEnabled()
+  // Keep optimistic switch state so BkSwitch finishes its 240ms liquid-glass spring flip
+  // BEFORE `data-bk-glass="off"` tears down the WebGL2 canvas (avoids abrupt instant snap).
+  const [checked, setChecked] = useState(glassOn)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    setChecked(glassOn)
+  }, [glassOn])
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  const handleToggle = (next: boolean) => {
+    setChecked(next)
+    if (timerRef.current !== null) window.clearTimeout(timerRef.current)
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null
+      if (next) {
+        document.documentElement.removeAttribute('data-bk-glass')
+      } else {
+        document.documentElement.setAttribute('data-bk-glass', 'off')
+      }
+    }, 240)
+  }
 
   return (
     <div className="flex w-full max-w-[540px] flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-surface px-4 py-3">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-body-sm font-medium text-foreground">
-            全站液态玻璃总开关 (`BkGlassBridge`)
-          </span>
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="text-body-sm font-medium text-foreground">全站液态玻璃总开关</span>
+            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">
+              BkGlassBridge
+            </code>
+          </div>
           <span className="font-mono text-micro text-muted-foreground">
             {glassOn ? '当前：WebGL2 实时折射已激活' : '当前：html[data-bk-glass="off"] 纯 CSS 降级态'}
           </span>
@@ -40,8 +64,8 @@ export default function BkGlassTokensBasicDemo() {
           <BkSwitch
             size="md"
             aria-label="切换全站液态玻璃"
-            checked={glassOn}
-            onChange={toggleGlobalGlass}
+            checked={checked}
+            onChange={handleToggle}
           />
         </div>
       </div>

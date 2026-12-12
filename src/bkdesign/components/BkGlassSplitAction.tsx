@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -28,8 +27,9 @@ export interface BkGlassSplitActionProps {
   'aria-label'?: string;
 }
 
-const SPLIT_SPRING = { omega: 13, zeta: 0.78 } as const;
-const MERGE_SPRING = { omega: 15, zeta: 0.92 } as const;
+const SPLIT_SPRING = { omega: 12.5, zeta: 0.78 } as const;
+const MERGE_SPRING = { omega: 14, zeta: 0.92 } as const;
+const REST_GAP_PX = 8;
 
 /**
  * BkGlassSplitAction — 1 按钮 ↔ 多按钮液态水滴分裂合拢容器(Split / Coalesce 动词)。
@@ -38,9 +38,10 @@ const MERGE_SPRING = { omega: 15, zeta: 0.92 } as const;
  * - 适用场景:1 个入口按钮原地分裂成 2–3 个成组状态按钮(如全部项目「选择」↔「删除」+「取消」、
  *   行内二次确认「删除」↔「确认」+「取消」等)。
  * - 物理机制:复用全站共享 WebGL2 `COHESION` 元球距离场——运动期间(`data-bk-liquid-split="moving"`)
- *   将邻接融合软度提升至 `0.48 × h`,由共享弹簧经纯 `translate3d` 与轻量 `glass-move`(零重排、零整页
- *   `drawDom`)在 GPU 120 FPS 驱动子按钮从锚钮本体拉丝分裂、断开微弹,收起时平滑淡出并反向回融进锚钮
- *   (卸载前锁定隐藏防 1 帧幻影闪回),落定后自动恢复常规间距与 0 RAF 休眠。
+ *   同步驱动四维弹簧插值:①锚钮自身宽度逐帧 `glass-measure` 平滑形变(避免「批量选择↔取消」字宽突变
+ *   造成跳移)、②子按钮槽宽 `0 ↔ naturalW` 与 `gap 0 ↔ 8px` 连续伸缩(无论左对齐/居中/右对齐容器均
+ *   零跳动)、③每颗子按钮由锚钮正中心经 `translate3d` 拉丝分裂并回拢、④容器透明度联动 WebGL2 元球
+ *   融合淡出。落定后清空全部行内样式并恢复 0 RAF 休眠。
  * - 无障碍与降级:`data-bk-glass="off"`、`prefers-reduced-motion: reduce` 或无 WebGL2(如 jsdom)
  *   下同步显隐,零延时零残留。
  */
@@ -58,119 +59,159 @@ export function BkGlassSplitAction({
   const anchorWrapRef = useRef<HTMLSpanElement>(null);
   const budsRef = useRef<HTMLDivElement>(null);
 
-  const [mounted, setMounted] = useState(expanded);
+  // Keeping `mounted = expanded || rendered` mounts buds on the exact commit `expanded` turns true,
+  // eliminating any 1-frame pre-mount paint jump before `useLayoutEffect` locks frame 0.
+  const [rendered, setRendered] = useState(expanded);
   const [moving, setMoving] = useState(false);
+  const mounted = expanded || rendered;
 
   const springRef = useRef<Spring>({ x: expanded ? 1 : 0, v: 0 });
-  const mountedRef = useRef(mounted);
-  mountedRef.current = mounted;
+  const anchorWidthRef = useRef<number | null>(null);
+  const prevExpandedRef = useRef(expanded);
   const expandedRef = useRef(expanded);
   expandedRef.current = expanded;
-  const didInitRef = useRef(false);
 
   const reducedMotion = () =>
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Keep mounted state in sync before layout paint so buds mount synchronously when opening
   useLayoutEffect(() => {
-    const engine = glassEnabled && isBkGlassEnabled() ? getGlassEngine() : null;
-    if (!engine || reducedMotion()) {
-      springRef.current = { x: expanded ? 1 : 0, v: 0 };
-      setMounted(expanded);
-      setMoving(false);
-      didInitRef.current = true;
-      return;
-    }
-
-    if (!didInitRef.current) {
-      didInitRef.current = true;
-      springRef.current = { x: expanded ? 1 : 0, v: 0 };
-      setMounted(expanded);
-      setMoving(false);
-      return;
-    }
-
-    if (expanded) {
-      if (!mountedRef.current) {
-        springRef.current = { x: 0, v: 0 };
-        setMounted(true);
-      }
-      setMoving(true);
-    } else if (mountedRef.current) {
-      setMoving(true);
-    }
-  }, [expanded, glassEnabled]);
-
-  useEffect(() => {
-    if (!moving || !mounted) return;
-    const engine = glassEnabled && isBkGlassEnabled() ? getGlassEngine() : null;
     const root = rootRef.current;
+    const anchorWrap = anchorWrapRef.current;
+    const anchorEl =
+      anchorWrap?.querySelector<HTMLElement>('[data-glass-host]') ??
+      (anchorWrap?.firstElementChild instanceof HTMLElement ? anchorWrap.firstElementChild : null);
     const buds = budsRef.current;
-    if (!engine || !root || !buds) {
+
+    const engine = glassEnabled && isBkGlassEnabled() ? getGlassEngine() : null;
+    const changed = prevExpandedRef.current !== expanded;
+    prevExpandedRef.current = expanded;
+
+    // Initial mount or non-WebGL2 / reduced-motion fallback: sync immediately with zero lag
+    if (!engine || reducedMotion() || !changed) {
+      springRef.current = { x: expanded ? 1 : 0, v: 0 };
+      if (anchorEl) anchorWidthRef.current = anchorEl.offsetWidth;
+      if (!changed) {
+        if (expanded && !rendered) setRendered(true);
+        return;
+      }
+      if (root) root.style.gap = '';
+      if (anchorEl) anchorEl.style.width = '';
+      if (buds) {
+        buds.style.width = '';
+        buds.style.transform = '';
+        buds.style.opacity = '';
+        buds.style.visibility = '';
+      }
       setMoving(false);
-      if (!expanded) setMounted(false);
+      setRendered(expanded);
       return;
     }
 
-    const anchorWrap = anchorWrapRef.current;
-    const anchorHost = anchorWrap?.querySelector<HTMLElement>('[data-glass-host]') ?? null;
+    if (!root || !buds) {
+      setMoving(false);
+      setRendered(expanded);
+      return;
+    }
+
+    if (expanded && !rendered) setRendered(true);
+    setMoving(true);
+
     const budEls = Array.from(buds.children).filter((n): n is HTMLElement => n instanceof HTMLElement);
 
-    // Measure true resting-slot distance from each bud center to anchor center (zero far-side overshoot)
+    // 1. Capture live visual width of the anchor button BEFORE switching to its new natural width
+    const prevAnchorW =
+      anchorWidthRef.current ??
+      (anchorEl ? anchorEl.getBoundingClientRect().width : 0);
+
+    // 2. Temporarily clear inline geometry to measure exact resting slot sizes
+    root.style.gap = `${REST_GAP_PX}px`;
+    buds.style.width = '';
     buds.style.transform = '';
     buds.style.opacity = '';
-    for (const el of budEls) {
-      el.style.transform = '';
-    }
-    const anchorRect = anchorWrap?.getBoundingClientRect() ?? null;
-    const anchorCenterX = anchorRect ? anchorRect.left + anchorRect.width / 2 : 0;
+    buds.style.visibility = 'visible';
+    for (const el of budEls) el.style.transform = '';
+    if (anchorEl) anchorEl.style.width = '';
+
+    const nextAnchorW = anchorEl ? anchorEl.offsetWidth : prevAnchorW;
+    const naturalBudsW = buds.offsetWidth;
+    const budsRect = buds.getBoundingClientRect();
+
+    // Anchor width when collapsed (x = 0) vs expanded (x = 1)
+    const anchorW0 = expanded ? prevAnchorW : nextAnchorW;
+    const anchorW1 = expanded ? nextAnchorW : prevAnchorW;
     const dir = direction === 'left' ? 1 : -1;
-    const fallbackTravel = Math.max(24, Math.round(buds.offsetWidth * 0.56) + 8) * dir;
+    const fallbackDelta = Math.max(24, Math.round(naturalBudsW * 0.56) + REST_GAP_PX) * dir;
+
+    // Exact translation placing every bud dead-center behind anchor at x = 0 and at 0px at x = 1
     const deltas = budEls.map((el) => {
-      if (!anchorRect) return fallbackTravel;
       const r = el.getBoundingClientRect();
-      return anchorCenterX - (r.left + r.width / 2);
+      const center = r.left + r.width / 2;
+      if (direction === 'left') {
+        const dRight = budsRect.right - center;
+        return dRight + anchorW0 / 2;
+      }
+      const dLeft = center - budsRect.left;
+      return -(dLeft + anchorW0 / 2);
     });
 
     const target = expanded ? 1 : 0;
     const tune = expanded ? SPLIT_SPRING : MERGE_SPRING;
 
-    buds.style.visibility = 'visible';
-
-    const notifyMoved = () => {
+    const notifyMoved = (resizeAnchor: boolean) => {
       const hosts = root.querySelectorAll<HTMLElement>('[data-glass-host]');
-      for (const h of hosts) h.dispatchEvent(new Event('glass-move'));
+      for (const h of hosts) {
+        if (resizeAnchor && h === anchorEl) {
+          h.dispatchEvent(new Event('glass-measure'));
+        } else {
+          h.dispatchEvent(new Event('glass-move'));
+        }
+      }
     };
 
     const clearInline = () => {
+      root.style.gap = '';
+      buds.style.width = '';
       buds.style.transform = '';
       buds.style.opacity = '';
       buds.style.visibility = '';
-      for (const el of budEls) {
-        el.style.transform = '';
-      }
+      for (const el of budEls) el.style.transform = '';
+      if (anchorEl) anchorEl.style.width = '';
     };
 
     const applyFrame = (x: number) => {
-      // Smooth liquid emergence & clean dissolve back into anchor center without peeking out far side.
-      // Keep opacity on `.bk-glass-split__buds` so `engine.ts` reads `budOp` for WebGL2 cohesion fade.
-      const alpha = expanded ? clamp((x - 0.05) / 0.42) : clamp((x - 0.08) / 0.58);
+      const t = clamp(x);
+      // Smoothly morph anchor pill width (`批量选择` ↔ `取消`) so its edge never snaps
+      const curAnchorW = anchorW0 + (anchorW1 - anchorW0) * t;
+      anchorWidthRef.current = curAnchorW;
+      if (anchorEl && curAnchorW > 0) {
+        anchorEl.style.width = `${curAnchorW.toFixed(2)}px`;
+      }
+
+      // Smoothly grow/shrink bud container width & gap so left/center/right parents never jump
+      buds.style.width = `${(t * naturalBudsW).toFixed(2)}px`;
+      root.style.gap = `${(t * REST_GAP_PX).toFixed(2)}px`;
+
+      // Keep opacity on `.bk-glass-split__buds` so `engine.ts` reads `budOp` for WebGL2 cohesion fade
+      const alpha = expanded ? clamp((x - 0.04) / 0.42) : clamp((x - 0.06) / 0.56);
       buds.style.opacity = alpha.toFixed(3);
+
       if (budEls.length > 0) {
         for (let i = 0; i < budEls.length; i++) {
           const el = budEls[i]!;
-          const offsetX = (1 - x) * (deltas[i] ?? fallbackTravel);
+          const offsetX = (1 - x) * (deltas[i] ?? fallbackDelta);
           el.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
         }
       } else {
-        const offsetX = (1 - x) * fallbackTravel;
+        const offsetX = (1 - x) * fallbackDelta;
         buds.style.transform = `translate3d(${offsetX.toFixed(2)}px, 0, 0)`;
       }
-      notifyMoved();
+
+      notifyMoved(Math.abs(anchorW1 - anchorW0) > 0.5);
     };
 
+    // Lock frame 0 synchronously before browser paints — guarantees 0-frame jump
     applyFrame(springRef.current.x);
 
     const stop = engine.drive((dt) => {
@@ -178,27 +219,32 @@ export function BkGlassSplitAction({
       stepSpring(s, target, tune, dt);
       applyFrame(s.x);
       if (expanded) {
-        if (Math.abs(1 - s.x) < 0.004 && Math.abs(s.v) < 0.025) {
+        if (Math.abs(1 - s.x) < 0.004 && Math.abs(s.v) < 0.02) {
           s.x = 1;
           s.v = 0;
           clearInline();
-          notifyMoved();
+          if (anchorEl) anchorWidthRef.current = anchorEl.offsetWidth;
+          notifyMoved(true);
           setMoving(false);
           return false;
         }
         return true;
       }
-      if (s.x <= 0.02) {
+      if (s.x <= 0.015) {
         s.x = 0;
         s.v = 0;
-        // Keep hidden until React unmounts `mounted = false` — prevents 1-frame phantom teleport flash
+        // Hide buds & restore resting anchor width before React unmounts buds
+        root.style.gap = '';
+        buds.style.width = '0px';
         buds.style.opacity = '0';
         buds.style.visibility = 'hidden';
-        if (anchorHost) {
-          anchorHost.dispatchEvent(new Event('glass-move'));
+        if (anchorEl) {
+          anchorEl.style.width = '';
+          anchorWidthRef.current = anchorEl.offsetWidth;
+          anchorEl.dispatchEvent(new Event('glass-measure'));
         }
         setMoving(false);
-        setMounted(false);
+        setRendered(false);
         return false;
       }
       return true;
@@ -206,12 +252,15 @@ export function BkGlassSplitAction({
 
     return () => {
       stop();
-      // Only clear inline transform/opacity if staying expanded; keep hidden when collapsing/unmounting
       if (expandedRef.current) {
         clearInline();
+        if (anchorEl) {
+          anchorWidthRef.current = anchorEl.offsetWidth;
+          anchorEl.dispatchEvent(new Event('glass-measure'));
+        }
       }
     };
-  }, [moving, mounted, expanded, direction, glassEnabled]);
+  }, [expanded, direction, glassEnabled]);
 
   return (
     <div

@@ -1,8 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
 import { BkIconBtn } from '@/bkdesign/components/BkIconBtn'
 import { Icon } from '@/bkdesign/components/Icon'
+
+const FILTER_TAGS = ['全部', '液态玻璃', '表单输入', '反馈状态'] as const
 
 function Row({ prop, children }: { prop: string; children: ReactNode }) {
   return (
@@ -14,6 +16,8 @@ function Row({ prop, children }: { prop: string; children: ReactNode }) {
 }
 
 export default function BkButtonPropsDemo() {
+  const [activeFilter, setActiveFilter] = useState<(typeof FILTER_TAGS)[number]>('液态玻璃')
+
   return (
     <div className="flex w-full max-w-xl flex-col gap-9">
       <Row prop="material">
@@ -86,6 +90,23 @@ export default function BkButtonPropsDemo() {
         <BkIconBtn size="lg" pill icon="sliders" aria-label="光学参数" tooltip="光学参数" />
         <BkIconBtn size="lg" pill icon="copy-16" aria-label="复制代码" tooltip="复制代码" />
         <BkIconBtn size="lg" pill icon="close" aria-label="关闭面板" tooltip="关闭面板" />
+      </Row>
+
+      <Row prop="filter">
+        {FILTER_TAGS.map((tag) => {
+          const selected = activeFilter === tag
+          return (
+            <BkGlassButton
+              key={tag}
+              size="md"
+              material={selected ? 'tinted' : 'clear'}
+              aria-pressed={selected}
+              onClick={() => setActiveFilter(tag)}
+            >
+              {tag}
+            </BkGlassButton>
+          )
+        })}
       </Row>
 
       <Row prop="pull">

@@ -20,7 +20,7 @@ export const CORE_PAGES_A: DocPage[] = [
       item: 'button',
       use: [
         bi('需要承载真实光学焦点的主行动点、悬浮播放钮、带前置/后置图标按钮（`BkGlassButton`）。', 'Primary focal actions, floating media controls and leading/trailing icon buttons (`BkGlassButton`).'),
-        bi('纯图标快捷按钮（`BkIconBtn`，内置防裁切悬浮提示，独立为圆形液态玻璃、入组自动去嵌套）及常规工作区 `.bk-button`。', 'Icon-only triggers (`BkIconBtn` with built-in viewport-clamped tooltip) and standard workspace `.bk-button` actions.'),
+        bi('纯图标快捷按钮（`BkIconBtn`，内置防裁切悬浮提示，独立为圆形液态玻璃、入组自动去嵌套）、分类筛选切换条（`BkGlassButton` 切 `clear` ↔ `tinted`）及常规工作区 `.bk-button`。', 'Icon-only triggers (`BkIconBtn` with built-in tooltip), category filter toggles (`BkGlassButton` `clear` ↔ `tinted`) and standard workspace `.bk-button` actions.'),
       ],
       avoid: [
         bi('需要等待异步请求并以内联水滴合并反馈结果时，请改用 `BkGlassActionButton`。', 'Async tasks that need droplet-merge loading and completion states—use `BkGlassActionButton`.'),
@@ -184,16 +184,16 @@ export function ViewTabs() {
   {
     slug: 'badge',
     group: 'components',
-    title: bi('徽章', 'Badge'),
+    title: bi('徽章与标签', 'Badge & Tag'),
     name: 'BkGlassBadge',
     verb: bi('流动 · Flow', 'Flow'),
     description: bi(
-      '文字在弧面玻璃透镜底层持续折射流动的胶囊徽章，搭配 `BkStatus` 六色语义状态标签。',
-      'A capsule glass lens whose text flows continuously through curved rim refraction, paired with 6-tone `BkStatus` semantic status pills.',
+      '统一归类的标识与标签家族：流光折射透镜徽章（`BkGlassBadge`）、六色语义状态标签（`BkStatus`）、静态/可移除信息标签（`.bk-chip`）及富文本内联引用标签（`.bk-ref-tag`）。',
+      'Unified badges and tags: curved-lens `BkGlassBadge`, 6-tone `BkStatus`, static/removable `.bk-chip` labels and inline `.bk-ref-tag` mentions.',
     ),
     signature: bi(
-      '文案直接绘制在透镜下层并随弧面曲率弯曲流动，悬停时平滑提速。',
-      'Draws text beneath the curved WebGL2 lens so glyphs bend at the rim and accelerate smoothly on hover.',
+      '流光徽章文字沿玻璃弧面折射流动；语义状态、版本标签、可移除上下文标签与 `@` 引用胶囊在一套令牌体系下视觉齐平。',
+      'Flowing curved-lens badges paired with semantic status tags, static/removable chips and brand-tinted `@` reference pills.',
     ),
     hero: 'bk-badge-basic',
     blocks: componentBlocks({
@@ -201,33 +201,40 @@ export function ViewTabs() {
       use: [
         bi('版本发布头条、Hero 顶部新特性公告条（`BkGlassBadge`）。', 'Release callouts and hero announcement pills (`BkGlassBadge`).'),
         bi('列表中明确汇报「已通过 / 待验收 / 校验失败 / 数量标记」等语义事实（`BkStatus`）。', 'Reporting factual status (`success`, `info`, `warning`, `error`, `brand`, `neutral`) via `BkStatus`.'),
+        bi('只读版本号/能力标记（`.bk-chip--static` / `--compact`）、可移除上下文标签（`.bk-chip--removable`）与指令流 `@技能` 引用胶囊（`.bk-ref-tag`）。', 'Static version/capability tags (`.bk-chip--static`), removable context tags and inline `@` mention pills (`.bk-ref-tag`).'),
       ],
       avoid: [
-        bi('可多选或可点击移除的分类筛选药丸，请改用 `.bk-chip--action`（见「筛选药丸与键帽」）。', 'Selectable filter pills or removable tags—use `.bk-chip--action` instead.'),
+        bi('可点击切换分类的筛选条，请直接使用按钮家族（`BkGlassButton` 切换 `clear` ↔ `tinted`），避免与按钮重复造件。', 'Clickable category filter bars—use `BkGlassButton` (`clear` ↔ `tinted`) instead.'),
         bi('整段多行异常说明与操作入口，请改用块级提醒卡 `BkNotice`。', 'Multi-line warnings or error blocks with action buttons—use `BkNotice`.'),
       ],
       usage: `import { BkGlassBadge, BkStatus } from '@/bkdesign'
 
-export function ReleaseHeader() {
+export function ReleaseTags() {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
       <BkGlassBadge style={{ background: '#6c5afb', color: '#fff' }}>
         BKDESIGN · 现已开源
       </BkGlassBadge>
       <BkStatus tone="success" dot>构建正常</BkStatus>
+      <span className="bk-chip bk-chip--static">v1.8.0 稳定版</span>
+      <span className="bk-ref-tag">
+        <span className="bk-ref-tag__chip">
+          <span className="bk-ref-tag__label">@bkdesign 设计系统</span>
+        </span>
+      </span>
     </div>
   )
 }`,
       props: [
-        { name: 'children', type: 'string', description: bi('`BkGlassBadge` 内循环流淌的纯文本内容（同时输出隐藏读屏节点避免重复朗读）。', 'Text string flowing inside `BkGlassBadge` (mirrored once for screen readers).') },
-        { name: 'speed', type: 'number', default: '0.4', description: bi('静止态每秒滚动循环速率；指针悬停时自动平滑加速。', 'Idle cycles per second; smoothly accelerates while hovered.') },
-        { name: 'tint', type: 'number', default: '0.82', description: bi('徽章底色染色浓度（`0`–`1`）。', 'Pigment opacity (`0`–`1`) read from CSS background.') },
-        { name: 'tone (BkStatus)', type: "'success' | 'info' | 'warning' | 'error' | 'brand' | 'neutral'", description: bi('`BkStatus` 的六档标准语义状态色。', 'One of the six semantic status tones on `BkStatus`.') },
-        { name: 'dot (BkStatus)', type: 'boolean', default: 'false', description: bi('是否在状态文字前渲染同色语义圆点。', 'Renders a leading semantic status dot.') },
+        { name: 'children (BkGlassBadge)', type: 'string', description: bi('`BkGlassBadge` 内循环流淌的纯文本内容（同时输出隐藏读屏节点避免重复朗读）。', 'Text string flowing inside `BkGlassBadge` (mirrored once for screen readers).') },
+        { name: 'speed (BkGlassBadge)', type: 'number', default: '0.4', description: bi('静止态每秒滚动循环速率；指针悬停时自动平滑加速。', 'Idle cycles per second; smoothly accelerates while hovered.') },
+        { name: 'tone / dot (BkStatus)', type: "'success' | 'info' | 'warning' | 'error' | 'brand' | 'neutral'", description: bi('`BkStatus` 的六档标准语义状态色与可选前缀语义圆点。', 'Six semantic status tones and optional leading dot on `BkStatus`.') },
+        { name: '.bk-chip--static / --compact / --removable', type: 'CSS BEM Class', description: bi('24px 只读标签、20px 超椭圆紧凑标签与带移除钮的上下文标签。', '24px static tag, 20px compact superellipse tag and removable context tag.') },
+        { name: '.bk-ref-tag', type: 'CSS BEM Class', description: bi('24px 高、8px 圆角的品牌浅蓝内联引用胶囊，供指令框与对话气泡复用。', '24px brand-tinted inline mention pill shared by composer and chat bubbles.') },
       ],
       a11y: bi(
-        '`BkGlassBadge` 将动画画布设为 `aria-hidden` 并提供单一静态 `.bk-sr-only` 文本供读屏器一次性朗读；系统开启 `prefers-reduced-motion` 时跑马灯自动定格。',
-        'Marks the animated canvas `aria-hidden` while exposing a single static `.bk-sr-only` label; movement pauses automatically under `prefers-reduced-motion`.',
+        '`BkGlassBadge` 将动画画布设为 `aria-hidden` 并提供单一静态 `.bk-sr-only` 文本；可移除标签的关闭按钮具备清晰 `aria-label` 与键盘焦点环，系统开启 `prefers-reduced-motion` 时跑马灯自动定格。',
+        'Exposes a single static `.bk-sr-only` label for `BkGlassBadge`, accessible close buttons on removable tags and automatic pause under `prefers-reduced-motion`.',
       ),
     }),
   },
@@ -551,19 +558,20 @@ export function ModelSelect() {
     name: 'BkGlassButtonGroup',
     verb: bi('共享 · Share', 'Share'),
     description: bi(
-      '将一组相关操作收纳进同一块液态玻璃胶囊，支持嵌套分簇、图标悬停展字与整组菜单锚定。',
-      'Groups related actions into one shared body of Liquid Glass with nested clusters, hover label reveal and full-group menu anchoring.',
+      '将一组相关操作收纳进同一块无分割线液态玻璃胶囊，统一覆盖顶栏动作组与画布底部浮动工具条（原 `.bk-dock` 已收敛至此），支持单图标正圆、嵌套分簇、悬停展字与整组菜单锚定。',
+      'Groups related actions into one divider-free Liquid Glass capsule—covering both top toolbars and floating canvas docks—with 1:1 circular single-icon clusters, nested groups, hover reveal and menu anchoring.',
     ),
     signature: bi(
-      '指针移入组内任一按钮，整块共享玻璃同步微膨；子项悬停展字时玻璃胶囊实时平滑伸缩跟随。',
-      'Hovering any item swells the shared glass capsule; `reveal` items smoothly expand labels while the glass body stretches in lockstep.',
+      '单图标按钮组保持 1:1 正圆，多按钮组去分割线共享整块微膨玻璃，不同功能簇通过嵌套 8px 间距自然分开。',
+      '1:1 circular single-icon clusters and divider-free multi-action capsules that swell as one body and separate distinct tool clusters with an 8px gap.',
     ),
     hero: 'bk-button-group-basic',
     tempo: true,
     blocks: componentBlocks({
       item: 'button-group',
       use: [
-        bi('画布顶栏或浮层工具条中紧密关联的操作簇（如「返回」+「复制 | 分享 | 导出」）。', 'Related toolbar clusters such as `[Back]` + `[Copy | Share | Export]`.'),
+        bi('顶栏紧密关联的操作簇（如单圆钮 `[←]` + 共享胶囊 `[复制 分享 导出]`）。', 'Related toolbar clusters such as circular `[←]` + shared `[Copy Share Export]`.'),
+        bi('画布/预览底部的浮动图标工具条（如 `[点选 标注 居中]` + `[精修]`，替代原独立 `.bk-dock` 实现统一维护）。', 'Floating bottom canvas/editor toolbars (converging legacy `.bk-dock` into one unified component).'),
         bi('与 `BkGlassDropdownMenu` 组合，让下拉菜单直接从整组按钮胶囊下方液态融合长出。', 'Anchoring a `BkGlassDropdownMenu` so the menu swells out of the entire button group.'),
       ],
       avoid: [

@@ -125,6 +125,55 @@ export function App() {
     ],
   },
   {
+    slug: 'glass-tokens',
+    group: 'start',
+    title: bi('设计令牌与材质桥接', 'Tokens & Glass Bridge'),
+    description: bi(
+      'BKDesign 的基础设计令牌（81 色 `--bk-color-*` 语义色板、超椭圆 `--bk-round-*` 圆角阶梯）以及将全站 CSS 类名自动接入共享 WebGL2 光学引擎的 `<BkGlassBridge />`。',
+      'Design foundations—81 `--bk-color-*` semantic tokens, `--bk-round-*` superellipse tiers, and the headless `<BkGlassBridge />` WebGL2 bridge.',
+    ),
+    hero: 'bk-glass-tokens-basic',
+    blocks: [
+      h('全局挂载材质桥接', 'Root material bridge'),
+      {
+        type: 'p',
+        text: bi(
+          '在应用根部挂载一次无 UI 的 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-menu`、`.bk-composer` 等纯 CSS 通用件即可自动获得实时边缘折射与光标流光；需要关闭 GPU 玻璃时，在 `<html>` 上切换 `data-bk-glass="off"` 即可瞬时回落为等尺寸高对比纯 CSS 令牌外观。',
+          'Mount the headless `<BkGlassBridge />` once at your app root to give `.bk-*` CSS surfaces live edge refraction; toggle `data-bk-glass="off"` on `<html>` anytime to fall back to identical-geometry pure CSS tokens.',
+        ),
+      },
+      {
+        type: 'code',
+        title: 'src/App.tsx',
+        code: `import { BkGlassBridge, BkSwitch, useBkGlassEnabled } from '@/bkdesign'
+
+export function AppearanceSetting() {
+  const glass = useBkGlassEnabled()
+  const toggle = (next: boolean) => {
+    if (next) document.documentElement.removeAttribute('data-bk-glass')
+    else document.documentElement.setAttribute('data-bk-glass', 'off')
+  }
+  return (
+    <>
+      <BkGlassBridge />
+      <BkSwitch aria-label="液态玻璃质感" checked={glass} onChange={toggle} />
+    </>
+  )
+}`,
+      },
+      h('核心令牌与 API', 'Core tokens & API'),
+      {
+        type: 'props',
+        rows: [
+          { name: 'BkGlassBridge', type: '() => null', description: bi('全局无 UI 桥接器：通过 `MutationObserver` 自动为匹配 `.bk-*` 选择器的表面挂载共享 WebGL2 折射画布。', 'Headless root bridge attaching shared WebGL2 refraction canvases to matching `.bk-*` surfaces.') },
+          { name: 'useBkGlassEnabled()', type: '() => boolean', description: bi('订阅全站液态玻璃开关与系统降低透明度无障碍偏好的 React Hook。', 'React hook subscribing to `html[data-bk-glass="off"]` and OS reduced-transparency.') },
+          { name: 'html[data-bk-glass="off"]', type: 'HTML Attribute', description: bi('切换该属性即可实时启停全站 WebGL2 玻璃折射，全部组件严格保持 1:1 像素尺寸与语义对比度。', 'Toggles WebGL2 refraction globally while preserving exact 1:1 geometry and token contrast.') },
+          { name: '--bk-color-* / --bk-round-*', type: 'CSS Custom Properties', description: bi('81 色语义颜色令牌（`text-*`、`icon-*`、`background-*`、`line-*`、`state-*`、`success/warning/error/info`）与平滑超椭圆圆角阶梯。', '81 semantic color tokens and superellipse radius tokens; hardcoded `#hex` values are forbidden.') },
+        ],
+      },
+    ],
+  },
+  {
     slug: 'layout',
     group: 'start',
     title: bi('构建屏幕', 'Building a screen'),
@@ -138,8 +187,8 @@ export function App() {
         type: 'list',
         items: [
           bi(
-            '**导航与控件层（Clear / Tinted）：** 用于顶栏胶囊、分段控制器、主次按钮、圆形图标钮与浮动工具条（`.bk-dock`），突出边缘折射与光标跟随高光。',
-            '**Controls & navigation (Clear / Tinted):** For pill navbars, segmented controls, buttons, icon buttons and `.bk-dock` toolbars, emphasizing rim refraction and cursor shimmer.',
+            '**导航与控件层（Clear / Tinted）：** 用于顶栏胶囊、分段控制器、主次按钮、圆形图标钮与按钮组工具条（`BkGlassButtonGroup`），突出边缘折射与光标跟随高光。',
+            '**Controls & navigation (Clear / Tinted):** For pill navbars, segmented controls, buttons, icon buttons and `BkGlassButtonGroup` toolbars, emphasizing rim refraction and cursor shimmer.',
           ),
           bi(
             '**浮层面板层（Pane 10.25px 磨砂）：** 用于下拉菜单、气泡面板、搜索结果、对话框与居中上方轻提示，压暗或柔化底层干扰，保证多行正文阅读对比度。',
@@ -173,7 +222,7 @@ export function App() {
         items: [
           bi('**职责单一吗？** 同类交互只用名录里唯一的标准组件，不手搓平行按钮或私造开关。', '**Single responsibility?** Use the canonical component from the catalog—never hand-roll parallel buttons or switches.'),
           bi('**全部走语义令牌了吗？** 文字、图标、背景、描边与状态色一律走 `--bk-color-*`，零硬编码十六进制色值。', '**100% semantic tokens?** Text, icons, surfaces, borders and states all use `--bk-color-*` with zero hardcoded hex colors.'),
-          bi('**同排等高对齐了吗？** 搜索框、筛选药丸、分裂按钮与图标钮在同一行内保持同一高度档位。', '**Row height aligned?** Search inputs, filter chips, split buttons and icon buttons on one row match in height.'),
+          bi('**同排等高对齐了吗？** 搜索框、按钮组、标签与图标钮在同一行内保持同一高度档位。', '**Row height aligned?** Search inputs, button groups, badges and icon buttons on one row match in height.'),
           bi('**纯图标配齐提示了吗？** 所有纯图标按钮必填 `aria-label` 与 `tooltip`，悬停即出全局防裁切气泡。', '**Icon tooltips present?** Every icon-only button carries both `aria-label` and `tooltip`.'),
           bi('**暗色与降级都验过了吗？** 切换暗色主题与 `data-bk-glass="off"` 后，层次、对比度与焦点环依然清晰。', '**Dark mode & fallback verified?** Flip dark theme and `data-bk-glass="off"` to confirm contrast and focus rings hold up.'),
         ],
@@ -207,11 +256,11 @@ export function App() {
         type: 'list',
         items: [
           bi(
-            `索引清单：\`${SITE_ORIGIN}/llms.txt\` —— 按顺序列出全部 38 篇文档标题、一句话摘要与 Markdown 直链。`,
-            `Index: \`${SITE_ORIGIN}/llms.txt\` — lists every guide and all 34 component pages with one-line summaries and Markdown links.`,
+            `索引清单：\`${SITE_ORIGIN}/llms.txt\` —— 按顺序列出全部指南与组件文档标题、一句话摘要与 Markdown 直链。`,
+            `Index: \`${SITE_ORIGIN}/llms.txt\` — lists every guide and component page with one-line summaries and Markdown links.`,
           ),
           bi(
-            `全量单文件：\`${SITE_ORIGIN}/llms-full.txt\` —— 一次性包含所有指南、34 类组件的完整演示源码、适用场景与 API 属性表。`,
+            `全量单文件：\`${SITE_ORIGIN}/llms-full.txt\` —— 一次性包含所有指南与组件的完整演示源码、适用场景与 API 属性表。`,
             `Full dump: \`${SITE_ORIGIN}/llms-full.txt\` — every guide, live demo source, Use-it-for matrix and API table in one plain-text file.`,
           ),
         ],
