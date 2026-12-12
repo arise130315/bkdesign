@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "blinkVersion": "1.8.0",
-  "latestSiteVersion": "1.8.4",
+  "latestSiteVersion": "1.8.5",
   "blinkCommit": "fba8d186-dirty",
   "sourceTreeState": "dirty",
-  "syncedAt": "2026-12-12T10:18:48.357Z",
+  "syncedAt": "2026-12-12T10:24:00.684Z",
   "files": {
     "public/blink-logo.png": "e32e631ffe2d81c3cbd8a4a51c7f5217a21e1f43b45345060a0e1f8cf00e48d8",
     "public/blink-wordmark.svg": "5042d717b7f3995e25a9d5942346eeb75d5279e1bf39582e4b29e346ddcb0fd9",
@@ -55,7 +55,7 @@
     "src/bkdesign/components/BkGlassButton.tsx": "5b129dca19d821fb7d8136be111b5a8f1429ef6012bfb3f7bc22065eb8ff34b3",
     "src/bkdesign/components/BkGlassButtonGroup.tsx": "12737146efc268a0a15427a710f80c57a60fbc212b90ab38c9062bb78e1edd13",
     "src/bkdesign/components/BkGlassCard.tsx": "5733cea947cfb66f43b364629aaae50912bf4d44b4195d8a5f64b0f88e369df8",
-    "src/bkdesign/components/BkGlassDateReel.tsx": "b9b1a7270014d94d6f5ef44185550910842329b11725868d9c77dd738fdb673a",
+    "src/bkdesign/components/BkGlassDateReel.tsx": "fb1ec0c6e51733a3a3d7b5307d8d7500a1f1dbae95301ea9602dacef1c70b027",
     "src/bkdesign/components/BkGlassDialog.tsx": "c54df22eaaf48a51687303a96019a520ec4bafa013cb0c3176b7b9e64bd77d74",
     "src/bkdesign/components/BkGlassInput.tsx": "09cc10510c40e21ed17fd8fcf9183c4fef398eded9007e5c18b97655f17e0715",
     "src/bkdesign/components/BkGlassMenu.tsx": "763423cbe866a2e283df27e138500bbc763112c7763d1147080123943dffe55d",

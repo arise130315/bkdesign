@@ -259,7 +259,8 @@ export function BkGlassDateReel({
           }
           reel.pos = from;
           reel.motion = 'glide';
-          reel.rate = DATE_REEL.friction;
+          // Slightly brisker damping on intro glide so the 5th/6th staggered wheels settle cleanly in ~1s.
+          reel.rate = DATE_REEL.friction * 1.6;
           reel.wait = idx * DATE_REEL.stagger + DATE_REEL.reveal.turn;
           reel.commit = false;
           reels.draw(reel);
