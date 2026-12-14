@@ -217,8 +217,8 @@ export function AttachmentRow() {
       'In-chat borderless single- or multi-select option rows (`.bk-choice`) for agent clarification and decision cards.',
     ),
     signature: bi(
-      '常态去边框感融入面板，选中瞬间点亮深色描边与行尾对勾圆，开启液态玻璃时自动升级为可交互折射项。',
-      'Stays borderless at rest, highlights with a crisp stroke and trailing check circle when `aria-checked="true"`.',
+      '常态去边框感融入面板，选中瞬间点亮深色描边与行尾对勾圆；走纯 CSS 白玻璃（`bk-glass.css`）零 WebGL2 负载。',
+      'Stays borderless at rest, highlights with a crisp stroke and trailing check circle when `aria-checked="true"`, rendered via pure CSS (`bk-glass.css`) with zero WebGL2 overhead.',
     ),
     hero: 'bk-choice-basic',
     blocks: componentBlocks({

@@ -702,7 +702,7 @@ Source: https://arise130315.github.io/bkdesign/docs/slide-to-confirm
 
 # 卡片 (BkGlassCard)
 
-> 叠加在色彩、插图或流动背景上的径向折射焦点卡片，以及工作区标准文件/模版卡 `BkCardFile`。
+> 显式按需用于色彩/渐变/画布背景的 WebGL2 径向折射焦点卡（`BkGlassCard`），以及默认走纯 CSS 白玻璃的工作区标准网格/模版卡（`.bk-card` / `BkCardFile`）。
 
 ```tsx
 import { BkCardFile } from '@/bkdesign/components/BkCardFile'
@@ -759,12 +759,13 @@ export default function BkCardBasicDemo() {
 
 **适用场景**
 
-- 悬浮在渐变海报、动态封面、画布网格之上的焦点信息卡（`BkGlassCard`）。
-- 工作区项目网格、设计模版画廊中的「132px 预览 + 单行标题 + 双行摘要」卡片（`BkCardFile`）。
+- 悬浮在渐变海报、动态封面、画布网格之上的少数焦点信息卡（显式使用 `BkGlassCard`）。
+- 工作区项目网格、技能库与模版画廊中的常规内容卡（`.bk-card` / `BkCardFile`，纯 CSS `bk-glass.css` 渲染，零 WebGL2 与 DOM 快照开销）。
 
 **不适用场景**
 
-- 平底纯白/纯黑页面上的大段设置表单——不要为用玻璃而包玻璃，普通结构化容器请用 `.bk-panel`。
+- 平底纯色网格与长列表（项目页、技能库、设置页）不要批量挂载 WebGL2 `clear` 折射——纯色底无折射收益且徒增快照与显存成本，请直接使用纯 CSS `.bk-card` / `BkCardFile`。
+- 平底纯白/纯黑页面上的大段设置表单请用 `.bk-panel`。
 
 ## 安装
 
@@ -2249,21 +2250,100 @@ Source: https://arise130315.github.io/bkdesign/docs/toast
 
 # 日期滚轮 (BkGlassDateReel)
 
-> 年、月、日三列独立惯性拖拽与滚轮步进的日期选择器，中央横贯清透放大液态玻璃选定条。
+> 如圆柱滚筒般转动的 3D 日期与时间选择器：轻甩滑行并精准吸附整格，拖过尽头带橡皮筋回弹；支持纯日期、纯时间与日期时间三模式，完整支持键盘步进、数字直输与外部控制器联动。
 
 ```tsx
-import { useState } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 
-import { BkGlassDateReel, type BkGlassDateValue } from '@/bkdesign/components/BkGlassDateReel'
+import { BkGlassButton } from '@/bkdesign/components/BkGlassButton'
+import { BkGlassDateReel, createDateReelController } from '@/bkdesign/components/BkGlassDateReel'
+
+const pad = (n: number) => String(n).padStart(2, '0')
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+
+const atDaysNine = (days: number) => {
+  const d = new Date()
+  d.setDate(d.getDate() + days)
+  d.setHours(9, 0, 0, 0)
+  return iso(d)
+}
+
+const inAnHour = () => {
+  const d = new Date()
+  d.setHours(d.getHours() + 1, Math.round(d.getMinutes() / 5) * 5, 0, 0)
+  return iso(d)
+}
+
+const nextMondayOffset = () => (8 - new Date().getDay()) % 7 || 7
+
+const onLang = (cb: () => void) => {
+  if (typeof MutationObserver === 'undefined') return () => {}
+  const mo = new MutationObserver(cb)
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] })
+  return () => mo.disconnect()
+}
 
 export default function BkDateReelBasicDemo() {
-  const [date, setDate] = useState<BkGlassDateValue>({ year: 2026, month: 12, day: 11 })
+  const labelId = useId()
+  const [ctl] = useState(() => createDateReelController())
+  const [initial] = useState(() => atDaysNine(1))
+  const [value, setValue] = useState<string | null>(initial)
+  const docLang = useSyncExternalStore(
+    onLang,
+    () => document.documentElement.lang || 'zh-CN',
+    () => 'zh-CN',
+  )
+  const isEn = docLang.toLowerCase().startsWith('en')
+  const when = value ? new Date(value) : null
+  const formatted =
+    when && !Number.isNaN(when.getTime())
+      ? when.toLocaleString(isEn ? 'en-US' : 'zh-CN', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+          hour: isEn ? 'numeric' : '2-digit',
+          minute: '2-digit',
+          hour12: isEn,
+        })
+      : ''
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <BkGlassDateReel value={date} onChange={setDate} minYear={2020} maxYear={2032} />
-      <p className="font-mono text-caption text-muted-foreground tabular-nums">
-        当前选定：{date.year}-{String(date.month).padStart(2, '0')}-{String(date.day).padStart(2, '0')}
+    <div className="flex min-h-[24rem] w-full max-w-xl flex-col items-center justify-center gap-5">
+      <span id={labelId} className="sr-only">
+        {isEn ? 'Schedule time' : '定时发送时间'}
+      </span>
+      <BkGlassDateReel
+        aria-labelledby={labelId}
+        controller={ctl}
+        defaultValue={initial}
+        minuteStep={5}
+        locale={isEn ? 'en-US' : 'zh-CN'}
+        onValueChange={setValue}
+      />
+      <div className="flex flex-wrap justify-center gap-2">
+        <BkGlassButton
+          size="sm"
+          material="tinted"
+          style={{ background: '#f97316', color: '#ffffff' }}
+          onClick={() => ctl.setValue(inAnHour())}
+        >
+          {isEn ? 'In an hour' : '一小时后'}
+        </BkGlassButton>
+        <BkGlassButton size="sm" material="clear" onClick={() => ctl.setValue(atDaysNine(1))}>
+          {isEn ? 'Tomorrow, 9:00' : '明天 9:00'}
+        </BkGlassButton>
+        <BkGlassButton
+          size="sm"
+          material="tinted"
+          style={{ background: '#9333ea', color: '#ffffff' }}
+          onClick={() => ctl.setValue(atDaysNine(nextMondayOffset()))}
+        >
+          {isEn ? 'Monday, 9:00' : '下周一 9:00'}
+        </BkGlassButton>
+      </div>
+      <p aria-live="polite" className="h-5 text-sm text-muted-foreground tabular-nums">
+        {formatted}
       </p>
     </div>
   )
@@ -2272,11 +2352,13 @@ export default function BkDateReelBasicDemo() {
 
 **适用场景**
 
-- 定时自动化任务日期设定、里程碑复盘回溯、移动端与桌面端一致的紧凑滚轮选日。
+- 近期定时任务与提醒排期（如 Blink 定时任务排程弹窗）、预约时段选择，以及配合 `mode="time"` 与 `minuteStep` 快速选整刻时间。
+- 触控板与移动端手势操作，轻甩滚轮比逐位敲数字更顺手。
 
 **不适用场景**
 
-- 跨度几十年的出生年月日快速录入，提供可直接敲数字的 `BkGlassInput` 往往更快。
+- 跨度几十年的出生年月日快速录入，直接用 `BkGlassInput` 键入更快。
+- 需要直观对照星期几与整月格局的跨周排期，更适合日历网格视图。
 
 ## 安装
 
@@ -2288,11 +2370,25 @@ pnpm dlx shadcn@4.24.1 add https://arise130315.github.io/bkdesign/r/date-reel.js
 
 ```tsx
 import { useState } from 'react'
-import { BkGlassDateReel } from '@/bkdesign'
+import { BkGlassButton, BkGlassDateReel, createDateReelController } from '@/bkdesign'
 
-export function ScheduleDate() {
-  const [date, setDate] = useState({ year: 2026, month: 12, day: 11 })
-  return <BkGlassDateReel value={date} onChange={setDate} />
+export function SchedulePicker() {
+  const [ctl] = useState(() => createDateReelController())
+  const [value, setValue] = useState<string | null>('2026-12-13T09:00')
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <BkGlassDateReel
+        controller={ctl}
+        defaultValue="2026-12-13T09:00"
+        minuteStep={5}
+        onValueChange={setValue}
+      />
+      <BkGlassButton size="sm" onClick={() => ctl.setValue('2026-12-14T09:00')}>
+        明天 9:00
+      </BkGlassButton>
+    </div>
+  )
 }
 ```
 
@@ -2300,13 +2396,20 @@ export function ScheduleDate() {
 
 | 属性 (Prop) | 类型 (Type) | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `value / defaultValue` | `{ year: number; month: number; day: number }` | — | 受控或非受控年月日对象（`month` 为 `1`–`12`）。 |
-| `onChange` | `(value: BkGlassDateValue) => void` | — | 任一滚轮吸附新刻度后触发。 |
-| `minYear / maxYear` | `number` | `1970 / 2036` | 年份滚轮起止范围。 |
+| `mode` | `'datetime' \| 'date' \| 'time'` | `'datetime'` | 展示列组合：日期+时间、纯日期或纯时间。 |
+| `value / defaultValue / onValueChange` | `string \| null` | — | 受控或非受控 ISO 字符串（`"2026-12-13T09:00"` / `"2026-12-13"` / `"09:00"`），滚轮落定或键盘修改时触发回调。 |
+| `min / max` | `string` | — | 最早与最晚有效 ISO 值；超出范围时中央高亮带文字变红（`data-invalid`），同时限定年份滚轮起止范围。 |
+| `minuteStep` | `1 \| 5 \| 10 \| 15 \| 30` | `1` | 分钟滚轮的刻度步进，方向键与数字输入会自动对齐最近步进刻度。 |
+| `hourCycle` | `12 \| 24` | — | 强制 12 小时或 24 小时制；缺省时自动跟随语言环境（中文默认 24h、英文默认 12h 带 AM/PM）。 |
+| `locale` | `string` | — | 语言环境（控制列顺序、月份名称与时段文案），缺省跟随页面 `<html lang>`。 |
+| `size` | `'md' \| 'sm'` | `'md'` | 滚筒尺寸档位：`md`（36px 行高，标准展示）与 `sm`（30px 行高，适合紧凑气泡弹窗）。 |
+| `intro` | `boolean` | `true` | 首次进入视口时各列是否依次交错滚入亮相；气泡弹窗等即时场景建议传 `false`。 |
+| `controller` | `DateReelController` | — | 由 `createDateReelController()` 创建的外部控制器，调用 `setValue()` 时各列按 70ms 交错平滑滚至目标值。 |
+| `name / form / disabled / readOnly` | `Form props` | — | 支持隐藏表单字段同步提交 ISO 字符串与禁用/只读态。 |
 
 ## 无障碍与降级
 
-年、月、日三列均具备独立 `role="spinbutton"`、`aria-valuenow` 与中文读屏值，支持键盘上下方向键逐行步进与鼠标滚轮调节。
+每列独立提供 `role="spinbutton"`、`aria-valuenow` 与语义读屏值：`Tab` 切换列，`ArrowUp`/`ArrowDown` 与 `PageUp`/`PageDown`/`Home`/`End` 步进，支持直接键入数字（及 `a`/`p` 切换上下午）；开启 `prefers-reduced-motion` 时立即到位不做晃动。
 
 Source: https://arise130315.github.io/bkdesign/docs/date-reel
 

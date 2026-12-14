@@ -298,22 +298,23 @@ export function DeployTrack() {
     name: 'BkGlassCard',
     verb: bi('承载 · Hold', 'Hold'),
     description: bi(
-      '叠加在色彩、插图或流动背景上的径向折射焦点卡片，以及工作区标准文件/模版卡 `BkCardFile`。',
-      'A frosted focal card whose 6.5% radial rim bends colorful backdrops behind it, paired with Blink’s standard `BkCardFile` template card.',
+      '显式按需用于色彩/渐变/画布背景的 WebGL2 径向折射焦点卡（`BkGlassCard`），以及默认走纯 CSS 白玻璃的工作区标准网格/模版卡（`.bk-card` / `BkCardFile`）。',
+      'An opt-in WebGL2 focal card (`BkGlassCard`) for colorful backdrops, paired with Blink’s pure-CSS white-glass workspace grid card (`.bk-card` / `BkCardFile`).',
     ),
     signature: bi(
-      '3px 轻磨砂稳定正文可读性，边缘 6.5% 视口径向折射加 1.5× 饱和度提亮底层色彩。',
-      'Combines a 3px frosted core for crisp reading with a 6.5% radial rim that bends and saturates passing color.',
+      '常规列表卡（`.bk-card` / `BkCardFile`）走纯 CSS 零 WebGL2 负载；仅彩色背景上的焦点卡显式使用 `BkGlassCard` 享 6.5% 径向折射与 3px 柔雾磨砂。',
+      'Standard list/grid cards (`.bk-card` / `BkCardFile`) stay pure CSS with 0 WebGL2 cost; opt into `BkGlassCard` only on colorful art for a 6.5% radial rim and 3px frost.',
     ),
     hero: 'bk-card-basic',
     blocks: componentBlocks({
       item: 'card',
       use: [
-        bi('悬浮在渐变海报、动态封面、画布网格之上的焦点信息卡（`BkGlassCard`）。', 'Focal callout cards resting over gradients, cover art or interactive canvases (`BkGlassCard`).'),
-        bi('工作区项目网格、设计模版画廊中的「132px 预览 + 单行标题 + 双行摘要」卡片（`BkCardFile`）。', 'Project grids and template galleries using 132px preview + title + 2-line summary (`BkCardFile`).'),
+        bi('悬浮在渐变海报、动态封面、画布网格之上的少数焦点信息卡（显式使用 `BkGlassCard`）。', 'A few focal callout cards resting over gradients, cover art or interactive canvases (opt-in `BkGlassCard`).'),
+        bi('工作区项目网格、技能库与模版画廊中的常规内容卡（`.bk-card` / `BkCardFile`，纯 CSS `bk-glass.css` 渲染，零 WebGL2 与 DOM 快照开销）。', 'Workspace project grids, skill libraries and template galleries (`.bk-card` / `BkCardFile`, pure CSS `bk-glass.css`, zero WebGL2 or DOM snapshot cost).'),
       ],
       avoid: [
-        bi('平底纯白/纯黑页面上的大段设置表单——不要为用玻璃而包玻璃，普通结构化容器请用 `.bk-panel`。', 'Plain flat-background settings sections—use `.bk-panel` rather than wrapping long forms in glass.'),
+        bi('平底纯色网格与长列表（项目页、技能库、设置页）不要批量挂载 WebGL2 `clear` 折射——纯色底无折射收益且徒增快照与显存成本，请直接使用纯 CSS `.bk-card` / `BkCardFile`。', 'Do not bulk-attach WebGL2 `clear` refraction to flat-ground grids or lists (projects, skills, settings)—use pure CSS `.bk-card` / `BkCardFile` instead.'),
+        bi('平底纯白/纯黑页面上的大段设置表单请用 `.bk-panel`。', 'Plain flat-background settings sections—use `.bk-panel` rather than wrapping long forms in glass.'),
       ],
       usage: `import { BkGlassCard } from '@/bkdesign'
 

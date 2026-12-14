@@ -93,8 +93,10 @@
   justify-content: center;
   color: var(--bk-color-icon-primary);
 }
+.icon-spin,
 .bk-loading-spinner .icon-spin,
-.loading-spinner .icon-spin {
+.loading-spinner .icon-spin,
+.bk-loading-circle-btn .icon-spin {
   animation: bk-icon-spin 0.9s linear infinite;
   transform-origin: center;
 }
@@ -133,8 +135,10 @@
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .icon-spin,
   .bk-loading-spinner .icon-spin,
-  .loading-spinner .icon-spin {
+  .loading-spinner .icon-spin,
+  .bk-loading-circle-btn .icon-spin {
     animation: none;
   }
 }

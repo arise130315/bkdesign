@@ -1,5 +1,91 @@
 [
   {
+    "version": "1.8.7",
+    "date": "2026-12-14",
+    "blinkCommit": "bbf85871-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (bbf85871-dirty) 同步 4 项组件与令牌更新。",
+      "en": "Synced 4 component and token updates from Blink (bbf85871-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "ai",
+        "text": {
+          "zh": "同步更新 `COMPONENTS.md、SKILL.md`。",
+          "en": "Synced updates to `COMPONENTS.md, SKILL.md` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bridge.ts、dom-snapshot.ts、engine.ts、index.ts`。",
+          "en": "Synced updates to `bridge.ts, dom-snapshot.ts, engine.ts, index.ts` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button",
+        "text": {
+          "zh": "同步更新 `glass-layer.tsx`。",
+          "en": "Synced updates to `glass-layer.tsx` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "dropdown-menu",
+        "text": {
+          "zh": "同步更新 `glass-popup.tsx`。",
+          "en": "Synced updates to `glass-popup.tsx` from Blink (bbf85871-dirty)."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.8.6",
+    "date": "2026-12-12",
+    "blinkCommit": "bbf85871-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (bbf85871-dirty) 同步 4 项组件与令牌更新。",
+      "en": "Synced 4 component and token updates from Blink (bbf85871-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "split-action",
+        "text": {
+          "zh": "同步更新 `BkGlassSplitAction.tsx`。",
+          "en": "Synced updates to `BkGlassSplitAction.tsx` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "date-reel",
+        "text": {
+          "zh": "同步更新 `date-reel-model.ts`。",
+          "en": "Synced updates to `date-reel-model.ts` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bk-liquid-glass.css`。",
+          "en": "Synced updates to `bk-liquid-glass.css` from Blink (bbf85871-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "loading",
+        "text": {
+          "zh": "同步更新 `bk-loading.css`。",
+          "en": "Synced updates to `bk-loading.css` from Blink (bbf85871-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.8.5",
     "date": "2026-12-12",
     "blinkCommit": "fba8d186-dirty",

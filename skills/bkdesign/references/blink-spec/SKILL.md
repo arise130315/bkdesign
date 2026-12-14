@@ -77,7 +77,10 @@ description: 按 bk 设计系统迭代 Blink 自身界面(apps/web),生成 / 更
 ```bash
 pnpm guard                                  # 全量守卫(样式策略在内)
 pnpm --filter @blink/web test tests/styles  # 组件规格单测(一件一测)
+pnpm run sync:bkdesign -- --build           # 同步并构建开源组件库文档站(含 /docs/glass-tokens)
 ```
+
+> **双边同步铁律（2026-12-14 本人明确要求）**：每次修改 Blink 通用组件（`Bk*.tsx`）、样式令牌（`bk-*.css` / `blink-color-tokens.css` / `card.css` 等）或液态玻璃引擎与桥接规则（`lib/liquid-glass/`），**必须一并同步更新开源文档站 `/Users/yangjianfeng/code/bkdesign`（特别是 `https://arise130315.github.io/bkdesign/docs/glass-tokens` 与对应组件文档/演示页）并执行 `pnpm run sync:bkdesign -- --build`（上线同步时 `--push`）**，严禁只改 Blink 一侧而让开源组件站与 `/docs/glass-tokens` 漂移。
 
 外加目检:在「客户端测试」(mac 壳 + localhost:3000)看实际渲染,
 暗色模式(`[data-theme="dark"]`)必须一并过目;目检时按上面「视觉五问」逐条过,

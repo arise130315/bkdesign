@@ -34,9 +34,6 @@ export {
   INPUT_BLUR,
   INPUT_OPTICS,
   BUTTON_CLEAR_TINT,
-  INTERACTIVE_CARD_TINT,
-  INTERACTIVE_CARD_OPTICS,
-  INTERACTIVE_VIVID_CARD_OPTICS,
   CARD_SHADOW_CSS,
   DIALOG_SHADOW_CSS,
 } from './presets'
@@ -78,10 +75,18 @@ export {
   type GlassEngine,
 } from './engine'
 
-export { drawDom, drawAround, type DomSnapshotOptions } from './dom-snapshot'
+export {
+  drawDom,
+  drawAround,
+  isModalScrimElement,
+  effectiveStackZIndex,
+  shouldSkipOverlayForHost,
+  type DomSnapshotOptions,
+} from './dom-snapshot'
 
 export {
   attachGlassLayer,
+  hasPinnedBackdropChanged,
   GlassLayer,
   BkGlassLayer,
   GlassSwap,

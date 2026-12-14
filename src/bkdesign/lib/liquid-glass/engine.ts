@@ -16,6 +16,7 @@
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
 // from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
 
+import { isModalScrimElement } from './dom-snapshot'
 import { isBkGlassEnabled, resolveBkTheme } from './glass-state'
 
 export type Rgb = [number, number, number]
@@ -187,8 +188,8 @@ export type GlassLens = {
   }
   /** Smooth hover progress (0–1) driving Option 1 cursor-tracking rim shimmer & hover rim boost. */
   hover?: number
-  /** Rim light leans towards the cursor. */
-  cursorLight: boolean
+  /** Rim light leans towards the cursor (`'hover'` restricts tracking to while the glass is hovered). */
+  cursorLight: boolean | 'hover'
   /**
    * Light let into the glass at one point (a press): centre relative to the body's centre and
    * reach, in CSS px, and how strong (0 = none; see GLOW). It brightens all the glass near it alike, a melted blob
@@ -259,6 +260,8 @@ export type GlassView = {
    * hears the press and the keys itself: a view only says what it is.
    */
   button?: boolean
+  /** When `false`, this button-like view keeps press GLOW / PULL but skips COHESION metaball melting (e.g. grid cards). */
+  cohere?: boolean
   /** With `button`: the element a press must land in, when it is not the glass's host. */
   pressArea?: Element
   /**
@@ -922,11 +925,7 @@ export function surfaceColorOf(el: Element | null): string {
     // Modal dim scrims (.bk-dialog-backdrop / .bk-glass-dialog-backdrop) are dark translucent veils,
     // never the page's real surface polarity: skip them so light-mode dialogs and buttons inside them
     // don't falsely flip to darkGlass=true with unreadable light-mode dark text.
-    if (
-      a.classList.contains('bk-dialog-backdrop') ||
-      a.classList.contains('bk-glass-dialog-backdrop') ||
-      a.hasAttribute('data-glass-skip')
-    ) {
+    if (isModalScrimElement(a)) {
       continue
     }
     const c = getComputedStyle(a).backgroundColor
@@ -2298,7 +2297,8 @@ function createEngine(): GlassEngine | null {
     // forces WebGL + 2D drawImage readbacks on unrelated glass lenses across the viewport.
     const reach = Math.hypot(m.hx, m.hy) + CURSOR_LIGHT_REACH
     const prox = 1 - smooth(reach - CURSOR_LIGHT_REACH * 0.5, reach, d)
-    const mix = m.cursorLight && prox > 0 ? pointer.mix * prox : 0
+    const cursorLightOn = m.cursorLight === 'hover' ? (m.hover ?? 0) > 0.001 : Boolean(m.cursorLight)
+    const mix = cursorLightOn && prox > 0 ? pointer.mix * prox : 0
     const aim = mix > 0 && d > 0.5 ? (Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) * Math.PI) / 360 : -Math.PI / 2
     return { aim, mix, reach }
   }
@@ -2423,7 +2423,7 @@ function createEngine(): GlassEngine | null {
     const splitOpacities = new Map<Element, number>()
     const splitBlends = new Map<Element, number>()
     for (const v of views) {
-      if (v.button !== true || !v.visible) continue
+      if (v.button !== true || v.cohere === false || !v.visible) continue
       const host = hostOf(v)
       if (!host) continue
       const budWrap = host.closest<HTMLElement>('.bk-glass-split__buds')
@@ -2521,7 +2521,7 @@ function createEngine(): GlassEngine | null {
     const r = m.refraction
     if (!r?.part || skip || (r.blur ?? 0) > 0 || (r.radial ?? 0) > 0 || (r.bezel && r.bezel.depth > 0) || r.magnify <= -1) return null
     if (m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
-    if (v.button === true && COHESION.on && nears.get(v)?.length) return null
+    if (v.button === true && v.cohere !== false && COHESION.on && nears.get(v)?.length) return null
     const unit = m.unit
     const s = r.magnify >= 0 ? 1 : 1 / (1 + r.magnify)
     const hx = Math.max(m.hx, unit / 2) + 2
@@ -2862,7 +2862,7 @@ function createEngine(): GlassEngine | null {
     const { aim, mix: lightMix, reach: lightReach } = aimOf(m)
     on.sx = m.screenX
     on.sy = m.screenY
-    on.reach = lightReach
+    on.reach = m.cursorLight === 'hover' ? 0 : lightReach
     on.cursorLit = lightMix > 0 || hover > 0.001
     set('uLightDir', Math.cos(aim), Math.sin(aim))
     set('uLightMix', lightMix)
@@ -2906,7 +2906,7 @@ function createEngine(): GlassEngine | null {
     if (light) set('uLight', light[0] / unit, light[1] / unit, light[2] / unit, light[3])
     else set('uLight', 0, 0, 1, 0)
     // The glass it melts into (COHESION), as its shader takes them (see uNear in FRAGMENT).
-    const near = v.button === true && COHESION.on ? nears.get(v) : undefined
+    const near = v.button === true && v.cohere !== false && COHESION.on ? nears.get(v) : undefined
     const count = near ? Math.min(NEAR, near.length / NEAR_VALUES) : 0
     set('uNearCount', count)
     if (count) set('uNearFade', Math.max(0.01, COHESION.lightFade))
@@ -3049,14 +3049,18 @@ function createEngine(): GlassEngine | null {
       const flashing = stepFlash(v, dt, still)
       const glowing = lit || flashing
       if (moving || glowing) running = busy = true
-      const melts = melting && v.button === true
+      const melts = melting && v.button === true && v.cohere !== false
       if (melts && v.visible !== shownButtons.has(v)) regroup = true
       if (!v.visible) continue
       const again = v.repaint === true
       if (moving || glowing || v.dirty || again || relight) {
         if (!moving && !glowing && !v.dirty && !again) {
           const prev = shown.get(v)
-          if (prev && !prev.cursorLit && prev.reach > 0 && Math.hypot(pointer.x - prev.sx, pointer.y - prev.sy) > prev.reach) {
+          if (
+            prev &&
+            !prev.cursorLit &&
+            (prev.reach === 0 || (prev.reach > 0 && Math.hypot(pointer.x - prev.sx, pointer.y - prev.sy) > prev.reach))
+          ) {
             continue
           }
         }

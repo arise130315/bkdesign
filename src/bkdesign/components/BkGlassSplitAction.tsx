@@ -93,24 +93,40 @@ export function BkGlassSplitAction({
     const changed = prevExpandedRef.current !== expanded;
     prevExpandedRef.current = expanded;
 
-    // Initial mount or non-WebGL2 / reduced-motion fallback: sync immediately with zero lag
-    if (!engine || reducedMotion() || !changed) {
+    // When WebGL2 glass is disabled or reduced-motion is active (including mid-flight toggles),
+    // always clear inline split geometry and settle immediately with zero residual half-open state.
+    if (!engine || reducedMotion()) {
       springRef.current = { x: expanded ? 1 : 0, v: 0 };
-      if (anchorEl) anchorWidthRef.current = anchorEl.offsetWidth;
-      if (!changed) {
-        if (expanded && !rendered) setRendered(true);
-        return;
+      if (root) {
+        root.dataset.bkLiquidSplit = 'idle';
+        delete root.dataset.bkLiquidSplitBlend;
+        delete root.dataset.bkLiquidSplitAnchorPeak;
+        root.style.gap = '';
       }
-      if (root) root.style.gap = '';
-      if (anchorEl) anchorEl.style.width = '';
+      if (anchorEl) {
+        anchorEl.style.width = '';
+        anchorWidthRef.current = anchorEl.offsetWidth;
+      }
       if (buds) {
         buds.style.width = '';
         buds.style.transform = '';
         buds.style.opacity = '';
         buds.style.visibility = '';
+        for (const el of Array.from(buds.children)) {
+          if (el instanceof HTMLElement) el.style.transform = '';
+        }
       }
       setMoving(false);
       setRendered(expanded);
+      return;
+    }
+
+    // Initial mount or non-toggle re-render: sync cached anchor width and mounted flag only
+    if (!changed) {
+      if (anchorEl && root?.dataset.bkLiquidSplit !== 'moving') {
+        anchorWidthRef.current = anchorEl.offsetWidth;
+      }
+      if (expanded && !rendered) setRendered(true);
       return;
     }
 
@@ -130,7 +146,8 @@ export function BkGlassSplitAction({
       anchorWidthRef.current ??
       (anchorEl ? anchorEl.getBoundingClientRect().width : 0);
 
-    // 2. Temporarily clear inline geometry to measure exact resting slot sizes
+    // 2. Temporarily clear moving flag & inline geometry to measure exact resting slot sizes
+    root.dataset.bkLiquidSplit = 'idle';
     root.style.gap = `${REST_GAP_PX}px`;
     buds.style.width = '';
     buds.style.transform = '';
@@ -276,8 +293,10 @@ export function BkGlassSplitAction({
 
     return () => {
       stop();
+      root.dataset.bkLiquidSplit = 'idle';
+      delete root.dataset.bkLiquidSplitBlend;
+      delete root.dataset.bkLiquidSplitAnchorPeak;
       if (expandedRef.current) {
-        root.dataset.bkLiquidSplit = 'idle';
         clearInline();
         if (anchorEl) {
           anchorWidthRef.current = anchorEl.offsetWidth;

@@ -29,8 +29,6 @@ export const IOS26_REFINED_TUNE = {
 
 /** Clear GlassButton / BkIconBtn / BkGlassButtonGroup / trigger default tint. */
 export const BUTTON_CLEAR_TINT = 0.6;
-/** Interactive clickable card default tint (crisp light surface + button-grade specular & hover shimmer). */
-export const INTERACTIVE_CARD_TINT = 0.72;
 
 /**
  * Default optics for all interactive clear Liquid Glass controls (BkGlassButton, BkIconBtn,
@@ -67,25 +65,6 @@ export const CONTROL_CLEAR_OPTICS: GlassOptics = {
 };
 
 /**
- * Interactive clickable cards (.bk-card interactive items, .bk-choice__item):
- * Shares CONTROL_CLEAR_OPTICS iOS 26 specular highlight, cursor-tracking hover rim shimmer,
- * radial press glow, and dark directional gradient hairline, with slightly calmer ambient
- * shadow & outline calibrated for multi-card grids and list stacks.
- */
-export const INTERACTIVE_CARD_OPTICS: GlassOptics = {
-  ...CONTROL_CLEAR_OPTICS,
-  outlineAlpha: 0.22,
-  shadow: 0.2,
-  shadowSoftness: 1.5,
-  shadowOffset: 0.36,
-  dark: {
-    ...CONTROL_CLEAR_OPTICS.dark,
-    tint: INTERACTIVE_CARD_TINT,
-    outlineAlpha: 0.54,
-  },
-};
-
-/**
  * Default optics for solid tinted CTA buttons (primary ink, brand, danger, warning):
  * Shares the exact same soft diffused shadow & top/bottom razor crescent highlight as clear
  * controls while preserving rich glossy jewel depth (inner 0.16, reflection 0.18).
@@ -113,18 +92,6 @@ export const CONTROL_TINTED_OPTICS: GlassOptics = {
     rim: Number((IOS26_REFINED_TUNE.rim * 0.88).toFixed(2)),
     iosLightPol: 0.22,
   },
-};
-
-/**
- * Interactive vivid/colored clickable cards (e.g. Memory SOUL / IDENTITY profile cards):
- * Preserves full tinted Liquid Glass hover wobble, cursor-tracking rim shimmer, radial press
- * glow, and gel rubber-band pull with calm card-calibrated ambient shadow.
- */
-export const INTERACTIVE_VIVID_CARD_OPTICS: GlassOptics = {
-  ...CONTROL_TINTED_OPTICS,
-  shadow: 0.2,
-  shadowSoftness: 1.5,
-  shadowOffset: 0.36,
 };
 
 /** GlassCard optics (radial rim bend + 3px frost + 1.5x saturation + iOS 26 dark gradient hairline). */

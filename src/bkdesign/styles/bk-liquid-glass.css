@@ -1968,8 +1968,25 @@ html:not([data-bk-glass="off"]) [data-glass-anchor][data-glass-morphing]:focus-v
   pointer-events: none;
 }
 .bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__anchor > * {
+  box-sizing: border-box;
   min-width: 0;
   white-space: nowrap;
+}
+/* 运动期（尤其合拢首帧由窄「取消」切回宽「批量选择」时）在锚钮内容盒内水平裁剪宽文案，
+   同时完整保留外扩 WebGL2 玻璃投影/元球连桥 <canvas data-glass-canvas> 与无障碍 .sr-only。 */
+.bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__anchor > :not([data-glass-host]) {
+  overflow-x: clip;
+}
+.bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__anchor > * > :not([data-glass-canvas]):not(.sr-only) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.bk-glass-split[data-bk-liquid-split="moving"] .bk-glass-split__anchor > * > :not([data-glass-canvas]):not(.sr-only) > * {
+  flex: 0 0 auto;
 }
 
 /* —— BkGlassToaster (Arrive — 应用容器居中上方单行 Figma 1089:5997 布局 + Blink 语义色系液态玻璃) —— */

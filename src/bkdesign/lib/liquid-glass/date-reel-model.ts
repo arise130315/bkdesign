@@ -501,7 +501,7 @@ export class ReelsEngine {
     }
     const moving = stepSpring(reel.spring, reel.target, reel.pace, dt)
     reel.pos = reel.spring.x
-    return moving || !this.rest(reel)
+    return moving ? true : this.rest(reel)
   }
 
   rest(reel: ReelState) {

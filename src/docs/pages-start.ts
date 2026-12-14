@@ -138,8 +138,33 @@ export function App() {
       {
         type: 'p',
         text: bi(
-          '在应用根部挂载一次无 UI 的 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-menu`、`.bk-composer` 等纯 CSS 通用件即可自动获得实时边缘折射与光标流光；需要关闭 GPU 玻璃时，在 `<html>` 上切换 `data-bk-glass="off"` 即可瞬时回落为等尺寸高对比纯 CSS 令牌外观。',
-          'Mount the headless `<BkGlassBridge />` once at your app root to give `.bk-*` CSS surfaces live edge refraction; toggle `data-bk-glass="off"` on `<html>` anytime to fall back to identical-geometry pure CSS tokens.',
+          '在应用根部挂载一次无 UI 的 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-menu`、`.bk-search-box`、`.bk-dock` 与紧凑弹窗即可自动获得实时 WebGL2 边缘折射与光标流光；需要关闭 GPU 玻璃时，在 `<html>` 上切换 `data-bk-glass="off"` 即可瞬时回落为等尺寸高对比纯 CSS 令牌外观。',
+          'Mount the headless `<BkGlassBridge />` once at your app root so `.bk-button`, `.bk-menu`, `.bk-search-box`, `.bk-dock` and compact dialogs receive live WebGL2 edge refraction; toggle `data-bk-glass="off"` on `<html>` anytime to fall back to identical-geometry pure CSS tokens.',
+        ),
+      },
+      h('三层材质边界（收敛定稿）', 'Three-tier material boundary'),
+      {
+        type: 'list',
+        items: [
+          bi(
+            '**WebGL2 自动桥接层（控件与浮层）：** 仅覆盖真正悬浮于内容之上或承载高频微交互的控件——`.bk-dock` 浮动工具条、紧凑/中型弹窗（`.bk-dialog-toast` / `.skill-approval` / `.connector-enable-dialog` / `.deploy-modal`）、`.bk-menu` / 浮层面板、中性 `clear` 与实彩 `tinted` 按钮、`.bk-search-box` 搜索框（以及显式使用 `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` 的组件）。',
+            '**Auto-bridged WebGL2 layer (controls & overlays):** Strictly limited to floating surfaces and interactive controls—`.bk-dock`, compact/medium dialogs (`.bk-dialog-toast`, `.skill-approval`, `.connector-enable-dialog`, `.deploy-modal`), `.bk-menu` / overlay panes, neutral `clear` and solid `tinted` buttons, `.bk-search-box`, plus explicit `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` primitives.',
+          ),
+          bi(
+            '**纯 CSS 白玻璃 / 实彩玻璃层（常规卡片与容器，0 WebGL2）：** 项目/技能/模版大网格与列表卡（`.bk-card` / `BkCardFile`）、对话点选项（`.bk-choice__item`）、设置与 CLI 卡片（`.agent-card` / `.stg-card`）、实彩档案卡（`.memory-profile-card` `.bk-glass--vivid`）、结构面板（`.bk-panel`）与指令输入条（`.bk-composer`）统一由 `bk-glass.css` 渲染，零 DOM 快照、零离屏纹理开销，滚动稳 60fps 且绝不出现快照污染。',
+            '**Pure CSS glass layer (regular cards & containers, 0 WebGL2):** Multi-card grids and list rows (`.bk-card` / `BkCardFile`), choice rows (`.bk-choice__item`), settings/CLI cards (`.agent-card` / `.stg-card`), vivid profile cards (`.memory-profile-card` `.bk-glass--vivid`), panels (`.bk-panel`) and prompt composers (`.bk-composer`) render purely through `bk-glass.css`—zero DOM snapshots, zero offscreen WebGL textures, locked 60fps scrolling and zero stale-backdrop artifacts.',
+          ),
+          bi(
+            '**显式按需焦点折射（`<BkGlassCard />`）：** 仅当卡片明确叠加在色彩渐变、封面插图或动态画布之上时，显式使用 `<BkGlassCard />` 开启 6.5% 径向折射与 3px 柔雾磨砂；严禁通过全局选择器批量把平底列表卡挂进 WebGL2。',
+            '**Opt-in focal refraction (`<BkGlassCard />`):** Use `<BkGlassCard />` explicitly only for focal cards over colorful gradients, artwork or motion—never bulk-attach flat-ground list cards to the global WebGL2 bridge.',
+          ),
+        ],
+      },
+      {
+        type: 'note',
+        text: bi(
+          '遮罩隔离与失效保障：`dom-snapshot.ts` 的 `shouldSkipOverlayForHost` 自动跳过层级位于宿主之上的 `.bk-dialog-backdrop` / `.bk-glass-dialog-stage`，防止弹窗暗遮罩染灰底层玻璃；同时 `hasPinnedBackdropChanged` 在固定浮层卸载或移开时立即失效缓存重拍。',
+          'Modal scrim isolation: `shouldSkipOverlayForHost` skips `.bk-dialog-backdrop` / `.bk-glass-dialog-stage` layers above a glass host so modal dim scrims never stain underlying controls, while `hasPinnedBackdropChanged` immediately invalidates cached snapshots when a pinned overlay unmounts.',
         ),
       },
       {
@@ -165,9 +190,9 @@ export function AppearanceSetting() {
       {
         type: 'props',
         rows: [
-          { name: 'BkGlassBridge', type: '() => null', description: bi('全局无 UI 桥接器：通过 `MutationObserver` 自动为匹配 `.bk-*` 选择器的表面挂载共享 WebGL2 折射画布。', 'Headless root bridge attaching shared WebGL2 refraction canvases to matching `.bk-*` surfaces.') },
+          { name: 'BkGlassBridge', type: '() => null', description: bi('全局无 UI 桥接器：仅对按钮、搜索框、浮动工具条、弹出菜单与紧凑弹窗挂载共享 WebGL2 折射画布；常规 `.bk-card` / `.bk-choice__item` / `.bk-composer` 保持纯 CSS 渲染。', 'Headless root bridge attaching shared WebGL2 refraction only to buttons, search boxes, docks, menus and compact dialogs; regular cards and containers stay pure CSS.') },
           { name: 'useBkGlassEnabled()', type: '() => boolean', description: bi('订阅全站液态玻璃开关与系统降低透明度无障碍偏好的 React Hook。', 'React hook subscribing to `html[data-bk-glass="off"]` and OS reduced-transparency.') },
-          { name: 'html[data-bk-glass="off"]', type: 'HTML Attribute', description: bi('切换该属性即可实时启停全站 WebGL2 玻璃折射，全部组件严格保持 1:1 像素尺寸与语义对比度。', 'Toggles WebGL2 refraction globally while preserving exact 1:1 geometry and token contrast.') },
+          { name: 'html[data-bk-glass="off"]', type: 'HTML Attribute', description: bi('切换该属性即可实时启停全站 WebGL2 玻璃折射与 CSS 白玻璃，全部组件严格保持 1:1 像素尺寸与语义对比度。', 'Toggles WebGL2 refraction and CSS glass globally while preserving exact 1:1 geometry and token contrast.') },
           { name: '--bk-color-* / --bk-round-*', type: 'CSS Custom Properties', description: bi('81 色语义颜色令牌（`text-*`、`icon-*`、`background-*`、`line-*`、`state-*`、`success/warning/error/info`）与平滑超椭圆圆角阶梯。', '81 semantic color tokens and superellipse radius tokens; hardcoded `#hex` values are forbidden.') },
         ],
       },
@@ -195,8 +220,8 @@ export function AppearanceSetting() {
             '**Overlay panes (10.25px frosted Pane):** For dropdowns, popovers, search results, dialogs and toasts—softening busy backdrops so multi-line copy stays effortless to read.',
           ),
           bi(
-            '**焦点卡片层（Card 6.5% 径向折射）：** 仅用于盖在色彩渐变、封面插图或流动背景上的焦点卡，不要把平底长文档整块包进清透玻璃里。',
-            '**Focal cards (6.5% radial Card):** Reserved for focal cards resting over colorful art, gradients or motion—never wrap plain flat-ground long text in clear glass.',
+            '**焦点卡片层（Card 6.5% 径向折射）vs 常规内容卡（纯 CSS）：** `<BkGlassCard />` 仅显式用于盖在色彩渐变、封面插图或流动背景上的焦点卡；平底网格与列表卡（`.bk-card` / `BkCardFile` / `.bk-choice__item`）统一走纯 CSS `bk-glass.css`（0 WebGL2、0 DOM 快照），不要把平底长列表包进清透玻璃里。',
+            '**Focal cards (6.5% radial Card) vs. regular cards (pure CSS):** Reserve `<BkGlassCard />` explicitly for focal cards over colorful art, gradients or motion; standard grid/list cards (`.bk-card`, `BkCardFile`, `.bk-choice__item`) always render via pure CSS `bk-glass.css` (0 WebGL2, 0 DOM snapshots).',
           ),
         ],
       },

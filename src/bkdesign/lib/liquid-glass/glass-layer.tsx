@@ -40,7 +40,16 @@
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
-import { drawAround, drawDom, rectIntersectsVisibleIframe } from './dom-snapshot'
+import {
+  classifyOpaqueScroll,
+  drawAround,
+  drawDom,
+  findOpaqueBackdropRoot,
+  rectCovers,
+  rectIntersectsVisibleIframe,
+  scrollOffsetWithinRoot,
+  shouldSkipOverlayForHost,
+} from './dom-snapshot'
 import { useBkGlassEnabled } from './glass-state'
 import {
   BUD,
@@ -142,8 +151,8 @@ export type GlassOptics = {
   caustic?: number
   /** Clear glass: × what the rim mirrors of the page around it, where a colourful neighbour lights the rim that faces it (default 1, 0 = nothing). Tinted glass mirrors nothing. */
   mirror?: number
-  /** The rim light leans towards the cursor (default true). */
-  cursorLight?: boolean
+  /** The rim light leans towards the cursor (default true; `'hover'` tracks only while hovered). */
+  cursorLight?: boolean | 'hover'
   /** The drop shadow: × its strength, softness and offset (each default 1). */
   shadow?: number
   shadowSoftness?: number
@@ -281,6 +290,22 @@ const SETTLE = { after: 120, apart: 50 }
 /** When the next of those pictures may be taken, and when glass with room in its picture last moved. */
 let settleFrom = 0
 let movedAt = 0
+/**
+ * True when the set of viewport-pinned (`fixed`/`sticky`) elements intersecting the glass
+ * differs from the set baked into the cached `page.canvas` snapshot (including when an
+ * overlay previously baked in has since unmounted, collapsed to 0×0, or moved away).
+ */
+export function hasPinnedBackdropChanged(
+  touching: readonly Element[],
+  painted: readonly Element[],
+): boolean {
+  if (touching.length !== painted.length) return true
+  for (let i = 0; i < touching.length; i++) {
+    if (!painted.includes(touching[i]!)) return true
+  }
+  return false
+}
+
 /**
  * Asks for a picture of the page once things have come to rest (SETTLE): `take` runs when no
  * glass with room in its picture still moves and no other glass has just taken its own. `hold`
@@ -516,6 +541,8 @@ export type AttachGlassLayerOptions = {
   trigger?: string
   swell?: boolean
   pull?: boolean
+  /** When `false`, skips COHESION metaball melting with neighboring glass while keeping press glow & pull. */
+  cohere?: boolean
   pulseHold?: number
   restHeight?: number
   /** Maximum per-side hover/press expansion in px (default 6 for buttons; cards use a tighter cap so tight grids never crowd neighbors). */
@@ -563,6 +590,7 @@ export function attachGlassLayer(
   const trigger = options.trigger
   const swell = options.swell ?? true
   const pull = options.pull ?? true
+  const cohere = options.cohere ?? swell
   const maxGrowPx = options.maxGrowPx ?? MAX_GROW_PX
   const dropletRef = options.dropletRef ?? { current: options.droplet ?? 'none' }
   const tuneRef = options.tuneRef ?? {
@@ -708,6 +736,7 @@ export function attachGlassLayer(
       // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
       // button and takes the flash of a press; one that holds still (a card) is a surface.
       button: swell,
+      cohere,
       // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
       pull: pull && swell,
       grow: 1,
@@ -1055,12 +1084,17 @@ export function attachGlassLayer(
             paint: (around, reach) => {
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
-              const root = (backdrop ? host.closest(backdrop) : null) ?? host.parentElement?.closest('.bk-dialog') ?? document.body
+              const aroundRegion = { left: box.left - reach, top: box.top - reach, right: box.left + box.width + reach, bottom: box.top + box.height + reach }
+              const opaqueRoot = !backdrop && !host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ? findOpaqueBackdropRoot(host) : null
+              const root =
+                (backdrop ? host.closest(backdrop) : null) ??
+                host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ??
+                (opaqueRoot && rectCovers(opaqueRoot.getBoundingClientRect(), aroundRegion) ? opaqueRoot : document.body)
               const splitGroup = host.closest('.bk-glass-split')
               drawAround(around, root, box, reach, {
                 skip: (el) =>
                   el === host ||
-                  el.hasAttribute('data-glass-skip') ||
+                  shouldSkipOverlayForHost(el, host) ||
                   (!!splitGroup && el === splitGroup) ||
                   (!!except && el.matches(except)),
                 onStale: dirty,
@@ -1076,18 +1110,22 @@ export function attachGlassLayer(
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
-                  const root = (backdrop ? host.closest(backdrop) : null) ?? host.parentElement?.closest('.bk-dialog') ?? document.body
+                  const opaqueRoot = !backdrop && !host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ? findOpaqueBackdropRoot(host) : null
+                  const root = (backdrop ? host.closest(backdrop) : null) ?? host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ?? document.body
+                  const ancScroll = scrollOffsetWithinRoot(host, opaqueRoot)
+                  const effSx = scrollX + ancScroll.x
+                  const effSy = scrollY + ancScroll.y
                   const r = host.getBoundingClientRect()
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
                   const target = back.canvas
-                  const key = `${target.width}:${target.height}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(scrollX)}:${Math.round(scrollY)}`
+                  const key = `${target.width}:${target.height}:${Math.round(lx * 2)}:${Math.round(ly * 2)}:${Math.round(effSx)}:${Math.round(effSy)}`
                   const now = performance.now()
                   if (!page.ctx) page.ctx = page.canvas.getContext('2d')
                   const region = { left: lx - padX, top: ly - padTop, right: lx + w + padX, bottom: ly + h + padBottom }
                   // How far the glass has gone over the page since the picture was taken.
-                  const dx = lx - page.lx + scrollX - page.sx
-                  const dy = ly - page.ly + scrollY - page.sy
+                  const dx = lx - page.lx + effSx - page.sx
+                  const dy = ly - page.ly + effSy - page.sy
                   // Scrolling with the page, the glass keeps the same page behind it: the picture it has
                   // is still right. Not when something in it moves by itself, or is pinned to the
                   // viewport (a sticky header) and is in what the glass reads: in the page as it is
@@ -1096,14 +1134,31 @@ export function attachGlassLayer(
                   // picture is only short of a pinned element the glass has come to since (it holds
                   // those the glass touched when it was taken, and no other).
                   const touching = page.pinned.filter((el) => {
+                    if (!el.isConnected) return false
                     const b = el.getBoundingClientRect()
                     return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
                   })
+                  const sameScroll = effSx === page.sx && effSy === page.sy
+                  const pinnedChanged = sameScroll && hasPinnedBackdropChanged(touching, page.painted)
                   const still =
-                    scrollX === page.sx && scrollY === page.sy
-                      ? touching.every((el) => page.painted.includes(el))
+                    sameScroll
+                      ? !pinnedChanged
                       : page.rigid && !touching.length && !page.pins.some((b) => b.right > dx - padX && b.left < dx + w + padX && b.bottom > dy - padTop && b.top < dy + h + padBottom)
-                  const rides = !live && still && page.size === `${target.width}:${target.height}` && Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05
+                  const pulledNow = Boolean(view.pulled && (Math.abs(view.pulled.x) > 0.05 || Math.abs(view.pulled.y) > 0.05))
+                  const inPlaceSwell =
+                    !live &&
+                    still &&
+                    !pulledNow &&
+                    page.canvas.width > 0 &&
+                    page.size === `${target.width}:${target.height}` &&
+                    Math.abs(dx) < 1.5 &&
+                    Math.abs(dy) < 1.5 &&
+                    (hovered || pressed || Math.abs(scale.x - 1) > 1e-4)
+                  const rides =
+                    !live &&
+                    still &&
+                    page.size === `${target.width}:${target.height}` &&
+                    ((Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) || inPlaceSwell)
                   // A picture taken with room to spare (`slack`) still holds the page behind glass that
                   // has moved or grown since, as long as all the glass reads lies inside it: the same
                   // picture is read from where the glass now is. Under the same terms as a scroll.
@@ -1135,11 +1190,11 @@ export function attachGlassLayer(
                     if (!splitGroup) page.stale = true
                   }
                   const aged = now - page.at > (live ? 12 : 120)
-                  const carried = rides && byScroll
+                  const carried = rides && (byScroll || inPlaceSwell)
                   const again =
                     !splitCachedMoving &&
                     !!page.ctx &&
-                    (page.stale || recoloured || (!holds && ((moved && !rides) || (aged && !carried))))
+                    (page.stale || recoloured || pinnedChanged || (!holds && ((moved && !rides) || (aged && !carried))))
                   clearTimeout(page.timer)
                   page.timer = 0
                   if (page.ctx && again) {
@@ -1149,8 +1204,8 @@ export function attachGlassLayer(
                     page.size = `${target.width}:${target.height}`
                     page.lx = lx
                     page.ly = ly
-                    page.sx = scrollX
-                    page.sy = scrollY
+                    page.sx = effSx
+                    page.sy = effSy
                     const rx = live ? 0 : roomX
                     const ry = live ? 0 : roomY
                     const ex = Math.round(rx * at.a)
@@ -1163,6 +1218,8 @@ export function attachGlassLayer(
                     page.f = at.f
                     page.box = { left: -padX - rx, top: -padTop - ry, right: w + padX + rx, bottom: h + padBottom + ry }
                     const reach = { left: region.left - rx, top: region.top - ry, right: region.right + rx, bottom: region.bottom + ry }
+                    const snapRoot =
+                      opaqueRoot && rectCovers(opaqueRoot.getBoundingClientRect(), reach) ? opaqueRoot : root
                     if (page.canvas.width !== target.width + 2 * ex || page.canvas.height !== target.height + 2 * ey) {
                       page.canvas.width = target.width + 2 * ex
                       page.canvas.height = target.height + 2 * ey
@@ -1172,14 +1229,14 @@ export function attachGlassLayer(
                     pc2.clearRect(0, 0, page.canvas.width, page.canvas.height)
                     pc2.setTransform(at.a, at.b, at.c, at.d, at.e + ex, at.f + ey)
                     const found = { pinned: [] as Element[], touched: false, loose: false }
-                    drawDom(pc2, root, {
+                    drawDom(pc2, snapRoot, {
                       origin: { left: lx, top: ly },
                       region: reach,
                       // (What is pinned to the viewport is pictured where the glass itself is, not in the room around it.)
                       pinnedIn: region,
                       skip: (el) =>
                         el === host ||
-                        el.hasAttribute('data-glass-skip') ||
+                        shouldSkipOverlayForHost(el, host) ||
                         !!view.near?.includes(el) ||
                         (!!splitGroup && el === splitGroup) ||
                         (!!except && el.matches(except)),
@@ -1214,7 +1271,7 @@ export function attachGlassLayer(
                   // where it rests. One glass at a time (SETTLE). A scroll is no reason for glass with
                   // room in its picture (the page is still by its own word); other glass that a scroll
                   // carried along takes one picture after it.
-                  if (kept ? !rides || (!byScroll && now - page.at > SETTLE.after) : carried && aged && !again) {
+                  if (kept ? !rides || (!byScroll && !inPlaceSwell && now - page.at > SETTLE.after) : carried && !inPlaceSwell && aged && !again) {
                     whenSettled(
                       (timer) => (page.timer = timer),
                       () => {
@@ -1305,12 +1362,14 @@ export function attachGlassLayer(
     const onEnter = (e: PointerEvent) => {
       if (!swell || e.pointerType !== 'mouse' || isDisabled() || host.classList.contains('is-menu-open')) return
       hovered = true
-      dirty()
+      if (clear && sampled) engine.wake()
+      else dirty()
     }
     const onLeave = () => {
       pressed = false
       hovered = false
-      dirty()
+      if (clear && sampled) engine.wake()
+      else dirty()
     }
     const target: HTMLElement = (trigger ? host.closest<HTMLElement>(trigger) : null) ?? host
     if (target !== host) view.pressArea = target
@@ -1390,8 +1449,21 @@ export function attachGlassLayer(
       if (!view.visible) return
       const box = e.target instanceof Element ? e.target : null
       if (!box) page.scrolled = true
-      else if (box.contains(host)) page.stale = true
-      else {
+      else if (box.contains(host)) {
+        if (!live && page.canvas.width > 0) {
+          const scrollKind = classifyOpaqueScroll(host, box)
+          if (scrollKind === 'static') return
+          if (scrollKind === 'rigid') {
+            const o = resolveLayerOptics(tuneRef.current.optics, clear)
+            if (!hovered && !pressed && o.cursorLight === 'hover') return
+            page.scrolled = true
+            view.repaint = true
+            engine.wake()
+            return
+          }
+        }
+        page.stale = true
+      } else {
         const a = box.getBoundingClientRect()
         const b = canvas.getBoundingClientRect()
         if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return

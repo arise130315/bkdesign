@@ -2,11 +2,8 @@
 
 // BkGlassBridge — Sitewide imperative WebGL2 Liquid Glass attachment engine.
 //
-// Follows bilalgursen/liquid-glass docs + Blink bkdesign rules strictly:
+// Follows bilalgursen/liquid-glass docs + Blink bkdesign 3-tier material rules strictly:
 //   - Floating light dock (`.bk-dock:not(.bk-dock--dark)`): `material="clear"` with FLOATING_CHROME_OPTICS.
-//   - Card containers (`.bk-card`, `.stg-card`, `.produced-file`, `.bk-composer`, etc.) deliberately
-//     keep Blink's crisp native `bk-glass.css` white-glass card styling (per user preference);
-//     opt-in hero/showcase glass cards remain available via `<BkGlassCard />`.
 //   - Compact/medium alert/confirm/approval dialogs (`.bk-dialog-backdrop > .bk-dialog-toast`,
 //     `.skill-approval`, `.connector-enable-dialog`, `.deploy-modal`): `material="clear"` with
 //     high-contrast DIALOG_OPTICS (84% light / 80% dark, 14px blur) and `except: '.bk-dialog-backdrop'`
@@ -21,6 +18,11 @@
 //   - Solid colored CTA buttons (primary/danger/warning/send/export/install): `material="tinted"`
 //     reading their exact Blink `--bk-color-*` fill with full hover swell, press glow, and gel pull.
 //   - Search boxes (`.bk-search-box`): `material="clear"` with verbatim INPUT_OPTICS.
+//   - Regular content cards & flat containers (`.bk-card`, `BkCardFile`, `.bk-choice__item`,
+//     `.agent-card`, `.memory-profile-card`, `.stg-card`, `.produced-file`, `.bk-panel`,
+//     `.bk-composer`) deliberately stay pure CSS (`card.css` + `bk-glass.css`, zero WebGL2 canvas
+//     and zero DOM snapshot cost); opt-in focal showcase cards over colorful art/gradients remain
+//     available via `<BkGlassCard />`.
 //
 // Single source of truth: delegates directly to `attachGlassLayer` from `glass-layer.tsx`.
 
@@ -36,9 +38,6 @@ import {
   INPUT_BLUR,
   INPUT_OPTICS,
   INPUT_TINT,
-  INTERACTIVE_CARD_OPTICS,
-  INTERACTIVE_CARD_TINT,
-  INTERACTIVE_VIVID_CARD_OPTICS,
   PANE_BLUR,
   PANE_OPTICS,
   PANE_TINT,
@@ -49,7 +48,6 @@ export type GlassBridgeRule = {
   selector: string
   options: Omit<AttachGlassLayerOptions, 'dropletRef' | 'tuneRef' | 'pulseHoldRef' | 'pokeRef' | 'pulseRef' | 'nodRef'>
   keepShadow?: boolean
-  cardSurface?: boolean
 }
 
 export const GLASS_BRIDGE_RULES: readonly GlassBridgeRule[] = [
@@ -129,42 +127,6 @@ export const GLASS_BRIDGE_RULES: readonly GlassBridgeRule[] = [
     ].join(', '),
     options: {
       material: 'clear',
-      swell: true,
-      pull: true,
-    },
-    keepShadow: false,
-  },
-  // 4b. Interactive clickable cards (Button-aligned Liquid Glass: hover swell, cursor-tracking
-  //     specular rim shimmer, radial press glow, and gentle gel pull; static/disabled/overflow-clipped
-  //     container cards and .bk-composer/.stg-card stay crisp native surfaces).
-  {
-    id: 'interactive-card',
-    selector: [
-      '.bk-card:not(.bk-card--static):not(.bk-glass--vivid):not(:disabled):not([aria-disabled="true"]):not(.recent-projects__card):not(.ds-card):not(.automation-group)',
-      '.bk-choice__item:not(:disabled)',
-      '.agent-card-installed:not(.disabled)',
-    ].join(', '),
-    options: {
-      material: 'clear',
-      tint: INTERACTIVE_CARD_TINT,
-      blur: 0,
-      restHeight: 44,
-      maxGrowPx: 2.5,
-      optics: INTERACTIVE_CARD_OPTICS,
-      swell: true,
-      pull: true,
-    },
-    keepShadow: false,
-  },
-  // 4c. Interactive vivid solid-color clickable cards (e.g. Memory SOUL / IDENTITY profile cards)
-  {
-    id: 'interactive-vivid-card',
-    selector: '.memory-profile-card:not(:disabled)',
-    options: {
-      material: 'tinted',
-      restHeight: 44,
-      maxGrowPx: 2.5,
-      optics: INTERACTIVE_VIVID_CARD_OPTICS,
       swell: true,
       pull: true,
     },
@@ -286,7 +248,6 @@ export function startBkGlassBridge(root?: HTMLElement | null): GlassBridgeContro
     delete host.dataset.glassBridge
     delete host.dataset.glassHost
     delete host.dataset.glassKeepShadow
-    delete host.dataset.glassCardSurface
     delete host.dataset.glassReady
     delete host.dataset.glassTone
   }
@@ -303,7 +264,6 @@ export function startBkGlassBridge(root?: HTMLElement | null): GlassBridgeContro
     host.dataset.glassBridge = rule.id
     host.dataset.glassHost = ''
     if (rule.keepShadow) host.dataset.glassKeepShadow = ''
-    if (rule.cardSurface) host.dataset.glassCardSurface = ''
 
     host.prepend(canvas)
 
@@ -313,7 +273,6 @@ export function startBkGlassBridge(root?: HTMLElement | null): GlassBridgeContro
       delete host.dataset.glassBridge
       delete host.dataset.glassHost
       delete host.dataset.glassKeepShadow
-      delete host.dataset.glassCardSurface
       return
     }
 

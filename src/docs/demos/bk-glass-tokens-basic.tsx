@@ -70,6 +70,44 @@ export default function BkGlassTokensBasicDemo() {
         </div>
       </div>
 
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-body-sm font-medium text-foreground">控件与浮层</span>
+            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">
+              WebGL2 · Bridge
+            </code>
+          </div>
+          <p className="text-micro leading-relaxed text-muted-foreground">
+            按钮、搜索框、菜单、紧凑弹窗自动接入实时边缘折射与光标流光。
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <BkGlassButton size="sm" material="clear">
+              清透按钮
+            </BkGlassButton>
+            <BkGlassButton size="sm" material="tinted" tone="brand">
+              实彩主钮
+            </BkGlassButton>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="bk-card bk-glass bk-glass--card flex flex-col justify-between gap-2.5 p-4 text-left"
+        >
+          <div className="flex w-full items-center justify-between gap-2">
+            <span className="text-body-sm font-medium text-foreground">常规内容卡片</span>
+            <code className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-micro text-muted-foreground">
+              CSS · 0 WebGL
+            </code>
+          </div>
+          <p className="text-micro leading-relaxed text-muted-foreground">
+            项目、技能、模版网格卡走纯 CSS 白玻璃（.bk-card），零 DOM 快照、滚动稳 60fps。
+          </p>
+          <span className="font-mono text-micro text-muted-foreground">.bk-card · bk-glass.css</span>
+        </button>
+      </div>
+
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
         {SWATCHES.map((s) => (
           <div

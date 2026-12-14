@@ -59,7 +59,16 @@
 
 import { Children, createContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 
-import { drawAround, drawDom, rectIntersectsVisibleIframe } from './dom-snapshot'
+import {
+  classifyOpaqueScroll,
+  drawAround,
+  drawDom,
+  findOpaqueBackdropRoot,
+  rectCovers,
+  rectIntersectsVisibleIframe,
+  scrollOffsetWithinRoot,
+  shouldSkipOverlayForHost,
+} from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, clamp, getGlassEngine, isNestedInteractiveControl, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
 import { whenSettled, type GlassOptics } from './glass-layer'
 import { isBkGlassEnabled, useBkGlassEnabled } from './glass-state'
@@ -123,6 +132,15 @@ const STRETCH_CONTENT_OUT_START = 0.97
 const STRETCH_CONTENT_OUT_END = 0.56
 /** Landing threshold for critically-damped stretch close once the bead is back inside the trigger. */
 const STRETCH_CLOSE_LAND = 0.015
+
+/**
+ * Pure guard for one-shot stretch close landing: returns true ONLY on the single transition frame
+ * when a closing stretch popup returns inside its trigger (`!goal && openX <= STRETCH_CLOSE_LAND`)
+ * and has not yet landed. Prevents already-closed popups from calling `dirty()` every frame forever.
+ */
+export function shouldRunStretchLanding(goal: number, openX: number, landed: boolean): boolean {
+  return !goal && openX <= STRETCH_CLOSE_LAND && !landed
+}
 /** What a morphing surface writes on its content for the list: where it is, how large, its cut and its focus. */
 /**
  * What a surface writes on its list, on every frame of its motion: where it is, how large, its
@@ -381,11 +399,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   /** And seconds since it was asked to close: it may stay out a moment first. */
   let lingered = 0
   /**
-   * A surface that grows or morphs is back in its control and has said so: its animations are
-   * finished and its glass is read again once, on the frame it lands. Said again on every frame
-   * it rests, it kept the engine's loop running for as long as the popup was on the page.
+   * A surface that grows, morphs, or stretches is back in its control and has said so: its animations
+   * are finished and its glass is read again once, on the frame it lands. Starts `true` at rest so
+   * closed triggers never kick off an infinite idle RAF loop.
    */
-  let landed = false
+  let landed = true
   // The control's own swell under the pointer, while the popup is shut.
   const swPress: Spring = { x: 0, v: 0 }
   const swX: Spring = { x: 0, v: 0 }
@@ -1120,8 +1138,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           page.fill = fill
           back.fillStyle = fill
           back.fillRect(0, 0, box.W, box.H)
+          const opaqueRoot = host && card < 0.01 ? findOpaqueBackdropRoot(host) : null
+          const ancScroll = host && opaqueRoot ? scrollOffsetWithinRoot(host, opaqueRoot) : { x: 0, y: 0 }
+          const effSx = scrollX + ancScroll.x
+          const effSy = scrollY + ancScroll.y
           const target = back.canvas
-          const key = `${target.width}:${target.height}:${box.L}:${box.T}:${Math.round(scrollX)}:${Math.round(scrollY)}`
+          const key = `${target.width}:${target.height}:${box.L}:${box.T}:${Math.round(effSx)}:${Math.round(effSy)}`
           const now = performance.now()
           if (!page.ctx) page.ctx = page.canvas.getContext('2d')
           const region = { left: box.L, top: box.T, right: box.L + box.W, bottom: box.T + box.H }
@@ -1131,9 +1153,10 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           const rides =
             page.rigid &&
             page.size === `${target.width}:${target.height}` &&
-            Math.abs(box.L - page.left + scrollX - page.sx) < 0.05 &&
-            Math.abs(box.T - page.top + scrollY - page.sy) < 0.05 &&
+            Math.abs(box.L - page.left + effSx - page.sx) < 0.05 &&
+            Math.abs(box.T - page.top + effSy - page.sy) < 0.05 &&
             !page.pinned.some((el) => {
+              if (!el.isConnected) return false
               const b = el.getBoundingClientRect()
               return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
             })
@@ -1166,8 +1189,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             page.size = `${target.width}:${target.height}`
             page.left = box.L
             page.top = box.T
-            page.sx = scrollX
-            page.sy = scrollY
+            page.sx = effSx
+            page.sy = effSy
             if (page.canvas.width !== target.width || page.canvas.height !== target.height) {
               page.canvas.width = target.width
               page.canvas.height = target.height
@@ -1176,10 +1199,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
             page.ctx.clearRect(0, 0, target.width, target.height)
             page.ctx.setTransform(back.getTransform())
             const found = { pinned: [] as Element[], touched: false, loose: false }
-            drawDom(page.ctx, document.body, {
+            const snapRoot =
+              opaqueRoot && rectCovers(opaqueRoot.getBoundingClientRect(), region) ? opaqueRoot : document.body
+            const activeGlassHost = (isOpen() || open.x > 0.004) && content ? content : host
+            drawDom(page.ctx, snapRoot, {
               origin: { left: box.L, top: box.T },
               region,
-              skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
+              skip: (el) => el === host || el === content || shouldSkipOverlayForHost(el, activeGlassHost),
               onStale: () => {
                 page.stale = true
                 repaint()
@@ -1215,8 +1241,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   const mirrorOf = (box: Box, height: number): NonNullable<GlassLens['reflection']> => ({
     height,
     paint: (around, reach) => {
+      const activeGlassHost = (isOpen() || open.x > 0.004) && content ? content : host
       drawAround(around, document.body, { left: box.L, top: box.T, width: box.W, height: box.H }, reach, {
-        skip: (el) => el === host || el === content || el.hasAttribute('data-glass-skip'),
+        skip: (el) => el === host || el === content || shouldSkipOverlayForHost(el, activeGlassHost),
         onStale: dirty,
       })
     },
@@ -1314,7 +1341,12 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         stepItems(goal, dt, true)
         rec = []
         rewind = null
-        if (!goal) release()
+        if (!goal) {
+          landed = true
+          release()
+        } else {
+          landed = false
+        }
         return (moving = false)
       }
       if (goal && open.x === 0 && !pushed) {
@@ -1389,6 +1421,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           pushed = snapped = wasJoined = false
           stepItems(0, dt, true)
           rebound()
+          landed = !rebounding
           release()
           dirty()
           return (moving = rebounding)
@@ -1506,15 +1539,19 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         m3 = false
       }
       const m4 = stepItems(goal, dt, false)
-      // Once the retracting glass bead has returned inside the trigger, land crisply and unmount.
+      // Once the retracting glass bead has returned inside the trigger, land crisply and unmount ONCE.
       if (!goal && open.x <= STRETCH_CLOSE_LAND) {
         open.x = open.v = bridge.x = bridge.v = recoil.x = recoil.v = 0
         pushed = snapped = wasJoined = false
-        stepItems(0, dt, true)
-        release()
-        dirty()
+        if (shouldRunStretchLanding(goal, open.x, landed)) {
+          landed = true
+          stepItems(0, dt, true)
+          release()
+          dirty()
+        }
         return (moving = false)
       }
+      landed = false
       moving = m1 || m2 || m3 || m4
       return moving
     }
@@ -1671,11 +1708,13 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const onEnter = (ev: PointerEvent) => {
       if (ev.pointerType !== 'mouse' || off()) return
       hovered = true
-      dirty()
+      if (ready && !filled) e.wake()
+      else dirty()
     }
     const onLeave = () => {
       pressed = hovered = false
-      dirty()
+      if (ready && !filled) e.wake()
+      else dirty()
     }
     // What last pressed anything on the page: a key or a pointer (see `byKey`).
     const onKey = () => {
@@ -1706,7 +1745,35 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     // (When it is the page that scrolls, the glass and what is behind it go by together.)
     const onScroll = (ev: Event) => {
       if (!triggerView?.visible && !panelView?.visible) return
-      if (!(ev.target instanceof Element)) for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      const box = ev.target instanceof Element ? ev.target : null
+      if (!box) {
+        for (const p of [...pages, panelPage]) if (p) p.scrolled = true
+      } else {
+        const popupActive = Boolean(panelView?.visible || isOpen() || open.x > 0.001)
+        if (!popupActive) {
+          if (box.contains(el)) {
+            const kind = classifyOpaqueScroll(el, box)
+            if (kind === 'static') return
+            if (kind === 'rigid' && !hovered && !pressed) return
+            if (kind === 'rigid') {
+              for (const p of pages) if (p) p.scrolled = true
+            } else {
+              for (const p of pages) if (p) p.stale = true
+            }
+          } else {
+            const a = box.getBoundingClientRect()
+            const b = canvas.getBoundingClientRect()
+            if (!(a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom)) return
+          }
+        } else if (!box.contains(el) && (!content || !box.contains(content))) {
+          const a = box.getBoundingClientRect()
+          const b = canvas.getBoundingClientRect()
+          const hitsTrigger = a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom
+          const c = content?.getBoundingClientRect()
+          const hitsPanel = Boolean(c && a.right > c.left && a.left < c.right && a.bottom > c.top && a.top < c.bottom)
+          if (!hitsTrigger && !hitsPanel) return
+        }
+      }
       if (triggerView) triggerView.repaint = true
       if (panelView) panelView.repaint = true
       e.wake()

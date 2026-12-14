@@ -1047,3 +1047,149 @@ export function rectIntersectsVisibleIframe(rect: { left: number; top: number; r
   }
   return false
 }
+
+/**
+ * Returns true when a computed CSS background-color is fully opaque (alpha >= 0.99).
+ * Handles legacy `rgb()`/`rgba()` and CSS Color 4 slash-alpha syntaxes (`oklch(... / 0.8)`).
+ */
+export function isOpaqueBackgroundColor(color: string): boolean {
+  const c = color.trim().toLowerCase()
+  if (!c || c === 'transparent' || c === 'none') return false
+  const rgba = /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+%?)\s*\)$/.exec(c)
+  if (rgba) {
+    const raw = rgba[1]!
+    const alpha = raw.endsWith('%') ? parseFloat(raw) / 100 : parseFloat(raw)
+    return Number.isFinite(alpha) && alpha >= 0.99
+  }
+  const slash = /\/\s*([\d.]+%?)\s*\)$/.exec(c)
+  if (slash) {
+    const raw = slash[1]!
+    const alpha = raw.endsWith('%') ? parseFloat(raw) / 100 : parseFloat(raw)
+    return Number.isFinite(alpha) && alpha >= 0.99
+  }
+  return /^(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)\(/.test(c) || /^#[0-9a-f]{3,8}$/.test(c)
+}
+
+/** True for translucent modal dim scrims / glass-skipped veils (never real opaque surfaces). */
+export function isModalScrimElement(el: Element): boolean {
+  return (
+    el.classList.contains('bk-dialog-backdrop') ||
+    el.classList.contains('bk-glass-dialog-backdrop') ||
+    el.hasAttribute('data-glass-skip')
+  )
+}
+
+/**
+ * Highest integer `z-index` on a positioned ancestor of `el` (up to `document.body`).
+ * Elements in normal page flow return `0`; modal layers (`.bk-dialog-backdrop` 900,
+ * `.bk-glass-dialog-stage` 1251), portal popups (1450) and toasts (2147483000) return their
+ * positive stacking band.
+ */
+export function effectiveStackZIndex(el: Element | null): number {
+  if (!el || typeof getComputedStyle !== 'function') return 0
+  let maxZ = 0
+  for (let cur: Element | null = el; cur && cur !== document.documentElement; cur = cur.parentElement) {
+    const st = getComputedStyle(cur)
+    if (st.position !== 'static' && st.zIndex !== 'auto') {
+      const parsed = Number.parseInt(st.zIndex, 10)
+      if (Number.isFinite(parsed) && parsed > maxZ) maxZ = parsed
+    }
+  }
+  return maxZ
+}
+
+/**
+ * Prevents `drawDom` / `drawAround` from baking modal scrims or dialog layers that sit AT or
+ * ABOVE `host` into `host`'s own background snapshot (which otherwise stains underlying clear
+ * glass surfaces grey). Portals rendered strictly above the modal (e.g. a portal menu at z=1450
+ * or toast at z=2147483000 over `.bk-dialog-backdrop` at z=900) still refract the modal dialog.
+ */
+export function shouldSkipOverlayForHost(candidate: Element, host: Element | null): boolean {
+  if (candidate.hasAttribute('data-glass-skip') || candidate.classList.contains('bk-glass-dialog-backdrop')) {
+    return true
+  }
+  const isModalOverlay =
+    candidate.classList.contains('bk-dialog-backdrop') ||
+    candidate.classList.contains('bk-glass-dialog-stage')
+  if (!isModalOverlay) return false
+  if (!host || candidate.contains(host)) return true
+  return effectiveStackZIndex(host) <= effectiveStackZIndex(candidate)
+}
+
+/**
+ * Finds the nearest opaque ancestor behind `host` (excluding translucent modal scrims and
+ * `backdrop-filter` / semi-transparent layers). Nothing behind this ancestor can show through it.
+ */
+export function findOpaqueBackdropRoot(host: Element): HTMLElement | null {
+  if (typeof document === 'undefined' || typeof getComputedStyle !== 'function') return null
+  for (let el = host.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+    if (isModalScrimElement(el)) {
+      continue
+    }
+    const st = getComputedStyle(el)
+    const op = Number(st.opacity)
+    if (Number.isFinite(op) && op < 0.99) continue
+    if ((st.backdropFilter || 'none') !== 'none') continue
+    if (isOpaqueBackgroundColor(st.backgroundColor)) return el as HTMLElement
+  }
+  return null
+}
+
+/**
+ * Classifies how scrolling `scrollBox` (which must contain `host`) affects what lies behind `host`:
+ * - `'static'`: `host` sits inside an opaque `sticky`/`fixed` ancestor inside `scrollBox` (e.g.
+ *   buttons in `.entry-sticky-head`): neither `host`'s viewport position nor its backdrop changes.
+ * - `'rigid'`: `host` scrolls with `scrollBox` and its opaque backdrop is `scrollBox` or inside it
+ *   (e.g. cards in `.entry-main--scroll`): `host` and everything behind it move as one piece.
+ * - `'dynamic'`: content behind `host` actually moves relative to `host` — snapshot must refresh.
+ */
+export function classifyOpaqueScroll(host: Element, scrollBox: Element): 'static' | 'rigid' | 'dynamic' {
+  if (!scrollBox.contains(host) || typeof getComputedStyle !== 'function') return 'dynamic'
+  let pinnedAncestor: Element | null = null
+  for (let el: Element | null = host; el && el !== scrollBox; el = el.parentElement) {
+    const pos = getComputedStyle(el).position
+    if (pos === 'fixed' || pos === 'sticky') {
+      pinnedAncestor = el
+      break
+    }
+  }
+  const opaqueRoot = findOpaqueBackdropRoot(host)
+  if (!opaqueRoot) return 'dynamic'
+  if (pinnedAncestor) {
+    if (pinnedAncestor !== host && (opaqueRoot === pinnedAncestor || pinnedAncestor.contains(opaqueRoot))) {
+      return 'static'
+    }
+    return 'dynamic'
+  }
+  return opaqueRoot === scrollBox || scrollBox.contains(opaqueRoot) ? 'rigid' : 'dynamic'
+}
+
+/** Sums scrollLeft/scrollTop of non-pinned ancestors from `host` up through `stopAt` (inclusive). */
+export function scrollOffsetWithinRoot(host: Element, stopAt: Element | null): { x: number; y: number } {
+  let x = 0
+  let y = 0
+  if (typeof document === 'undefined') return { x, y }
+  for (let el = host.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+    x += el.scrollLeft || 0
+    y += el.scrollTop || 0
+    if (el === stopAt) break
+    if (typeof getComputedStyle === 'function') {
+      const pos = getComputedStyle(el).position
+      if (pos === 'fixed' || pos === 'sticky') break
+    }
+  }
+  return { x, y }
+}
+
+/** True when `outer` completely covers `inner` (within 1px tolerance). */
+export function rectCovers(
+  outer: { left: number; top: number; right: number; bottom: number },
+  inner: { left: number; top: number; right: number; bottom: number },
+): boolean {
+  return (
+    outer.left <= inner.left + 1 &&
+    outer.top <= inner.top + 1 &&
+    outer.right >= inner.right - 1 &&
+    outer.bottom >= inner.bottom - 1
+  )
+}

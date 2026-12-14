@@ -1034,14 +1034,6 @@ html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-re
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-keep-shadow]:is(:hover, :active, .is-active, :focus-within):not(:focus-visible) {
   box-shadow: var(--bk-shadow-md);
 }
-html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-card-surface]:not(:focus-visible) {
-  box-shadow: 0 16.5px 36px rgba(var(--bk-color-black), 0.06), 0 26.4px 55.9px rgba(var(--bk-color-black), 0.05);
-  transform: none;
-}
-html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready][data-glass-card-surface]:hover:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
-  box-shadow: 0 18px 40px rgba(var(--bk-color-black), 0.09), 0 28px 60px rgba(var(--bk-color-black), 0.07);
-  transform: none;
-}
 html:not([data-bk-glass="off"]) .bk-dialog[data-glass-host][data-glass-host][data-glass-ready][data-glass-keep-shadow] {
   box-shadow: var(--bk-shadow-lg);
 }
