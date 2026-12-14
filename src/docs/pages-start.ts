@@ -138,8 +138,8 @@ export function App() {
       {
         type: 'p',
         text: bi(
-          '在应用根部挂载一次无 UI 的 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-menu`、`.bk-search-box`、`.bk-dock` 与紧凑弹窗即可自动获得实时 WebGL2 边缘折射与光标流光；需要关闭 GPU 玻璃时，在 `<html>` 上切换 `data-bk-glass="off"` 即可瞬时回落为等尺寸高对比纯 CSS 令牌外观。',
-          'Mount the headless `<BkGlassBridge />` once at your app root so `.bk-button`, `.bk-menu`, `.bk-search-box`, `.bk-dock` and compact dialogs receive live WebGL2 edge refraction; toggle `data-bk-glass="off"` on `<html>` anytime to fall back to identical-geometry pure CSS tokens.',
+          '在应用根部挂载一次无 UI 的 `<BkGlassBridge />`，既有的 `.bk-button`、`.bk-menu`、`.bk-search-box` / `.bk-search-field` 胶囊搜索框、`.bk-dock` 与紧凑弹窗即可自动获得实时 WebGL2 边缘折射与光标流光；需要关闭 GPU 玻璃时，在 `<html>` 上切换 `data-bk-glass="off"` 即可瞬时回落为等尺寸高对比纯 CSS 令牌外观。',
+          'Mount the headless `<BkGlassBridge />` once at your app root so `.bk-button`, `.bk-menu`, capsule `.bk-search-box` / `.bk-search-field` search bars, `.bk-dock` and compact dialogs receive live WebGL2 edge refraction; toggle `data-bk-glass="off"` on `<html>` anytime to fall back to identical-geometry pure CSS tokens.',
         ),
       },
       h('三层材质边界（收敛定稿）', 'Three-tier material boundary'),
@@ -147,8 +147,8 @@ export function App() {
         type: 'list',
         items: [
           bi(
-            '**WebGL2 自动桥接层（控件与浮层）：** 仅覆盖真正悬浮于内容之上或承载高频微交互的控件——`.bk-dock` 浮动工具条、紧凑/中型弹窗（`.bk-dialog-toast` / `.skill-approval` / `.connector-enable-dialog` / `.deploy-modal`）、`.bk-menu` / 浮层面板、中性 `clear` 与实彩 `tinted` 按钮、`.bk-search-box` 搜索框（以及显式使用 `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` 的组件）。',
-            '**Auto-bridged WebGL2 layer (controls & overlays):** Strictly limited to floating surfaces and interactive controls—`.bk-dock`, compact/medium dialogs (`.bk-dialog-toast`, `.skill-approval`, `.connector-enable-dialog`, `.deploy-modal`), `.bk-menu` / overlay panes, neutral `clear` and solid `tinted` buttons, `.bk-search-box`, plus explicit `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` primitives.',
+            '**WebGL2 自动桥接层（控件与浮层）：** 仅覆盖真正悬浮于内容之上或承载高频微交互的控件——`.bk-dock` 浮动工具条、紧凑/中型弹窗（`.bk-dialog-toast` / `.skill-approval` / `.connector-enable-dialog` / `.deploy-modal`）、`.bk-menu` / 浮层面板、中性 `clear` 与实彩 `tinted` 按钮、`.bk-search-box` / `.bk-search-field` 胶囊搜索框（支持悬停/聚焦液态玻璃微胀与光标流光，关闭拖拽形变与文字缩放以保障输入与选字清晰；以及显式使用 `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` 的组件）。',
+            '**Auto-bridged WebGL2 layer (controls & overlays):** Strictly limited to floating surfaces and interactive controls—`.bk-dock`, compact/medium dialogs (`.bk-dialog-toast`, `.skill-approval`, `.connector-enable-dialog`, `.deploy-modal`), `.bk-menu` / overlay panes, neutral `clear` and solid `tinted` buttons, capsule `.bk-search-box` / `.bk-search-field` search pills (with hover/focus optical swell and cursor-tracking specular shimmer while keeping `pull=false` and `scaleHost=false` for crisp typing and selection), plus explicit `BkGlass*` / `BkSwitch` / `BkCheckbox` / `BkSlider` / `BkSegmentedControl` primitives.',
           ),
           bi(
             '**纯 CSS 白玻璃 / 实彩玻璃层（常规卡片与容器，0 WebGL2）：** 项目/技能/模版大网格与列表卡（`.bk-card` / `BkCardFile`）、对话点选项（`.bk-choice__item`）、设置与 CLI 卡片（`.agent-card` / `.stg-card`）、实彩档案卡（`.memory-profile-card` `.bk-glass--vivid`）、结构面板（`.bk-panel`）与指令输入条（`.bk-composer`）统一由 `bk-glass.css` 渲染，零 DOM 快照、零离屏纹理开销，滚动稳 60fps 且绝不出现快照污染。',

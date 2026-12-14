@@ -541,6 +541,10 @@ export type AttachGlassLayerOptions = {
   trigger?: string
   swell?: boolean
   pull?: boolean
+  /** When `true`, focus inside the host (e.g. search `<input>`) holds the liquid-glass hover swell and fires a specular focus glow. */
+  focusSwell?: boolean
+  /** When `false`, keeps the DOM host at scale 1 (text/caret razor-sharp) while the WebGL2 glass capsule still swells optically around it. */
+  scaleHost?: boolean
   /** When `false`, skips COHESION metaball melting with neighboring glass while keeping press glow & pull. */
   cohere?: boolean
   pulseHold?: number
@@ -590,6 +594,8 @@ export function attachGlassLayer(
   const trigger = options.trigger
   const swell = options.swell ?? true
   const pull = options.pull ?? true
+  const focusSwell = options.focusSwell ?? false
+  const scaleHost = options.scaleHost ?? true
   const cohere = options.cohere ?? swell
   const maxGrowPx = options.maxGrowPx ?? MAX_GROW_PX
   const dropletRef = options.dropletRef ?? { current: options.droplet ?? 'none' }
@@ -636,6 +642,7 @@ export function attachGlassLayer(
     let sampled = false
     let pressed = false
     let hovered = false
+    let focused = false
     let ready = false
     const page = {
       canvas: document.createElement('canvas'),
@@ -765,7 +772,7 @@ export function attachGlassLayer(
         const nodding = nod > 0
         nod = Math.max(0, nod - dt)
         const menuOpen = host.classList.contains('is-menu-open')
-        const hov = !menuOpen && (hovered || greeting || nodding) ? 1 : 0
+        const hov = !menuOpen && (hovered || (focusSwell && focused) || greeting || nodding) ? 1 : 0
         // A pulse swells the glass as a press does, on top of the hover.
         // (A pointer that holds the glass to pull it keeps it pressed outside it too.)
         const down = !menuOpen && (pressed || (swell && view.held === true) || greeting)
@@ -792,7 +799,7 @@ export function attachGlassLayer(
         const by = bend * PULSE_BEND.amount * 2 * HOVER_GROW
         setBend(bend ? `${(1 + (by * (growX.x - bendFrom) * h) / Math.max(w, 1)).toFixed(4)} ${(1 + by * (growY.x - bendFrom)).toFixed(4)}` : '')
         // The engine writes the host's scale: this, times the stretch of a pull.
-        view.grow = scale.x
+        view.grow = scaleHost ? scale.x : 1
         const fading = 1 - colorT > 0.004
         colorT = fading ? colorT + (1 - colorT) * Math.min(1, dt * 14) : 1
         return a || b || c || d || e || greeting || nodding || nodDue || bend > 0 || fading || (clear && live && view.visible)
@@ -893,9 +900,9 @@ export function attachGlassLayer(
           }
           return null
         }
-        // The host itself is scaled; the glass inside the canvas is divided by that scale.
+        // The host itself is scaled (unless `scaleHost: false`, e.g. search inputs); the glass inside the canvas divides by that scale.
         const p = clamp(press.x, -0.12, 1.15)
-        const s = Math.max(0.5, scale.x)
+        const s = scaleHost ? Math.max(0.5, scale.x) : 1
         const k = lerp(1, Math.min(PRESS_SCALE, maxScale()), p) / s
         // The glass is shaded for this height: its own, or the one it has at rest (`restHeight`).
         const sh = Math.max(1, tuneRef.current.restHeight ?? h)
@@ -1153,7 +1160,7 @@ export function attachGlassLayer(
                     page.size === `${target.width}:${target.height}` &&
                     Math.abs(dx) < 1.5 &&
                     Math.abs(dy) < 1.5 &&
-                    (hovered || pressed || Math.abs(scale.x - 1) > 1e-4)
+                    (hovered || pressed || focused || Math.abs(scale.x - 1) > 1e-4)
                   const rides =
                     !live &&
                     still &&
@@ -1371,6 +1378,22 @@ export function attachGlassLayer(
       if (clear && sampled) engine.wake()
       else dirty()
     }
+    const onFocusIn = (e: FocusEvent) => {
+      if (!focusSwell || !swell || isDisabled()) return
+      if (!(e.target instanceof HTMLElement) || !e.target.matches('input, textarea')) return
+      focused = true
+      engine.light(view)
+      if (clear && sampled) engine.wake()
+      else dirty()
+    }
+    const onFocusOut = (e: FocusEvent) => {
+      if (!focusSwell) return
+      const next = e.relatedTarget
+      if (next instanceof Node && host.contains(next)) return
+      focused = false
+      if (clear && sampled) engine.wake()
+      else dirty()
+    }
     const target: HTMLElement = (trigger ? host.closest<HTMLElement>(trigger) : null) ?? host
     if (target !== host) view.pressArea = target
     target.addEventListener('pointerdown', onDown)
@@ -1378,6 +1401,10 @@ export function attachGlassLayer(
     target.addEventListener('pointercancel', onUp)
     target.addEventListener('pointerenter', onEnter)
     target.addEventListener('pointerleave', onLeave)
+    if (focusSwell) {
+      host.addEventListener('focusin', onFocusIn)
+      host.addEventListener('focusout', onFocusOut)
+    }
     // Synchronously seed visibility when mounted on screen (critical for dynamically mounted
     // BkGlassSplitAction buds so WebGL2 renders Frame 0 instead of waiting 1–2 frames for IO).
     if (inSplit) {
@@ -1455,7 +1482,7 @@ export function attachGlassLayer(
           if (scrollKind === 'static') return
           if (scrollKind === 'rigid') {
             const o = resolveLayerOptics(tuneRef.current.optics, clear)
-            if (!hovered && !pressed && o.cursorLight === 'hover') return
+            if (!hovered && !pressed && !focused && o.cursorLight === 'hover') return
             page.scrolled = true
             view.repaint = true
             engine.wake()
@@ -1513,6 +1540,10 @@ export function attachGlassLayer(
       target.removeEventListener('pointercancel', onUp)
       target.removeEventListener('pointerenter', onEnter)
       target.removeEventListener('pointerleave', onLeave)
+      if (focusSwell) {
+        host.removeEventListener('focusin', onFocusIn)
+        host.removeEventListener('focusout', onFocusOut)
+      }
       delete host.dataset.glassReady
       delete host.dataset.glassTone
       host.style.removeProperty('--glass-bend')

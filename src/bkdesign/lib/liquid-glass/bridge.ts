@@ -17,7 +17,9 @@
 //     hover swell, cursor-tracking specular light, press spring, gel pull, and cohesion.
 //   - Solid colored CTA buttons (primary/danger/warning/send/export/install): `material="tinted"`
 //     reading their exact Blink `--bk-color-*` fill with full hover swell, press glow, and gel pull.
-//   - Search boxes (`.bk-search-box`): `material="clear"` with verbatim INPUT_OPTICS.
+//   - Search pills (`.bk-search-box`, `.bk-search-field`): `material="clear"` with INPUT_OPTICS +
+//     button-grade interactive hover/focus swell & cursor-tracking specular shimmer (without gel pull
+//     or DOM text scaling so typing, text selection, IME, and clear buttons stay 100% crisp).
 //   - Regular content cards & flat containers (`.bk-card`, `BkCardFile`, `.bk-choice__item`,
 //     `.agent-card`, `.memory-profile-card`, `.stg-card`, `.produced-file`, `.bk-panel`,
 //     `.bk-composer`) deliberately stay pure CSS (`card.css` + `bk-glass.css`, zero WebGL2 canvas
@@ -132,17 +134,21 @@ export const GLASS_BRIDGE_RULES: readonly GlassBridgeRule[] = [
     },
     keepShadow: false,
   },
-  // 5. Frosted search pill boxes (verbatim INPUT_OPTICS)
+  // 5. Frosted capsule search pills (INPUT_OPTICS + button-grade hover/focus liquid-glass swell & specular light,
+  //    with pull=false & scaleHost=false so typing, text selection, IME, and clear buttons stay 100% crisp)
   {
     id: 'search-box',
-    selector: '.bk-search-box',
+    selector: '.bk-search-box, .bk-search-field',
     options: {
       material: 'clear',
       tint: INPUT_TINT,
       blur: INPUT_BLUR,
-      optics: INPUT_OPTICS,
-      swell: false,
+      optics: { ...INPUT_OPTICS, cursorLight: true },
+      swell: true,
       pull: false,
+      focusSwell: true,
+      scaleHost: false,
+      maxGrowPx: 3,
     },
     keepShadow: false,
   },

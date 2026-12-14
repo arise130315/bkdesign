@@ -1,5 +1,48 @@
 [
   {
+    "version": "1.8.8",
+    "date": "2026-12-14",
+    "blinkCommit": "0ed95645-dirty",
+    "title": {
+      "zh": "与 Blink 主仓 (0ed95645-dirty) 同步 4 项组件与令牌更新。",
+      "en": "Synced 4 component and token updates from Blink (0ed95645-dirty)."
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "ai",
+        "text": {
+          "zh": "同步更新 `COMPONENTS.md`。",
+          "en": "Synced updates to `COMPONENTS.md` from Blink (0ed95645-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `bridge.ts、bk-glass.css`。",
+          "en": "Synced updates to `bridge.ts, bk-glass.css` from Blink (0ed95645-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button",
+        "text": {
+          "zh": "同步更新 `glass-layer.tsx`。",
+          "en": "Synced updates to `glass-layer.tsx` from Blink (0ed95645-dirty)."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "search",
+        "text": {
+          "zh": "同步更新 `search.css`。",
+          "en": "Synced updates to `search.css` from Blink (0ed95645-dirty)."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.8.7",
     "date": "2026-12-14",
     "blinkCommit": "bbf85871-dirty",

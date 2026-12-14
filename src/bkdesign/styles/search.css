@@ -1,7 +1,7 @@
 /* ============================================================
-   .bk-search — 通用搜索框(纯 input 版;高 36 / 圆角 10)
+   .bk-search — 通用搜索框(纯 input 版;高 36 / 胶囊圆角)
    布局(宽度/最大宽)由使用处控制,这里只管外观。
-   图标 + 清除按钮的复杂搜索框后续再扩展容器版。
+   图标 + 清除按钮的复杂搜索框配合 .bk-search-field 或 .bk-search-box。
    ============================================================ */
 .bk-search {
   width: 100%;
@@ -10,8 +10,7 @@
   /* 2026-09-25 去边框感:常规态无外描边,聚焦才出描边 + 焦点环;底色走控件填充
      (页面上白、白卡/弹窗里浅灰,见 bk-button.css --secondary 注释) */
   border: 1px solid transparent;
-  border-radius: calc(var(--bk-radius-10) * var(--bk-smooth));
-  corner-shape: var(--bk-corner); /* 2026-08-26 拍板:10 升格为档 */
+  border-radius: var(--bk-radius-pill);
   background: var(--bk-control-fill, var(--bk-color-background-middle));
   color: var(--bk-color-text-primary);
   font: inherit;

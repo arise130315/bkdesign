@@ -103,7 +103,7 @@ md=32 / lg=40——32 个元素 + 类名全量改,改名不改高,类型检查�
 | `BkPromptEditor` | components/BkPromptEditor.tsx + styles/bk-prompt-editor.css | 富文本指令编辑器;字号行高由使用方类提供 |
 | `BkCodeInput` | components/BkCodeInput.tsx + styles/bk-code-input.css | 一次性验证码输入(2026-10-05,账号登录引入):一排方格每格一位,40×40(lg 高度档)/ 圆角 control-lg 14 / 格距 8 / heading 档字号 600;对外是连续数字串,整串粘贴与系统自动填充铺满各格、全角转半角、退格回前一格;`onComplete` 用于填满自动提交;`invalid` 描边换错误色。别拿六个 BkTextField 拼 |
 | `.bk-ref-tag` | styles/bk-ref-tag.css | 正文内联引用标签;info 浅蓝底 + brand 图标字;圆角 control-xs 8;超 14 字符 JS 截断 |
-| `.bk-search` / `.bk-search-box` | styles/search.css | 搜索框两形态;常规态无外描边、控件填充底,聚焦出描边 + 焦点环(2026-09-25) |
+| `.bk-search` / `.bk-search-box` | styles/search.css | 胶囊搜索框两形态（全胶囊圆角 `--bk-radius-pill`）；WebGL2 开启时 `.bk-search-field` / `.bk-search-box` 挂载交互式液态玻璃（悬停与聚焦光学微膨、跟手高光、聚焦微光脉冲，禁用拖拽拉扯与正文缩放保输入/选字/清除钮零干扰），关闭回退纯 CSS 胶囊白玻璃 |
 | `BkAttachmentTile` | components/BkAttachmentTile.tsx + styles/bk-attachment-tile.css | 56×56 附件瓦;圆角 surface-sm 12;hover 浮出关闭钮 + tooltip 显路径 |
 
 | `.bk-field` | styles/bk-field.css | 表单字段组(2026-08-27 批3):纵排 / `--row` 行式;`__label(--required)/__hint/__error`;控件本体走官方件 |
@@ -165,7 +165,7 @@ md=32 / lg=40——32 个元素 + 类名全量改,改名不改高,类型检查�
 
 | 件 | 文件 | 要点 |
 |---|---|---|
-| `BkGlassBridge` | components/BkGlassBridge.tsx + styles/bk-liquid-glass.css | 根级 DOM 桥接器（挂于 `App.tsx`）：自动为浮层工具条（`.bk-dock`）、紧凑与中小型弹窗（`.bk-dialog-toast` / `.skill-approval` / `.connector-enable-dialog` / `.deploy-modal`；走高对比 `DIALOG_OPTICS` 84%/80% 染色 + 14px 磨砂并跳过弹窗黑遮罩防止底层与亮色误染）、全站 `.bk-menu` / 浮层、中性 `clear` 按钮、`.bk-search-box` 搜索框与彩色 `tinted` 强调按钮挂载共享 WebGL2 玻璃；**全站常规内容卡片与输入容器（`.bk-card` / `BkCardFile` / `.bk-choice__item` / `.agent-card` / `.memory-profile-card` / `.stg-card` / `.produced-file` / `.bk-panel` / `.bk-composer`）统一保持纯 CSS `bk-glass.css` 白玻璃 / 实彩玻璃（零 WebGL2 画布、零 DOM 快照）**，仅彩色/渐变背景上的重点展示卡按需显式使用 `<BkGlassCard />`；关闭开关彻底卸载 |
+| `BkGlassBridge` | components/BkGlassBridge.tsx + styles/bk-liquid-glass.css | 根级 DOM 桥接器（挂于 `App.tsx`）：自动为浮层工具条（`.bk-dock`）、紧凑与中小型弹窗（`.bk-dialog-toast` / `.skill-approval` / `.connector-enable-dialog` / `.deploy-modal`；走高对比 `DIALOG_OPTICS` 84%/80% 染色 + 14px 磨砂并跳过弹窗黑遮罩防止底层与亮色误染）、全站 `.bk-menu` / 浮层、中性 `clear` 按钮、胶囊搜索框（`.bk-search-box` / `.bk-search-field`，支持悬停与聚焦液态玻璃光学微膨和跟手高光，禁拉扯/禁正文缩放保输入零干扰）与彩色 `tinted` 强调按钮挂载共享 WebGL2 玻璃；**全站常规内容卡片与输入容器（`.bk-card` / `BkCardFile` / `.bk-choice__item` / `.agent-card` / `.memory-profile-card` / `.stg-card` / `.produced-file` / `.bk-panel` / `.bk-composer`）统一保持纯 CSS `bk-glass.css` 白玻璃 / 实彩玻璃（零 WebGL2 画布、零 DOM 快照）**，仅彩色/渐变背景上的重点展示卡按需显式使用 `<BkGlassCard />`；关闭开关彻底卸载 |
 | `BkGlassButton` | components/BkGlassButton.tsx + styles/bk-liquid-glass.css | **Press** 动词：清澈/染色液态玻璃按钮，悬浮果冻微膨、光标跟随高光、按压光晕、橡胶拉扯 `PULL`、近邻融并 `COHESION`、`BkGlassSwap` 文案浮现 |
 | `BkGlassActionButton` | components/BkGlassActionButton.tsx + styles/bk-liquid-glass.css | **Merge** 动词：待机箭头独立水滴分裂，点击融合加载并绘勾脉冲；可选 `sweep` 触发整页色浪转场（`sweepPage`） |
 | `BkGlassSplitAction` | components/BkGlassSplitAction.tsx + styles/bk-liquid-glass.css | **Split / Coalesce** 动词：1 按钮 ↔ 2–3 个成组操作按钮的液态水滴分裂与合拢（如全部项目「选择」↔「删除」+「取消」）；复用共享 WebGL2 `COHESION` 元球距离场，运动期自动拉出液态颈部桥梁、断开回弹并在收起时回融合一，落定后恢复常规间距与 0 RAF 休眠 |

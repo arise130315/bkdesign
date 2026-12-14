@@ -1013,6 +1013,8 @@ html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host]:is(:hover, :a
 }
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready],
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within, :focus-visible),
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search,
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search:is(:hover, :focus),
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready],
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on) {
   background: transparent;
@@ -1020,12 +1022,16 @@ html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :
 }
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-live-backdrop]),
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-live-backdrop]):is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within, :focus-visible),
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search,
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search:is(:hover, :focus),
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready],
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on) {
   backdrop-filter: none;
 }
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-keep-shadow]):not(:focus-visible):not(.is-selected):not(.is-focused):not(.is-design-system-project),
 html:not([data-bk-glass="off"]) [data-glass-host][data-glass-host][data-glass-ready]:not([data-glass-keep-shadow]):is(:hover, :active, .is-active, .is-open, [aria-expanded="true"], [aria-pressed="true"], :focus-within):not(:focus-visible):not(.is-selected):not(.is-focused):not(.is-design-system-project),
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search,
+html:not([data-bk-glass="off"]) .bk-search-field[data-glass-host][data-glass-ready] > .bk-search:is(:hover, :focus),
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:not(:focus-visible),
 html:not([data-bk-glass="off"]) .bk-switch--glass[data-glass-ready]:is(:hover, :active, .is-on):not(:focus-visible) {
   box-shadow: none;
