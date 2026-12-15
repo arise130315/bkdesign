@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "blinkVersion": "1.9.1",
   "latestSiteVersion": "1.9.1",
-  "blinkCommit": "c8c8650e",
+  "blinkCommit": "059d394f",
   "sourceTreeState": "clean",
-  "syncedAt": "2026-12-15T14:45:01.991Z",
+  "syncedAt": "2026-12-15T14:49:53.796Z",
   "files": {
     "public/blink-logo.png": "e32e631ffe2d81c3cbd8a4a51c7f5217a21e1f43b45345060a0e1f8cf00e48d8",
     "public/blink-wordmark.svg": "5042d717b7f3995e25a9d5942346eeb75d5279e1bf39582e4b29e346ddcb0fd9",
