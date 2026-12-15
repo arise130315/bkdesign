@@ -47,8 +47,9 @@ import {
   findOpaqueBackdropRoot,
   rectCovers,
   rectIntersectsVisibleIframe,
-  scrollOffsetWithinRoot,
+  scrollChainWithinRoot,
   shouldSkipOverlayForHost,
+  sumScrollChain,
 } from './dom-snapshot'
 import { useBkGlassEnabled } from './glass-state'
 import {
@@ -618,6 +619,19 @@ export function attachGlassLayer(
     let borderLeft = 0
     let borderTop = 0
     let liveBackdropCached = false
+    /**
+     * Where this glass sits, as far as a scroll is concerned: the opaque ancestor its backdrop is
+     * taken from, the ancestors whose scroll offsets move it, and how each scrolling box moves it.
+     * Read once and kept until sizes and colours are read again (a resize, a class change): a
+     * scroll changes none of it, and reading it costs a computed style per ancestor.
+     */
+    let geo: { root: HTMLElement | null; chain: Element[]; kinds: WeakMap<Element, 'static' | 'rigid' | 'dynamic'> } | null = null
+    const geoOf = () => {
+      if (geo) return geo
+      const root = !backdrop && !host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ? findOpaqueBackdropRoot(host) : null
+      geo = { root, chain: scrollChainWithinRoot(host, root), kinds: new WeakMap() }
+      return geo
+    }
     let liveBackdropPos = ''
     let hasDroplet = false
     /** The host's own corner radius in px; null = a pill. */
@@ -806,6 +820,7 @@ export function attachGlassLayer(
       },
       lens: (refresh) => {
         if (refresh) {
+          geo = null
           w = host.offsetWidth
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
@@ -1092,7 +1107,7 @@ export function attachGlassLayer(
               const r = host.getBoundingClientRect()
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
               const aroundRegion = { left: box.left - reach, top: box.top - reach, right: box.left + box.width + reach, bottom: box.top + box.height + reach }
-              const opaqueRoot = !backdrop && !host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ? findOpaqueBackdropRoot(host) : null
+              const opaqueRoot = geoOf().root
               const root =
                 (backdrop ? host.closest(backdrop) : null) ??
                 host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ??
@@ -1117,9 +1132,10 @@ export function attachGlassLayer(
                   page.fill = fill
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
-                  const opaqueRoot = !backdrop && !host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ? findOpaqueBackdropRoot(host) : null
+                  const g = geoOf()
+                  const opaqueRoot = g.root
                   const root = (backdrop ? host.closest(backdrop) : null) ?? host.parentElement?.closest('.bk-dialog, .bk-glass-dialog') ?? document.body
-                  const ancScroll = scrollOffsetWithinRoot(host, opaqueRoot)
+                  const ancScroll = sumScrollChain(g.chain)
                   const effSx = scrollX + ancScroll.x
                   const effSy = scrollY + ancScroll.y
                   const r = host.getBoundingClientRect()
@@ -1326,6 +1342,7 @@ export function attachGlassLayer(
 
     const isDisabled = () => host.matches(":disabled, [aria-disabled='true']")
     const dirty = () => {
+      geo = null
       view.dirty = true
       engine.wake()
     }
@@ -1478,7 +1495,9 @@ export function attachGlassLayer(
       if (!box) page.scrolled = true
       else if (box.contains(host)) {
         if (!live && page.canvas.width > 0) {
-          const scrollKind = classifyOpaqueScroll(host, box)
+          const g = geoOf()
+          let scrollKind = g.kinds.get(box)
+          if (!scrollKind) g.kinds.set(box, (scrollKind = classifyOpaqueScroll(host, box)))
           if (scrollKind === 'static') return
           if (scrollKind === 'rigid') {
             const o = resolveLayerOptics(tuneRef.current.optics, clear)

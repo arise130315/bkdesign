@@ -41,6 +41,8 @@ export type GlassViewHandle = {
 }
 
 const SHADER_DPR_REF = 2.27 // device px per design unit of the hero slider on a typical laptop
+/** How far past a control the cursor light reaches before it fades out (CSS px; mirrors engine.ts). */
+const CURSOR_LIGHT_REACH = 260
 
 type View = {
   canvas: HTMLCanvasElement
@@ -680,7 +682,14 @@ async function createRuntime() {
     // The light turns in half-degree steps (one step is less than a level of rim light on an
     // 8-bit screen): a cursor moving far from a control leaves it as it is.
     const aim = d > 0.5 ? Math.round(Math.atan2(dy, dx) * (360 / Math.PI)) : v.aim
-    const mix = spec.cursorLight ? pointer.mix : 0
+    // The cursor light is local to the pointer's neighbourhood, as on the engine's glass
+    // (CURSOR_LIGHT_REACH in engine.ts): full within ~130px of the control, gone by 260px. A
+    // pointer far away (or a page scrolled under a still one) leaves every other control as it is,
+    // instead of re-shading and copying out each switch on the page on every frame.
+    const reach = Math.hypot(v.lensHx, v.lensHy) * spec.unit + CURSOR_LIGHT_REACH
+    const t = Math.min(1, Math.max(0, (d - (reach - CURSOR_LIGHT_REACH * 0.5)) / (CURSOR_LIGHT_REACH * 0.5)))
+    const prox = 1 - t * t * (3 - 2 * t)
+    const mix = spec.cursorLight && prox > 0 ? Math.round(pointer.mix * prox * 64) / 64 : 0
     const same = mix === v.u.lightMix && (mix === 0 || aim === v.aim)
     if (aim !== v.aim) {
       v.aim = aim

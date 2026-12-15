@@ -66,8 +66,9 @@ import {
   findOpaqueBackdropRoot,
   rectCovers,
   rectIntersectsVisibleIframe,
-  scrollOffsetWithinRoot,
+  scrollChainWithinRoot,
   shouldSkipOverlayForHost,
+  sumScrollChain,
 } from './dom-snapshot'
 import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW_SMALL, QUICK, SPRINGS, clamp, getGlassEngine, isNestedInteractiveControl, lerp, mixRgb, rgbCss, smooth, stepSpring, surfaceColorOf, tempoOf, type GlassEngine, type GlassTempo, type GlassLens, type GlassView, type Rgb, type Spring } from './engine'
 import { whenSettled, type GlassOptics } from './glass-layer'
@@ -487,6 +488,14 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
   let activeSubTrigger: HTMLElement | null = null
   let panelOverIframe: boolean | null = null
   let panelOverIframeKey = ''
+  /** The trigger's opaque backdrop, its scrolling ancestors and how each scrolling box moves it: read once per refresh (see GlassLayer's `geo`). */
+  let popupGeo: { root: HTMLElement | null; chain: Element[]; kinds: WeakMap<Element, 'static' | 'rigid' | 'dynamic'> } | null = null
+  const popupGeoOf = (el: HTMLElement) => {
+    if (popupGeo) return popupGeo
+    const root = findOpaqueBackdropRoot(el)
+    popupGeo = { root, chain: root ? scrollChainWithinRoot(el, root) : [], kinds: new WeakMap() }
+    return popupGeo
+  }
 
   const isOpen = () => !!content && content.hasAttribute('data-open') && !content.hasAttribute('data-ending-style')
   // The closing popup leaves the moment the glass is back inside the trigger.
@@ -1138,8 +1147,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
           page.fill = fill
           back.fillStyle = fill
           back.fillRect(0, 0, box.W, box.H)
-          const opaqueRoot = host && card < 0.01 ? findOpaqueBackdropRoot(host) : null
-          const ancScroll = host && opaqueRoot ? scrollOffsetWithinRoot(host, opaqueRoot) : { x: 0, y: 0 }
+          const opaqueRoot = host && card < 0.01 ? popupGeoOf(host).root : null
+          const ancScroll = host && opaqueRoot ? sumScrollChain(popupGeoOf(host).chain) : { x: 0, y: 0 }
           const effSx = scrollX + ancScroll.x
           const effSy = scrollY + ancScroll.y
           const target = back.canvas
@@ -1267,6 +1276,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       : null
 
   const readColours = () => {
+    popupGeo = null
     if (!host || !engine) return
     const s = engine.resolveColor(surfaceColorOf(host.parentElement))
     surface = [s[0], s[1], s[2]]
@@ -1752,7 +1762,9 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         const popupActive = Boolean(panelView?.visible || isOpen() || open.x > 0.001)
         if (!popupActive) {
           if (box.contains(el)) {
-            const kind = classifyOpaqueScroll(el, box)
+            const g = popupGeoOf(el)
+            let kind = g.kinds.get(box)
+            if (!kind) g.kinds.set(box, (kind = classifyOpaqueScroll(el, box)))
             if (kind === 'static') return
             if (kind === 'rigid' && !hovered && !pressed) return
             if (kind === 'rigid') {

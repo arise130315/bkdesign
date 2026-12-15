@@ -1,5 +1,48 @@
 [
   {
+    "version": "1.9.1",
+    "date": "2026-12-15",
+    "blinkCommit": "c8c8650e",
+    "title": {
+      "zh": "fix(skills): align marketplace skill grouping with installed precedence across web and iOS",
+      "en": "Synced with Blink (c8c8650e): fix(skills): align marketplace skill grouping with installed precedence across web and iOS"
+    },
+    "changes": [
+      {
+        "kind": "fixed",
+        "page": "slider",
+        "text": {
+          "zh": "修复并同步 `runtime.ts`（fix(skills): align marketplace skill grouping with installed precedence across web and iOS）。",
+          "en": "Fixed and synced `runtime.ts` from Blink (c8c8650e) — fix(skills): align marketplace skill grouping with installed precedence across web and iOS."
+        }
+      },
+      {
+        "kind": "fixed",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "修复并同步 `dom-snapshot.ts`（fix(skills): align marketplace skill grouping with installed precedence across web and iOS）。",
+          "en": "Fixed and synced `dom-snapshot.ts` from Blink (c8c8650e) — fix(skills): align marketplace skill grouping with installed precedence across web and iOS."
+        }
+      },
+      {
+        "kind": "fixed",
+        "page": "button",
+        "text": {
+          "zh": "修复并同步 `glass-layer.tsx`（fix(skills): align marketplace skill grouping with installed precedence across web and iOS）。",
+          "en": "Fixed and synced `glass-layer.tsx` from Blink (c8c8650e) — fix(skills): align marketplace skill grouping with installed precedence across web and iOS."
+        }
+      },
+      {
+        "kind": "fixed",
+        "page": "dropdown-menu",
+        "text": {
+          "zh": "修复并同步 `glass-popup.tsx`（fix(skills): align marketplace skill grouping with installed precedence across web and iOS）。",
+          "en": "Fixed and synced `glass-popup.tsx` from Blink (c8c8650e) — fix(skills): align marketplace skill grouping with installed precedence across web and iOS."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.8.8",
     "date": "2026-12-14",
     "blinkCommit": "0ed95645-dirty",

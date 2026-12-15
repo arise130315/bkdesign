@@ -1164,6 +1164,36 @@ export function classifyOpaqueScroll(host: Element, scrollBox: Element): 'static
   return opaqueRoot === scrollBox || scrollBox.contains(opaqueRoot) ? 'rigid' : 'dynamic'
 }
 
+/**
+ * The ancestors whose scroll offsets `scrollOffsetWithinRoot` sums, worked out once (it reads a
+ * computed style per ancestor). Callers cache it and add up `scrollLeft/scrollTop` themselves on
+ * each frame: reading those is cheap, re-reading every ancestor's style on every scroll frame is not.
+ */
+export function scrollChainWithinRoot(host: Element, stopAt: Element | null): Element[] {
+  const chain: Element[] = []
+  if (typeof document === 'undefined') return chain
+  for (let el = host.parentElement; el && el !== document.documentElement; el = el.parentElement) {
+    chain.push(el)
+    if (el === stopAt) break
+    if (typeof getComputedStyle === 'function') {
+      const pos = getComputedStyle(el).position
+      if (pos === 'fixed' || pos === 'sticky') break
+    }
+  }
+  return chain
+}
+
+/** Sums the current scroll offsets of a chain from `scrollChainWithinRoot`. */
+export function sumScrollChain(chain: readonly Element[]): { x: number; y: number } {
+  let x = 0
+  let y = 0
+  for (const el of chain) {
+    x += el.scrollLeft || 0
+    y += el.scrollTop || 0
+  }
+  return { x, y }
+}
+
 /** Sums scrollLeft/scrollTop of non-pinned ancestors from `host` up through `stopAt` (inclusive). */
 export function scrollOffsetWithinRoot(host: Element, stopAt: Element | null): { x: number; y: number } {
   let x = 0
