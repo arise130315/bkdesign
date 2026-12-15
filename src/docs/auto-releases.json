@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.9.2",
+    "date": "2026-12-15",
+    "blinkCommit": "fbc422c2",
+    "title": {
+      "zh": "chore(release): 统一仓内版本号至 1.9.2",
+      "en": "Synced with Blink (fbc422c2): chore(release): 统一仓内版本号至 1.9.2"
+    },
+    "changes": [
+      {
+        "kind": "improved",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "同步更新 `engine.ts、presets.ts`（chore(release): 统一仓内版本号至 1.9.2）。",
+          "en": "Synced updates to `engine.ts, presets.ts` from Blink (fbc422c2) — chore(release): 统一仓内版本号至 1.9.2."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "button",
+        "text": {
+          "zh": "同步更新 `glass-layer.tsx`（chore(release): 统一仓内版本号至 1.9.2）。",
+          "en": "Synced updates to `glass-layer.tsx` from Blink (fbc422c2) — chore(release): 统一仓内版本号至 1.9.2."
+        }
+      },
+      {
+        "kind": "improved",
+        "page": "dropdown-menu",
+        "text": {
+          "zh": "同步更新 `glass-popup.tsx`（chore(release): 统一仓内版本号至 1.9.2）。",
+          "en": "Synced updates to `glass-popup.tsx` from Blink (fbc422c2) — chore(release): 统一仓内版本号至 1.9.2."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.9.1",
     "date": "2026-12-15",
     "blinkCommit": "c8c8650e",

@@ -88,6 +88,8 @@ export type GlassLens = {
   shadowOffset: number
   /** `true`: the drop shadow begins right at the glass's edge. Left out, it comes up a little way off the edge, as the kit's buttons cast it. */
   shadowFlush?: boolean
+  /** Minimum upper/side ambient halo floor of the drop shadow (0.08 default; ~0.22 for soft wrap-around lift). */
+  shadowFloor?: number
   /** 0 = flat liquid (no light or shadow), 1 = full glass lighting. */
   strength: number
   color: Rgb
@@ -99,8 +101,8 @@ export type GlassLens = {
   borderAlpha?: number
   /** Width of the border line in CSS px (default 1). */
   borderWidth?: number
-  /** An outline: a second flat line on the very edge of the glass, `width` CSS px wide. `gradient` (0–1): iOS 26 directional gradient outline crispest on curved side arcs, gently fading across top/bottom. */
-  outline?: { color: Rgb; alpha: number; width: number; gradient?: number }
+  /** An outline: a second flat line on the very edge of the glass, `width` CSS px wide. `gradient` (0–1): iOS 26 directional gradient outline crispest on curved side arcs, gently lighter along top/bottom (`flatMin`, default 0.66). */
+  outline?: { color: Rgb; alpha: number; width: number; gradient?: number; flatMin?: number }
   /** Textured lens: paints what lies beneath and bends it. */
   refraction?: {
     /**
@@ -183,8 +185,10 @@ export type GlassLens = {
     iosLightPol?: number
     /** Radial thickness (CSS px) of the top/bottom crescent highlight [1.1]. */
     specWidth?: number
-    /** Angular wrap & soft inner diffusion of the top/bottom crescent highlight [0.65]. */
+    /** Angular wrap & soft inner diffusion of the top/bottom crescent highlight [1.1]. */
     specSpread?: number
+    /** Subtle optical glass belly & side-arc curvature volume in light mode [0]. */
+    bodyDepth?: number
   }
   /** Smooth hover progress (0–1) driving Option 1 cursor-tracking rim shimmer & hover rim boost. */
   hover?: number
@@ -960,13 +964,13 @@ uniform float uDropCount;
 uniform vec4 uBlob;
 uniform vec2 uBlobShape, uBlobNeck, uBlobFade;
 uniform float uRim, uCaustic, uInner, uTopRefl, uTopBase, uRimWidth, uFresnel;
-uniform float uShadow, uShadowSoft, uShadowOffset, uShadowFlush;
+uniform float uShadow, uShadowSoft, uShadowOffset, uShadowFlush, uShadowFloor;
 uniform float uLightMix, uEdgeClear;
 uniform vec3 uSurface, uColor, uBorder;
 uniform float uBorderWidth, uBorderAlpha;
-// An outline (GlassLens.outline): its colour and opacity, its width, and iOS 26 directional gradient + hover rim shimmer.
+// An outline (GlassLens.outline): its colour and opacity, its width, and iOS 26 gentle light-reactive gradient.
 uniform vec4 uOutline;
-uniform float uOutlineWidth, uOutlineGrad, uIosSpec, uIosLightPol, uSpecWidth, uSpecSpread, uHover, uLiveBackdrop;
+uniform float uOutlineWidth, uOutlineGrad, uFlatMin, uIosSpec, uIosLightPol, uSpecWidth, uSpecSpread, uBodyDepth, uHover, uLiveBackdrop;
 uniform vec2 uPointerLocal;
 uniform sampler2D uBack, uFront;
 uniform float uTextured, uRefract, uMag, uDisp, uBlurCenter, uBlurEdge, uBlurShift, uFrost, uFrostBlur, uFrostMix;
@@ -1299,7 +1303,9 @@ void main() {
   }
 
   // Drop shadow: tight + ambient, kept near the glass, faded before the canvas edge.
-  float vFade = smoothstep(-0.1, 0.9, ny) * 0.92 + 0.08;
+  float vFade = uShadowFloor > 0.085
+    ? smoothstep(-0.35, 0.85, ny) * (1.0 - uShadowFloor) + uShadowFloor
+    : smoothstep(-0.1, 0.9, ny) * 0.92 + 0.08;
   // (uShadowFlush: the shadow is whole from the edge on, with no lighter band between it and the glass.)
   float outside = mix(smoothstep(-4.0 * scale, 14.0 * scale, dist), 1.0, uShadowFlush);
   float near = 1.0 - smoothstep(-6.0 * scale, shadowSoft, caster(local - vec2(0.0, shadowOffset)));
@@ -1529,6 +1535,13 @@ void main() {
   float right = clamp(dir.x, 0.0, 1.0);
   float left = clamp(-dir.x, 0.0, 1.0);
   float down = clamp(dir.y, 0.0, 1.0);
+  // Subtle clean optical glass volume in light mode (Plan A: ~2.2% belly + whisper left/right arc contour)
+  if (uTextured > 0.5 && uBodyDepth > 0.0005 && uIosLightPol > 0.4 && uLiveBackdrop < 0.5) {
+    float bellyProfile = mix(1.0, 0.72, smoothstep(-0.35, 0.85, ny));
+    float sideCurve = pow(abs(dir.x), 1.65) * smoothstep(uHalf.y * 0.65, 0.0, -dist) * 0.36;
+    float absorb = uBodyDepth * (bellyProfile + sideCurve) * uIosLightPol * lit;
+    glass *= vec3(1.0 - absorb, 1.0 - absorb * 0.98, 1.0 - absorb * 0.94);
+  }
   float inner = uInner * lit;
   float innerBand = smoothstep(bevel * -0.19, bevel * -0.024, dist);
   glass *= dim(1.0 - innerBand * (up + left * 0.6 + right * 0.3 + down * 0.15) * inner * 2.2);
@@ -1539,21 +1552,30 @@ void main() {
   glass *= dim(1.0 - ring * (right * 0.9 + up * 0.5 + left * 0.4 + down * 0.3) * inner * 1.5);
 
   // Rim light + fresnel; leans towards the cursor when there is one.
-  // Supports both classic left/right studio lighting (uIosSpec = 0) and iOS 26 top/bottom razor crescent
-  // lighting + Option 1 cursor-tracking rim shimmer (uIosSpec > 0).
+  // Supports both classic left/right studio lighting (uIosSpec = 0) and iOS 26 Plan A dual-mode
+  // lighting: light mode 1px bright pure #FFFFFF lip -> silky slow falloff, dark mode razor-sharp
+  // ~0.62px obsidian blade with zero white fog.
   float fresnel = pow(clamp(1.0 - normal.z, 0.0, 1.0), 6.0);
   float spreadNorm = clamp(uSpecSpread / 1.5, 0.0, 1.0);
   float baseRimW = max(uDevicePx * 1.1, scale) * uRimWidth;
-  float rimW = mix(baseRimW, max(uDevicePx * 1.05, uSpecWidth * 0.82 * uCssPx), clamp(uIosSpec, 0.0, 1.0));
-  float rimOff = mix(baseRimW * 1.8, max(rimW * 1.15, 0.75 * uCssPx), clamp(uIosSpec, 0.0, 1.0));
-  float rimLine = 1.0 - smoothstep(0.0, rimW * mix(1.6, 1.45, clamp(uIosSpec, 0.0, 1.0)), abs(dist + rimOff));
+  float polMix = smoothstep(0.14, 0.85, uIosLightPol);
+  float effOutlineW = max(uDevicePx * 1.02, uOutlineWidth);
+  float dIn = max(-dist - effOutlineW * 0.85, 0.0);
+  float darkBladeW = max(uDevicePx * 1.05, 0.62 * uCssPx);
+  float rimW = uIosSpec > 0.001
+    ? mix(darkBladeW, min(max(uDevicePx * 1.15, uSpecWidth * 0.72 * uCssPx), uHalf.y * 0.28), polMix)
+    : baseRimW;
+  float rimOff = uIosSpec > 0.001 ? max(effOutlineW * 0.9, rimW * 0.7) : baseRimW * 1.8;
+  float rimLine = uIosSpec > 0.001
+    ? exp(-pow(dIn / max(darkBladeW, 1e-4), 1.85)) * smoothstep(0.0, max(0.35 * uCssPx, aa), -dist - effOutlineW * 0.35)
+    : 1.0 - smoothstep(0.0, rimW * 1.6, abs(dist + rimOff));
   float fall = exp(-(ly / (30.0 * scale)) * (ly / (30.0 * scale)));
   float studio = right * right * fall * 0.9 + down * down * 0.2 + left * left * 0.55;
-  float arcExp = mix(4.6, 1.20, spreadNorm);
+  float arcExp = mix(mix(4.2, 2.55, spreadNorm), mix(3.0, 1.50, spreadNorm), polMix);
   float topArc = pow(up, arcExp);
-  float botArc = pow(down, arcExp) * 0.82;
-  float tbMask = clamp(topArc + botArc, 0.0, 1.0);
-  float iosStudio = topArc * 1.05 + botArc * 0.82;
+  float botArc = pow(down, arcExp * mix(1.0, 0.94, polMix));
+  float tbMask = clamp(topArc + botArc * mix(0.84, 0.98, polMix), 0.0, 1.0);
+  float iosStudio = topArc * mix(0.96, 1.08, polMix) + botArc * mix(0.78, 1.04, polMix);
   float baseStudio = mix(studio, iosStudio, clamp(uIosSpec, 0.0, 1.0));
   float lightCos = dot(dir, lightDir);
   float facing = clamp(lightCos, 0.0, 1.0);
@@ -1565,8 +1587,8 @@ void main() {
   float cursorProx = exp(-dot(pDiff, pDiff) / (rBase * rBase * 2.4));
   float shoulderProx = exp(-dot(pDiff, pDiff) / (rBase * rBase * 11.5)) * (1.0 - cursorProx);
   float lean = uLightMix * mix(0.4, 0.45, clamp(uIosSpec, 0.0, 1.0));
-  float rimDir = mix(baseStudio, aimed, lean) + cursorProx * hv * 0.42 * clamp(uIosSpec, 0.0, 1.0);
-  float front = mix(mix(right, topArc * 0.85 + botArc * 0.55, clamp(uIosSpec, 0.0, 1.0)), facing, lean);
+  float rimDir = mix(baseStudio, aimed, lean) + cursorProx * hv * mix(0.32, 0.48, polMix) * clamp(uIosSpec, 0.0, 1.0);
+  float front = mix(mix(right, topArc * 0.92 + botArc * 0.88, clamp(uIosSpec, 0.0, 1.0)), facing, lean);
   float back = mix(left, away, lean);
   // What this point of the glass mirrors. The bevel is a curved mirror: its very edge looks far
   // out, the way the rim faces there, and the look shortens with depth, down to nothing at the
@@ -1604,17 +1626,29 @@ void main() {
   vec3 bounce = mix(vec3(1.0), seen / max(seenMax, 1e-3), smoothstep(0.08, 0.5, seenMax) * uBounce.y);
   vec3 rimCol = mix(vec3(1.0), bounce, down * 0.6);
   rimCol = mix(rimCol, bounce * uBounce.x, back * 0.85);
-  glass += rimCol * (rimLine * rimDir * uRim + fresnel * front * uFresnel * step(0.001, uRim)) * lit;
+  float addScale = uIosSpec > 0.001 ? mix(0.78, 0.0, polMix) : 1.0;
+  glass += rimCol * (rimLine * rimDir * uRim * addScale + fresnel * front * uFresnel * step(0.001, uRim)) * lit;
 
-  // Restrained secondary soft inner bloom behind the crisp iOS 26 top/bottom crescent filament
+  // Dual-mode iOS 26 specular highlight:
+  // - Light mode: 0~1px blazing pure #FFFFFF core lip + slow silky exponential falloff (6–10px), zero hard clipping band.
+  // - Dark mode: ultra-tight 1.5px clean micro-glint keeping obsidian interior spotless and razor-sharp.
   if (uIosSpec > 0.001) {
-    float wPx = max(0.45, uSpecWidth) * uCssPx;
-    float feather = wPx * mix(0.85, 2.5, spreadNorm);
-    float dIn = max(-dist - rimW * 0.6, 0.0);
-    float softBloom = exp(-dIn / max(feather, 1e-4)) * smoothstep(0.0, max(0.5 * uCssPx, aa), -dist);
-    float bloomDir = mix(tbMask, aimed, lean);
-    float bloomAmt = clamp(softBloom * bloomDir * uIosSpec * uIosLightPol * mix(0.18, 0.52, spreadNorm) * lit, 0.0, 0.72);
-    glass = mix(glass, vec3(1.0), bloomAmt);
+    float insideMask = smoothstep(0.0, max(0.28 * uCssPx, aa * 0.7), -dist - effOutlineW * 0.45);
+    float wPx = max(1.0, uSpecWidth) * uCssPx;
+    float vertGain = mix(1.0, 1.16, down);
+    float dCore = max(dIn - 0.52 * uCssPx, 0.0);
+    float lipReach = 1.25 * uCssPx;
+    float brightLip = exp(-pow(dCore / max(lipReach, 1e-4), 1.60));
+    float wideFeather = min(wPx * mix(1.55, 3.25, spreadNorm) * vertGain, uHalf.y * 0.70);
+    float softTail = exp(-pow(dCore / max(wideFeather, 1e-4), 1.06));
+    float dirW = clamp(mix(tbMask, aimed, lean) + cursorProx * hv * mix(0.28, 0.46, polMix), 0.0, 1.25);
+    float rimGain = clamp(uRim / 0.55, 0.55, 1.50);
+    float lipWeight = clamp(brightLip * 1.08 * rimGain, 0.0, 1.0);
+    float tailWeight = clamp(softTail * mix(0.46, 0.76, spreadNorm) * rimGain, 0.0, 0.80);
+    float lightSheen = 1.0 - (1.0 - lipWeight) * (1.0 - tailWeight);
+    float darkMicro = exp(-dIn / max(1.5 * uCssPx, aa)) * 0.028;
+    float sheenAmt = clamp(mix(darkMicro, lightSheen, polMix) * dirW * uIosSpec * insideMask * lit, 0.0, 1.0);
+    glass = mix(glass, vec3(1.0), sheenAmt);
   }
 
   // Reflection: the rim mirrors what differs from what the glass lies on (the page's surface, or
@@ -1693,34 +1727,31 @@ void main() {
     col = mix(outsideCol, vec4(clamp(glass, 0.0, 1.0), 1.0), mask * cover);
   }
 
-  // Outermost razor-sharp 360° iOS 26 gradient hairline stroke + Option 1 Hover Rim Shimmer:
-  // Centered cleanly at dist = -0.5 * strokeW so mask AA never washes out the outer edge.
-  // When melted with a blob that wears its own glass, blend width/alpha/colour smoothly across
-  // own instead of switching to a flat un-graded line, eliminating neck pinches & part-time jumps.
+  // Outermost 0.55px (1 physical px on Retina) gentle light-reactive gradient hairline stroke:
+  // Deepest along curved side arcs away from highlights, gently lighter (~34% amplitude) along
+  // top/bottom highlights & cursor hover glints, strictly floored so the stroke never disappears.
   bool hasBlobLine = uBlobLine.z > 0.5;
   float strokeW = hasBlobLine ? mix(uOutlineWidth, uBlobLine.x, own) : uOutlineWidth;
   float strokeBaseA = hasBlobLine ? mix(uOutline.a, uBlobLine.y, own) : uOutline.a;
   if (strokeW > 0.0 && strokeBaseA > 0.0 && uOutlineGrad > 0.001) {
-    float sideArc = pow(abs(dir.x), 1.38);
-    float flatMin = mix(0.10, 0.32, clamp(uIosLightPol, 0.0, 1.0));
-    float baseGrad = mix(1.0, mix(flatMin, 1.0, sideArc) * mix(0.88, 1.06, smoothstep(-0.6, 0.8, dir.y)), clamp(uOutlineGrad, 0.0, 1.0));
-    float gradFactor = baseGrad;
+    float litMin = mix(0.68, uFlatMin, clamp(uIosLightPol, 0.0, 1.0));
+    float restLit = clamp(tbMask, 0.0, 1.0);
+    float restGrad = mix(1.0, mix(1.0, litMin, pow(restLit, 0.92)), clamp(uOutlineGrad, 0.0, 1.0));
+    restGrad *= mix(0.96, 1.04, smoothstep(-0.6, 0.8, dir.y));
     vec3 strokeCol = hasBlobLine ? mix(uOutline.rgb, vec3(uBlobLine.w), own) : uOutline.rgb;
     float hvBody = hasBlobLine ? hv * lit : hv;
+    float hoverLit = clamp(cursorProx * 0.85 + pow(facing, 4.2) * 0.22, 0.0, 1.0) * hvBody;
+    float hoverEase = mix(1.0, 0.78, hoverLit);
+    float flankDeepen = 1.0 + 0.08 * shoulderProx * hvBody;
+    float gradFactor = clamp(restGrad * hoverEase * flankDeepen, litMin * 0.78, 1.12);
 
-    if (hvBody > 0.001 && uIosLightPol > 0.4) {
-      float glint = clamp(cursorProx * 0.95 + pow(facing, 5.0) * 0.35, 0.0, 1.0);
-      float crispFlank = clamp(shoulderProx * 1.15 + pow(clamp(1.0 - abs(facing - 0.52) * 2.1, 0.0, 1.0), 1.6) * 0.45, 0.0, 1.0);
-      float modA = mix(1.0, (1.0 + 0.58 * crispFlank) * (1.0 - 0.82 * glint), hvBody);
-      gradFactor = clamp(baseGrad * modA + 0.14 * crispFlank * hvBody * (1.0 - glint), 0.03, 1.48);
-      strokeCol = mix(strokeCol, vec3(1.0), clamp(glint * 0.90 * hvBody, 0.0, 0.92));
-    } else if (hvBody > 0.001) {
-      float glint = clamp(cursorProx * 0.9 + pow(facing, 4.5) * 0.35, 0.0, 1.0);
-      gradFactor = baseGrad * mix(1.0, 1.0 - 0.72 * glint, hvBody);
-    }
-
-    float halfW = 0.5 * strokeW;
-    float strokeMask = 1.0 - smoothstep(halfW - aa * 0.6, halfW + aa * 0.6, abs(dist + halfW));
+    // Peak-preserving 1-device-px hairline coverage so 0.55px renders strictly crisp & fine on Retina
+    float effW = max(uDevicePx * 0.95, strokeW);
+    float halfW = 0.5 * effW;
+    float dStroke = abs(dist + halfW);
+    float f = aa * 0.42;
+    float cov = clamp((halfW + f - dStroke) / max(2.0 * f, 1e-4), 0.0, 1.0);
+    float strokeMask = cov * cov * (3.0 - 2.0 * cov);
     float strokeA = clamp(strokeBaseA * gradFactor * strokeMask * cover, 0.0, 1.0);
     col = vec4(strokeCol * strokeA, strokeA) + col * (1.0 - strokeA);
   }
@@ -2837,6 +2868,7 @@ function createEngine(): GlassEngine | null {
     set('uShadowSoft', m.shadowSoftness)
     set('uShadowOffset', m.shadowOffset)
     set('uShadowFlush', m.shadowFlush ? 1 : 0)
+    set('uShadowFloor', clamp(m.shadowFloor ?? 0.08, 0.05, 0.6))
     set('uSurface', ...m.surface)
     set('uColor', ...m.color)
     set('uEdgeClear', m.edgeClear)
@@ -2847,10 +2879,12 @@ function createEngine(): GlassEngine | null {
     set('uOutline', ...(m.outline?.color ?? m.color), outlined ? clamp(m.outline!.alpha) : 0)
     set('uOutlineWidth', outlined / unit)
     set('uOutlineGrad', clamp(m.outline?.gradient ?? 0))
+    set('uFlatMin', clamp(m.outline?.flatMin ?? 0.66, 0.1, 1))
     set('uIosSpec', Math.max(0, k.iosSpec ?? 0))
     set('uIosLightPol', clamp(k.iosLightPol ?? 1))
-    set('uSpecWidth', Math.max(0.25, k.specWidth ?? 1.1))
-    set('uSpecSpread', Math.max(0.1, k.specSpread ?? 0.65))
+    set('uSpecWidth', Math.max(0.25, k.specWidth ?? 2.65))
+    set('uSpecSpread', Math.max(0.1, k.specSpread ?? 1.1))
+    set('uBodyDepth', clamp(k.bodyDepth ?? 0, 0, 0.12))
     set('uLiveBackdrop', m.liveBackdrop ? 1 : 0)
     const hover = clamp(m.hover ?? 0)
     const pScale = m.scale ?? 1

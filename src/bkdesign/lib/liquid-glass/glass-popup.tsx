@@ -99,7 +99,7 @@ const CARD = {
 /** Under a control painted in its own colour, the surface's tint covers this much. */
 const FILLED = 0.92
 /** Dark directional gradient hairline (#000000 in both light & dark) matching PANE_OPTICS. */
-const LINE = { alpha: PANE_OPTICS.outlineAlpha ?? 0.2, darkAlpha: PANE_DARK.outlineAlpha, width: PANE_OPTICS.outlineWidth ?? 0.85 }
+const LINE = { alpha: PANE_OPTICS.outlineAlpha ?? 0.16, darkAlpha: PANE_DARK.outlineAlpha, width: PANE_OPTICS.outlineWidth ?? 0.55 }
 /**
  * The same glass as a GlassCard's props, for a card that belongs to a surface and lies beside it
  * (a menu's submenu): `<GlassCard {...SURFACE_CARD} />`.
@@ -1085,11 +1085,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const hv = card < 0.5 ? clamp(Math.max(swX.x, swY.x)) : 0
     const hoverBoost = lerp(1, 1.24, hv)
     const ctrlBase = filled ? CONTROL_TINTED_OPTICS : CONTROL_CLEAR_OPTICS
-    const ctrlRim = (lightTone ? (ctrlBase.rim ?? IOS26_REFINED_TUNE.rim) : (ctrlBase.dark?.rim ?? Number((IOS26_REFINED_TUNE.rim * 0.88).toFixed(2)))) * hoverBoost
-    const paneRim = lightTone ? (PANE_OPTICS.rim ?? 0.55) : PANE_DARK.rim
+    const ctrlRim = (lightTone ? (ctrlBase.rim ?? IOS26_REFINED_TUNE.rim) : (ctrlBase.dark?.rim ?? Number((IOS26_REFINED_TUNE.rim * 0.7).toFixed(2)))) * hoverBoost
+    const paneRim = lightTone ? (PANE_OPTICS.rim ?? 0.78) : PANE_DARK.rim
     const ctrlPol = lightTone ? (ctrlBase.iosLightPol ?? 0.85) : (ctrlBase.dark?.iosLightPol ?? 0.14)
     const panePol = lightTone ? (PANE_OPTICS.iosLightPol ?? 0.85) : PANE_DARK.iosLightPol
-    const ctrlOutlineAlpha = lightTone ? (ctrlBase.outlineAlpha ?? IOS26_REFINED_TUNE.outlineAlpha) : (ctrlBase.dark?.outlineAlpha ?? 0.61)
+    const ctrlOutlineAlpha = lightTone ? (ctrlBase.outlineAlpha ?? IOS26_REFINED_TUNE.outlineAlpha) : (ctrlBase.dark?.outlineAlpha ?? 0.56)
     const ctrlOutlineWidth = ctrlBase.outlineWidth ?? IOS26_REFINED_TUNE.outlineWidth
     const paneOutlineAlpha = lightTone ? LINE.alpha : LINE.darkAlpha
     return {
@@ -1108,6 +1108,8 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       shadow: 0.12 * IOS26_REFINED_TUNE.shadow * lerp(0.55, 1, s.t) * (1 - card),
       shadowSoftness: 34 * IOS26_REFINED_TUNE.shadowSoftness * lerp(0.6, 1, s.t),
       shadowOffset: 22 * IOS26_REFINED_TUNE.shadowOffset * lerp(0.5, 1, s.t),
+      shadowFlush: IOS26_REFINED_TUNE.shadowFlush,
+      shadowFloor: IOS26_REFINED_TUNE.shadowFloor,
       strength: lerp(1, PANE_OPTICS.light ?? 0.85, card),
       // (Only the surface is frosted, so its rim's frost can be set for the whole lens.)
       tune: {
@@ -1122,10 +1124,11 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         reflection: lerp(ctrlBase.reflection ?? IOS26_REFINED_TUNE.reflection, PANE_OPTICS.reflection ?? IOS26_REFINED_TUNE.reflection, card),
         caustic: lerp(1, PANE_OPTICS.caustic ?? 0.15, card),
         mirror: lerp(filled ? 0 : 0.12, 0, card),
-        iosSpec: lerp(ctrlBase.iosSpec ?? IOS26_REFINED_TUNE.iosSpec, PANE_OPTICS.iosSpec ?? 0.72, card),
+        iosSpec: lerp(ctrlBase.iosSpec ?? IOS26_REFINED_TUNE.iosSpec, PANE_OPTICS.iosSpec ?? 0.85, card),
         iosLightPol: lerp(ctrlPol, panePol, card),
-        specWidth: lerp(IOS26_REFINED_TUNE.specWidth, PANE_OPTICS.specWidth ?? 1.15, card),
+        specWidth: lerp(IOS26_REFINED_TUNE.specWidth, PANE_OPTICS.specWidth ?? 2.4, card),
         specSpread: IOS26_REFINED_TUNE.specSpread,
+        bodyDepth: lerp(ctrlBase.bodyDepth ?? 0, PANE_OPTICS.bodyDepth ?? 0, card),
       },
       color: card > 0 ? mixRgb(tint, cardTint, card) : tint,
       outline: {
@@ -1133,6 +1136,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
         alpha: lerp(ctrlOutlineAlpha, paneOutlineAlpha, card),
         width: lerp(ctrlOutlineWidth, LINE.width, card),
         gradient: IOS26_REFINED_TUNE.outlineGradient,
+        flatMin: IOS26_REFINED_TUNE.outlineFlatMin,
       },
       hover: hv,
       surface,

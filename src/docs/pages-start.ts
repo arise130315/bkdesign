@@ -163,6 +163,13 @@ export function App() {
       {
         type: 'note',
         text: bi(
+          'iOS 26 原生光学精修校准（方案 A）：全站 WebGL2 玻璃统一采用 0.55px（Retina 1 物理像素）轻幅度深浅渐变深色外发丝（outlineAlpha 0.18 / 0.17、outlineFlatMin 0.62，暗色 0.56，悬停柔浅不断线）；浅色下边缘 1px 满亮纯白沿 6–10px 幂指数慢柔衰减并配合 2.2% 净透微体量，暗色收敛为 0.62px 凌厉细亮刃（零白雾）；外投影启用贴边微弱柔扩散环境影（shadowFlush: true、shadow 0.28 / 搜索框 0.20、shadowSoftness 1.60、环绕底噪 0.15）。',
+          'iOS 26 native optical calibration (Plan A): every WebGL2 glass surface shares a refined 0.55px (1 Retina physical px) gentle-gradient dark hairline (`outlineAlpha 0.18 / 0.17`, `outlineFlatMin 0.62`, dark `0.56`, unbroken on hover), dual-mode specular lighting (light mode 1px bright pure-white lip smoothly feathering across 6–10px over a spotless 2.2% sculpted interior; dark mode razor-thin 0.62px obsidian blade with zero white fog), and a whisper-soft flush diffused drop shadow (`shadowFlush: true`, `shadow 0.28 / 0.20`, `shadowSoftness 1.60`, `shadowFloor 0.15`).',
+        ),
+      },
+      {
+        type: 'note',
+        text: bi(
           '遮罩隔离与失效保障：`dom-snapshot.ts` 的 `shouldSkipOverlayForHost` 自动跳过层级位于宿主之上的 `.bk-dialog-backdrop` / `.bk-glass-dialog-stage`，防止弹窗暗遮罩染灰底层玻璃；同时 `hasPinnedBackdropChanged` 在固定浮层卸载或移开时立即失效缓存重拍。',
           'Modal scrim isolation: `shouldSkipOverlayForHost` skips `.bk-dialog-backdrop` / `.bk-glass-dialog-stage` layers above a glass host so modal dim scrims never stain underlying controls, while `hasPinnedBackdropChanged` immediately invalidates cached snapshots when a pinned overlay unmounts.',
         ),

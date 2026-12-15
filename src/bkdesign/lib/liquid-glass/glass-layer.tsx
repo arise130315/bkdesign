@@ -74,7 +74,7 @@ import {
   type Rgb,
   type Spring,
 } from './engine'
-import { CONTROL_CLEAR_OPTICS, CONTROL_TINTED_OPTICS } from './presets'
+import { BUTTON_CLEAR_TINT, CONTROL_CLEAR_OPTICS, CONTROL_TINTED_OPTICS } from './presets'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -90,11 +90,12 @@ export type GlassOptics = {
   borderColor?: string
   borderAlpha?: number
   borderWidth?: number
-  /** An outline on the very edge of glass, outside that line: its colour (default black), opacity (0–1, default 0: none), width in px (default 1) and optional iOS 26 directional gradient (0–1). */
+  /** An outline on the very edge of glass, outside that line: its colour (default black), opacity (0–1, default 0: none), width in px (default 0.55), directional gradient (0–1) and gentle highlight-edge retention ratio `outlineFlatMin` (default 0.66). */
   outlineColor?: string
   outlineAlpha?: number
   outlineWidth?: number
   outlineGradient?: number
+  outlineFlatMin?: number
   /** With `blur`: how much of the frost shows over the sharp bend (0–1, default 1). */
   frostMix?: number
   /** With `blur`: × the frost at the rim, where the glass bends (default 1). */
@@ -139,10 +140,12 @@ export type GlassOptics = {
   iosSpec?: number
   /** Light/dark polarity weight for soft bloom & hover rim shimmer (1 = light, ~0.14 = dark). */
   iosLightPol?: number
-  /** Radial thickness (CSS px) of the top/bottom crescent highlight (default 1.1). */
+  /** Radial thickness (CSS px) of the top/bottom crescent highlight (default 2.65). */
   specWidth?: number
-  /** Angular wrap & soft inner diffusion of the top/bottom crescent highlight (default 0.65). */
+  /** Angular wrap & soft inner diffusion of the top/bottom crescent highlight (default 1.1). */
   specSpread?: number
+  /** Subtle optical glass belly & side-arc curvature volume in light mode (default 0). */
+  bodyDepth?: number
   /** × the width of the bevel that shades the rim (default 1). */
   bevel?: number
   /** × the fresnel glow, inner shading, top reflection and warm caustic (each default 1). */
@@ -160,6 +163,8 @@ export type GlassOptics = {
   shadowOffset?: number
   /** `true`: the drop shadow begins right at the glass's edge, as a card's does. By default it comes up a little way off the edge. */
   shadowFlush?: boolean
+  /** Minimum upper/side ambient halo floor of the drop shadow (0.08 default; ~0.22 for soft wrap-around lift). */
+  shadowFloor?: number
   /** Dark glass (on a dark page): its own tint cover, tint colour, rim line, rim strength and polarity. Unset values follow the rest. */
   dark?: {
     tint?: number
@@ -602,7 +607,7 @@ export function attachGlassLayer(
   const dropletRef = options.dropletRef ?? { current: options.droplet ?? 'none' }
   const tuneRef = options.tuneRef ?? {
     current: {
-      tint: options.tint ?? 0.6,
+      tint: options.tint ?? BUTTON_CLEAR_TINT,
       blur: options.blur ?? 0,
       optics: options.optics,
       restHeight: options.restHeight,
@@ -960,7 +965,13 @@ export function attachGlassLayer(
         // (One that bends the other way reads the page past its own edge: room for that.)
         const outward = bezel && bezel.bend < 0 ? Math.ceil(-bezel.bend) + 2 : 0
         const padX = Math.max(8, Math.ceil(reach * (1 + most) - w / 2 + 2), melt, swing, beside, outward)
-        const above = Math.max(10, Math.ceil(hy * (1 + most) - h / 2 + 2), melt, Math.ceil(beside / 3), outward)
+        const above = Math.max(
+          10,
+          Math.ceil(hy * (1 + most) - h / 2 + 2),
+          melt,
+          Math.ceil(beside * (cast && tuned.shadowFlush ? 0.45 : 1 / 3)),
+          outward,
+        )
         // Below the glass the canvas keeps room for its drop shadow. Glass that casts none (a card:
         // its shadow is CSS) needs no more there than above it, and a canvas that much smaller is
         // that much less to paint, upload, shade and copy on every frame.
@@ -1070,6 +1081,7 @@ export function attachGlassLayer(
           shadowSoftness: 34 * lerp(0.6, 1, pc) * Math.max(0.05, o?.shadowSoftness ?? 1),
           shadowOffset: 22 * lerp(0.5, 1, pc) * Math.max(0, o?.shadowOffset ?? 1),
           shadowFlush: o?.shadowFlush,
+          shadowFloor: o?.shadowFloor,
           strength,
           hover: hv,
           liveBackdrop,
@@ -1089,12 +1101,13 @@ export function attachGlassLayer(
             iosLightPol: activePol,
             specWidth: o.specWidth,
             specSpread: o.specSpread,
+            bodyDepth: o.bodyDepth,
           },
           color: mixRgb(color[0], color[1], colorT),
           border: border ? mixRgb(border[0], border[1], colorT) : undefined,
           borderAlpha: clear ? borderAlpha : undefined,
           borderWidth: clear ? o.borderWidth : undefined,
-          outline: outline ? { ...outline, width: Math.max(0, o.outlineWidth ?? 1), gradient: o.outlineGradient } : undefined,
+          outline: outline ? { ...outline, width: Math.max(0, o.outlineWidth ?? 1), gradient: o.outlineGradient, flatMin: o.outlineFlatMin } : undefined,
           surface,
           edgeClear: 0.2,
           cursorLight: o?.cursorLight ?? true,
@@ -1578,7 +1591,7 @@ export function attachGlassLayer(
 export function GlassLayer({
   material = 'clear',
   droplet = 'none',
-  tint = 0.6,
+  tint = BUTTON_CLEAR_TINT,
   blur = 0,
   backdrop,
   live = false,
