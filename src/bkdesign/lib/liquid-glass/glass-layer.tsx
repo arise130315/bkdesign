@@ -39,6 +39,7 @@
 // MIT — https://github.com/bilalgursen/liquid-glass
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
+const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect
 
 import {
   classifyOpaqueScroll,
@@ -1435,18 +1436,16 @@ export function attachGlassLayer(
       host.addEventListener('focusin', onFocusIn)
       host.addEventListener('focusout', onFocusOut)
     }
-    // Synchronously seed visibility when mounted on screen (critical for dynamically mounted
-    // BkGlassSplitAction buds so WebGL2 renders Frame 0 instead of waiting 1–2 frames for IO).
-    if (inSplit) {
-      const ir = host.getBoundingClientRect()
-      if (ir.width > 0 && ir.height > 0 && ir.bottom > 0 && ir.top < window.innerHeight && ir.right > 0 && ir.left < window.innerWidth) {
-        view.visible = true
-      }
+    // Synchronously seed visibility when mounted inside the viewport so WebGL2 renders Frame 0
+    // before the first browser paint instead of flashing CSS fallback for 1–2 frames waiting for IO.
+    const ir = host.getBoundingClientRect()
+    if (ir.width > 0 && ir.height > 0 && ir.bottom > 0 && ir.top < window.innerHeight && ir.right > 0 && ir.left < window.innerWidth) {
+      view.visible = true
     }
     const io = new IntersectionObserver(([entry]) => {
       if (!entry) return
       const next = entry.isIntersecting
-      if (inSplit && sampled && next === view.visible) return
+      if (sampled && next === view.visible) return
       view.visible = next
       dirty()
     })
@@ -1468,6 +1467,9 @@ export function attachGlassLayer(
     const ro = new ResizeObserver(() => {
       if (inSplit && sampled && host.closest('[data-bk-liquid-split="moving"]')) {
         onMove()
+        return
+      }
+      if (sampled && w > 0 && h > 0 && host.offsetWidth === w && host.offsetHeight === h) {
         return
       }
       dirty()
@@ -1635,7 +1637,7 @@ export function GlassLayer({
     pulseRef.current?.()
   }, [pulse])
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || effectiveDisabled) return
     const dispose = attachGlassLayer(canvas, {

@@ -408,7 +408,13 @@ export function startBkGlassBridge(root?: HTMLElement | null): GlassBridgeContro
         }
       }
     }
-    if (touched) scheduleScan(false)
+    if (dirtyRoots.size > 0) {
+      // Attach newly mounted controls inside MutationObserver's pre-paint microtask so bridged
+      // buttons (send / export / secondary) render WebGL2 on Frame 0 instead of lagging 2 frames.
+      flushDirty()
+    } else if (touched) {
+      scheduleScan(false)
+    }
   })
 
   rootObserver.observe(container, {

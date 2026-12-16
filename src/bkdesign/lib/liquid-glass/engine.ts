@@ -3030,8 +3030,8 @@ function createEngine(): GlassEngine | null {
   let coasting = false
   let coastedAt = 0
   const coast = (now: number) => {
-    const dt = coastedAt ? Math.min((now - coastedAt) / 1000, 1 / 30) : 1 / 60
-    coastedAt = now
+    const dt = coastedAt ? Math.max(0, Math.min((now - coastedAt) / 1000, 1 / 30)) : 1 / 60
+    coastedAt = Math.max(coastedAt, now)
     coasting = stepDrivers(dt)
     if (coasting) requestAnimationFrame(coast)
     else coastedAt = 0
@@ -3044,22 +3044,40 @@ function createEngine(): GlassEngine | null {
 
   let raf = 0
   let last = 0
-  const frame = (now: number) => {
-    raf = 0
+  let prePaintQueued = false
+  let inFrame = false
+  const frame = (now: number, prePaint = false) => {
+    if (!prePaint) raf = 0
     if (dead) return
-    const dt = last ? Math.min((now - last) / 1000, 1 / 30) : 1 / 60
-    last = now
+    inFrame = true
+    try {
+    // Pre-paint draws newly mounted `dirty` hosts before Frame 1 with dt = 0 and
+    // without touching `last` or `raf`, so a subsequent rAF vsync timestamp (which
+    // can be earlier than `performance.now()`) can never produce a negative `dt`
+    // that inflates countdown timers (`settle` / `nod` / `hold`) into spurious swell.
+    const dt = prePaint
+      ? 0
+      : last
+        ? Math.max(0, Math.min((now - last) / 1000, 1 / 30))
+        : 1 / 60
+    if (!prePaint) last = Math.max(last, now)
     const still = reduced.matches
     const target = pointer.active && !still ? 1 : 0
     const before = pointer.mix
-    pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
-    if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
-    const relight = pointer.moved || pointer.mix !== before
-    pointer.moved = false
-    let running = pointer.mix !== target
+    if (!prePaint) {
+      pointer.mix += (target - pointer.mix) * Math.min(1, dt * 6)
+      if (Math.abs(pointer.mix - target) < 0.002) pointer.mix = target
+    }
+    const relight = !prePaint && (pointer.moved || pointer.mix !== before)
+    if (!prePaint) pointer.moved = false
+    let running = pointer.mix !== target || (prePaint && pointer.moved)
     busy = ranLast || running
     // Motion from outside the engine first: the glass it moves is measured and drawn after it, on this frame.
-    if (stepDrivers(dt)) running = busy = true
+    if (prePaint) {
+      if (drivers.size) running = busy = true
+    } else if (stepDrivers(dt)) {
+      running = busy = true
+    }
     // Buttons melt into each other (COHESION): they are drawn after the rest, once every one has
     // been measured, so each melts into the others as they are on this frame.
     const melting = COHESION.on
@@ -3134,7 +3152,7 @@ function createEngine(): GlassEngine | null {
     ranLast = running
     if (running) wake()
     else {
-      if (!raf) last = 0
+      if (!prePaint && !raf) last = 0
       let again = false
       for (const [v, a] of mirrored) {
         if (!a.busy) continue
@@ -3146,9 +3164,29 @@ function createEngine(): GlassEngine | null {
       }
       if (again) wake()
     }
+    } finally {
+      inFrame = false
+    }
   }
   const wake = () => {
     if (!raf && !dead && !document.hidden && isBkGlassEnabled()) raf = requestAnimationFrame(frame)
+  }
+  // Newly mounted glass hosts coalesce into a single pre-paint microtask draw so the WebGL2
+  // canvas and `data-glass-ready` land before Frame 1 rasterizes (eliminating the 1-2 frame
+  // CSS-fallback → WebGL2 flash on route/conversation switches without leaving idle rAF loops).
+  const schedulePrePaint = () => {
+    if (dead || document.hidden || !isBkGlassEnabled()) return
+    if (inFrame) {
+      wake()
+      return
+    }
+    if (prePaintQueued) return
+    prePaintQueued = true
+    queueMicrotask(() => {
+      prePaintQueued = false
+      if (dead || document.hidden || !isBkGlassEnabled() || views.size === 0) return
+      frame(0, true)
+    })
   }
   const invalidateAll = () => {
     for (const v of views) v.dirty = true
@@ -3424,7 +3462,7 @@ function createEngine(): GlassEngine | null {
     add: (v) => {
       views.add(v)
       meltsChanged = true
-      wake()
+      schedulePrePaint()
     },
     remove: (v) => {
       views.delete(v)

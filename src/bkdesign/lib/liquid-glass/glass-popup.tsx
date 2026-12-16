@@ -58,6 +58,7 @@
 // COPY VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { Children, createContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+const useIsomorphicLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect
 
 import {
   classifyOpaqueScroll,
@@ -1747,9 +1748,17 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     el.addEventListener('pointercancel', onUp)
     el.addEventListener('pointerenter', onEnter)
     el.addEventListener('pointerleave', onLeave)
+    // Synchronously seed trigger visibility when mounted inside the viewport so popup anchors
+    // (+, skills, history group, model pill) paint WebGL2 on Frame 0 without flashing CSS fallback.
+    const ir = el.getBoundingClientRect()
+    if (ir.width > 0 && ir.height > 0 && ir.bottom > 0 && ir.top < window.innerHeight && ir.right > 0 && ir.left < window.innerWidth) {
+      view.visible = true
+    }
     const io = new IntersectionObserver(([entry]) => {
       if (!entry) return
-      view.visible = entry.isIntersecting
+      const next = entry.isIntersecting
+      if (ready && next === view.visible) return
+      view.visible = next
       dirty()
     })
     io.observe(el)
@@ -2141,7 +2150,7 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
 export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
   const glassEnabled = useBkGlassEnabled()
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     if (!glassEnabled) return
     return popup.setTrigger(canvasRef.current)
   }, [popup, glassEnabled])

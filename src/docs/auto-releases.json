@@ -1,5 +1,40 @@
 [
   {
+    "version": "1.9.4",
+    "date": "2026-12-16",
+    "blinkCommit": "ac5dba14",
+    "title": {
+      "zh": "fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker",
+      "en": "Synced with Blink (ac5dba14): fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker"
+    },
+    "changes": [
+      {
+        "kind": "fixed",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "修复并同步 `bridge.ts、engine.ts`（fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker）。",
+          "en": "Fixed and synced `bridge.ts, engine.ts` from Blink (ac5dba14) — fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker."
+        }
+      },
+      {
+        "kind": "fixed",
+        "page": "button",
+        "text": {
+          "zh": "修复并同步 `glass-layer.tsx`（fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker）。",
+          "en": "Fixed and synced `glass-layer.tsx` from Blink (ac5dba14) — fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker."
+        }
+      },
+      {
+        "kind": "fixed",
+        "page": "dropdown-menu",
+        "text": {
+          "zh": "修复并同步 `glass-popup.tsx`（fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker）。",
+          "en": "Fixed and synced `glass-popup.tsx` from Blink (ac5dba14) — fix(web): persistent workspace shell, SWR store cache, and liquid-glass frame-0 zero-flicker."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.9.3",
     "date": "2026-12-16",
     "blinkCommit": "8b1e2ff6",
