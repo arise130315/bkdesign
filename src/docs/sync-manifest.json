@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "blinkVersion": "1.9.2",
-  "latestSiteVersion": "1.9.2",
-  "blinkCommit": "fbc422c2",
+  "latestSiteVersion": "1.9.3",
+  "blinkCommit": "8b1e2ff6",
   "sourceTreeState": "clean",
-  "syncedAt": "2026-12-15T17:03:30.394Z",
+  "syncedAt": "2026-12-16T02:10:16.510Z",
   "files": {
     "public/blink-logo.png": "e32e631ffe2d81c3cbd8a4a51c7f5217a21e1f43b45345060a0e1f8cf00e48d8",
     "public/blink-wordmark.svg": "5042d717b7f3995e25a9d5942346eeb75d5279e1bf39582e4b29e346ddcb0fd9",
@@ -87,7 +87,7 @@
     "src/bkdesign/components/useAdaptiveMenuLayout.ts": "84fdc0e6968c9ef85b6fce2e4471f647a47e909abe9f17441f0e02dbf3d1f265",
     "src/bkdesign/i18n/index.ts": "c612c0e1457b5e98ca43c49b8f027e95ffe3d7945f6d9cacd2b9d37d3403d877",
     "src/bkdesign/index.ts": "76e497d93711e8e0164af071e45f703a5b8d86c18d0b6a10c418f6af66b126c1",
-    "src/bkdesign/lib/liquid-glass/bridge.ts": "198d1e4e61b07dfb663fc97807adb2791f4f58765e4fa40e9364cba9df603623",
+    "src/bkdesign/lib/liquid-glass/bridge.ts": "4ccdc15204875108479c8e55d1ebd0f86f5858353e0905a0c568d0ec4afc04a5",
     "src/bkdesign/lib/liquid-glass/controls/glass/draw.ts": "3252e6996a439af0179579173fafc39cddfd588be8d803f188ad64fa4859ee69",
     "src/bkdesign/lib/liquid-glass/controls/glass/physics.ts": "451385a819fe4b572b53f4e7240a06fe1413f79ad5156eda6de71e8876f86e1d",
     "src/bkdesign/lib/liquid-glass/controls/glass/refractionMap.ts": "a202fba8b22db98567b04a0f5e0c7ff0cd5be5705324f23bf7e93545c827d0f0",

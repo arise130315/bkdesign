@@ -101,6 +101,7 @@ export const GLASS_BRIDGE_RULES: readonly GlassBridgeRule[] = [
       '.inline-switcher__popover',
       '.palette-tweaks',
       '.staged-preview-card',
+      '.app-update-bubble > .bk-notice',
     ].join(', '),
     options: {
       material: 'clear',
@@ -124,7 +125,6 @@ export const GLASS_BRIDGE_RULES: readonly GlassBridgeRule[] = [
       '.produced-file-download',
       '.bk-floating-pill',
       '.chat-jump-btn',
-      '.app-update-bubble',
       '.bk-chip--action:not(.is-active):not([aria-selected="true"]):not(.active)',
     ].join(', '),
     options: {

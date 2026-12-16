@@ -1,5 +1,24 @@
 [
   {
+    "version": "1.9.3",
+    "date": "2026-12-16",
+    "blinkCommit": "8b1e2ff6",
+    "title": {
+      "zh": "fix(web): reuse filled more-dots-16 icon for main chat header menu",
+      "en": "Synced with Blink (8b1e2ff6): fix(web): reuse filled more-dots-16 icon for main chat header menu"
+    },
+    "changes": [
+      {
+        "kind": "fixed",
+        "page": "glass-tokens",
+        "text": {
+          "zh": "修复并同步 `bridge.ts`（fix(web): reuse filled more-dots-16 icon for main chat header menu）。",
+          "en": "Fixed and synced `bridge.ts` from Blink (8b1e2ff6) — fix(web): reuse filled more-dots-16 icon for main chat header menu."
+        }
+      }
+    ]
+  },
+  {
     "version": "1.9.2",
     "date": "2026-12-15",
     "blinkCommit": "fbc422c2",
